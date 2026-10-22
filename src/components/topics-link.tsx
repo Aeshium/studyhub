@@ -7,12 +7,14 @@ type TopicsLinkProps = {
   children: ReactNode;
   className?: string;
   onClick?: MouseEventHandler<HTMLAnchorElement>;
+  href?: string;
 };
 
 export function TopicsLink({
   children,
   className,
   onClick,
+  href = "/#chuyen-de",
 }: TopicsLinkProps) {
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
     onClick?.(event);
@@ -39,15 +41,23 @@ export function TopicsLink({
       return;
     }
 
-    if (window.location.hash !== "#chuyen-de") {
-      window.history.pushState(null, "", "/#chuyen-de");
+    const destination = new URL(href, window.location.href);
+    if (
+      destination.search === "" &&
+      new URLSearchParams(window.location.search).get("guest") === "1"
+    ) {
+      destination.search = window.location.search;
+    }
+    if (window.location.hash !== "#chuyen-de" || window.location.search !== destination.search) {
+      destination.hash = "chuyen-de";
+      window.history.pushState(null, "", `${destination.pathname}${destination.search}${destination.hash}`);
     }
     target.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   return (
     <Link
-      href="/#chuyen-de"
+      href={href}
       scroll={false}
       className={className}
       onClick={handleClick}

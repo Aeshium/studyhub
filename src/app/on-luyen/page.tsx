@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { QuizExperience } from "@/components/quiz/quiz-experience";
+import { AtelierPageFrame } from "@/components/atelier-page-frame";
 import { getSiteStats } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -14,15 +15,17 @@ export default async function StudyPage() {
   const stats = await getSiteStats();
 
   return (
-    <QuizExperience
-      config={{
-        topicId: null,
-        topicName: "Ôn luyện tổng hợp",
-        mode: "practice",
-        colorFrom: "#22d3ee",
-        colorTo: "#a78bfa",
-        totalAvailable: stats.questionCount,
-      }}
-    />
+    <AtelierPageFrame>
+      <QuizExperience
+        config={{
+          topicId: null,
+          topicName: "Ôn luyện tổng hợp",
+          mode: "practice",
+          colorFrom: "#123f91",
+          colorTo: "#ed6846",
+          totalAvailable: stats.questionCount,
+        }}
+      />
+    </AtelierPageFrame>
   );
 }

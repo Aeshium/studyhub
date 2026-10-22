@@ -15,7 +15,7 @@ const footerLinkClass =
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-white/8 bg-ink-900/70">
+    <footer className="atelier-site-footer border-t border-white/8 bg-ink-900/70">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid gap-10 pb-10 sm:grid-cols-2 lg:grid-cols-4">
           <div>

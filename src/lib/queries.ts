@@ -19,6 +19,16 @@ import { hashToken } from "@/lib/auth";
 import { randomBytes } from "node:crypto";
 import { ACHIEVEMENTS } from "@/lib/achievements";
 
+const VIETNAMESE_ACCENTED_CHARACTERS =
+  "áàảãạăắằẳẵặâấầẩẫậéèẻẽẹêếềểễệíìỉĩịóòỏõọôốồổỗộơớờởỡợúùủũụưứừữựýỳỷỹỵđ";
+const VIETNAMESE_UNACCENTED_CHARACTERS = [...VIETNAMESE_ACCENTED_CHARACTERS]
+  .map((character) => character.toLocaleLowerCase("vi-VN").normalize("NFD").replace(/[\u0300-\u036f]/g, ""))
+  .join("");
+const VIETNAMESE_SEARCH_CHARACTERS =
+  VIETNAMESE_ACCENTED_CHARACTERS + VIETNAMESE_ACCENTED_CHARACTERS.toLocaleUpperCase("vi-VN");
+const VIETNAMESE_NORMALIZED_SEARCH_CHARACTERS =
+  VIETNAMESE_UNACCENTED_CHARACTERS + VIETNAMESE_UNACCENTED_CHARACTERS;
+
 // ---------- Kiểu dữ liệu trả về ----------
 
 export type TopicWithCount = {
@@ -185,6 +195,17 @@ function mockExamCondition(userId?: number) {
 }
 
 export async function getSiteStats(userId?: number) {
+  if (userId === undefined) {
+    const [q] = await db
+      .select({ n: sql<number>`cast(count(*) as int)` })
+      .from(questions);
+    return {
+      questionCount: q?.n ?? 0,
+      attemptCount: 0,
+      averagePercent: null,
+    };
+  }
+
   const [[q], [a]] = await Promise.all([
     db
       .select({ n: sql<number>`cast(count(*) as int)` })
@@ -812,8 +833,19 @@ export async function searchQuestionBank(
   pageSize = 50
 ) {
   const conds = [];
+  const normalizedQuery = q
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[đĐ]/g, "d")
+    .toLocaleLowerCase("vi-VN")
+    .replace(/[\\%_]/g, "\\$&");
   if (topicId) conds.push(eq(questions.topicId, topicId));
-  if (q) conds.push(ilike(questions.content, `%${q}%`));
+  if (normalizedQuery) {
+    conds.push(ilike(
+      sql`translate(${questions.content}, ${VIETNAMESE_SEARCH_CHARACTERS}, ${VIETNAMESE_NORMALIZED_SEARCH_CHARACTERS})`,
+      `%${normalizedQuery}%`
+    ));
+  }
 
   const rows = await db
     .select({

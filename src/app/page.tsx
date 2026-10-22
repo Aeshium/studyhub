@@ -1,31 +1,64 @@
 import type { Metadata } from "next";
 import { Dashboard } from "@/components/dashboard";
+import { LandingPage } from "@/components/landing-page";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteNavbar } from "@/components/site-navbar";
 import {
   getSiteStats,
+  getTopicsWithCounts,
   getTopicPerformance,
   listAttempts,
   listPausedMockExams,
 } from "@/lib/queries";
+import type { AttemptSummary, PausedExamSummary, TopicPerformance } from "@/lib/queries";
 import { getCurrentUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "DashBoard",
+  title: "ÔnTin — Luyện thi Tin học trực tuyến",
   description:
-    "Theo dõi lịch sử làm bài, điểm trung bình theo chuyên đề và tiếp tục ôn thi Tin học.",
+    "Khám phá không gian học Tin học với tài liệu theo bài, luyện tập theo chuyên đề và thi thử có tính giờ trên ÔnTin.",
 };
 
-export default async function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ guest?: string }>;
+}) {
   const user = await getCurrentUser();
-  const [topics, stats, recentAttempts, pausedExams] = await Promise.all([
-    getTopicPerformance(user?.id),
-    getSiteStats(user?.id),
-    listAttempts(4, user?.id),
-    user ? listPausedMockExams(user.id) : Promise.resolve([]),
-  ]);
+  const { guest } = await searchParams;
+  if (!user && guest !== "1") return <LandingPage />;
+  let topics: TopicPerformance[];
+  let stats: Awaited<ReturnType<typeof getSiteStats>>;
+  let recentAttempts: AttemptSummary[];
+  let pausedExams: PausedExamSummary[];
+
+  if (user) {
+    [topics, stats, recentAttempts, pausedExams] = await Promise.all([
+      getTopicPerformance(user.id),
+      getSiteStats(user.id),
+      listAttempts(4, user.id),
+      listPausedMockExams(user.id),
+    ]);
+  } else {
+    const [topicRows, guestStats] = await Promise.all([
+      getTopicsWithCounts(),
+      getSiteStats(),
+    ]);
+    topics = topicRows.map((topic) => ({
+      ...topic,
+      attemptCount: 0,
+      averagePercent: null,
+    }));
+    stats = guestStats;
+    recentAttempts = [];
+    pausedExams = [];
+  }
 
   return (
+    <>
+    <SiteNavbar />
     <Dashboard
       topics={topics}
       recentAttempts={recentAttempts}
@@ -33,6 +66,9 @@ export default async function HomePage() {
       userId={user?.id ?? null}
       stats={stats}
       userName={user?.name ?? null}
+      isGuest={!user && guest === "1"}
     />
+    <SiteFooter />
+    </>
   );
 }

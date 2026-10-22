@@ -168,7 +168,7 @@ export function ProfileSettings({
 
   return (
     <main className="mx-auto max-w-3xl px-4 pt-24 pb-16 sm:px-6">
-      <div className={`rounded-3xl bg-gradient-to-br ${PRESETS.find((item) => item.id === background)?.style ?? PRESETS[0].style} p-8`}>
+      <div className={`atelier-profile-banner rounded-3xl bg-gradient-to-br ${PRESETS.find((item) => item.id === background)?.style ?? PRESETS[0].style} p-8`}>
         <div className="rounded-2xl border border-white/15 bg-ink-950/60 p-5 backdrop-blur">
           <div className="flex items-center gap-4">
             {avatarUrl ? (
@@ -236,7 +236,7 @@ export function ProfileSettings({
                 aria-pressed={background === preset.id}
                 className={`rounded-xl border p-2 text-left transition ${background === preset.id ? "border-cyan-300 ring-2 ring-cyan-300/30" : "border-white/10"}`}
               >
-                <span className={`block h-16 rounded-lg bg-gradient-to-br ${preset.style}`} />
+                <span className={`atelier-profile-preset block h-16 rounded-lg bg-gradient-to-br ${preset.style}`} />
                 <span className="mt-2 block text-xs font-bold text-white">{preset.name}</span>
               </button>
             ))}

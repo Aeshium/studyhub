@@ -2,7 +2,7 @@
 // "use client" = component này cần chạy ở trình duyệt (vì có state, sự kiện scroll).
 // "app" ở Next.js: mọi file app/api/.../route.ts là một endpoint.
 // Route này trả về JSON danh sách chuyên đề — client sẽ fetch nó.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   GraduationCap,
@@ -14,10 +14,12 @@ import {
   Bell,
   LogOut,
   Award,
+  Moon,
+  Sun,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { getAchievement } from "@/lib/achievements";
-import { clearGuestSession } from "@/lib/guest-session";
+import { clearGuestSession, hasValidGuestSession } from "@/lib/guest-session";
 import { TopicsLink } from "@/components/topics-link";
 
 type NotificationItem = {
@@ -37,8 +39,19 @@ const NAV_LINKS = [
   { href: "/tra-cuu", label: "Tra cứu câu hỏi" },
 ];
 
+function getSiteThemeSnapshot(): "light" | "dark" {
+  return window.localStorage.getItem("ontin-dashboard-theme") === "dark" ? "dark" : "light";
+}
+
+function subscribeToSiteTheme(callback: () => void) {
+  window.addEventListener("ontin-theme-change", callback);
+  return () => window.removeEventListener("ontin-theme-change", callback);
+}
+
 export function SiteNavbar() {
   const router = useRouter();
+  const pathname = usePathname();
+  const isDashboard = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [activePopover, setActivePopover] = useState<"notifications" | "account" | null>(null);
@@ -54,6 +67,12 @@ export function SiteNavbar() {
     equippedAchievementKey: string | null;
     avatarUrl: string | null;
   } | null>(null);
+  const [isGuest, setIsGuest] = useState(false);
+  const siteTheme = useSyncExternalStore(
+    subscribeToSiteTheme,
+    getSiteThemeSnapshot,
+    () => "light"
+  );
   const [unreadCount, setUnreadCount] = useState(0);
   const [toast, setToast] = useState<{
     id: number;
@@ -61,6 +80,17 @@ export function SiteNavbar() {
     message: string;
   } | null>(null);
   const seenNotifications = useRef(new Set<string>());
+
+  useEffect(() => {
+    document.documentElement.dataset.ontinTheme = siteTheme;
+  }, [siteTheme]);
+
+  function toggleSiteTheme() {
+    const nextTheme = siteTheme === "light" ? "dark" : "light";
+    document.documentElement.dataset.ontinTheme = nextTheme;
+    window.localStorage.setItem("ontin-dashboard-theme", nextTheme);
+    window.dispatchEvent(new Event("ontin-theme-change"));
+  }
 
   useEffect(() => {
     let active = true;
@@ -116,6 +146,7 @@ export function SiteNavbar() {
               }
             : null
         );
+        setIsGuest(!user && hasValidGuestSession());
         if (!user) {
           setUnreadCount(0);
           return;
@@ -240,15 +271,15 @@ export function SiteNavbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+      className={`atelier-site-navbar fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
         scrolled
           ? "border-b border-white/8 bg-ink-950/80 backdrop-blur-xl"
           : "border-b border-transparent bg-transparent"
       }`}
     >
-      <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-2 sm:px-6">
-        <div className="flex min-w-0 items-center gap-5">
-          <Link href="/" className="group flex shrink-0 items-center gap-2.5">
+      <div className="atelier-navbar-inner mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-2 sm:px-6">
+        <div className="atelier-navbar-brand-group flex min-w-0 items-center gap-5">
+          <Link href={isGuest ? "/?guest=1" : "/"} className="atelier-navbar-brand group flex shrink-0 items-center gap-2.5">
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-cyan-400 via-violet-400 to-pink-400 text-ink-950 shadow-lg shadow-cyan-500/20 transition-transform duration-300 group-hover:-rotate-6">
               <GraduationCap className="h-5 w-5" strokeWidth={2.5} />
             </span>
@@ -257,11 +288,12 @@ export function SiteNavbar() {
             </span>
           </Link>
 
-          <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 lg:flex">
+          <nav aria-label="Điều hướng chính" className="atelier-navbar-links hidden items-center gap-1 lg:flex">
             {NAV_LINKS.map((l) => (
               l.href === "/#chuyen-de" ? (
                 <TopicsLink
                   key={l.href}
+                  href={isGuest ? "/?guest=1#chuyen-de" : undefined}
                   className="rounded-full px-3 py-2 text-sm font-medium text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
                 >
                   {l.label}
@@ -269,7 +301,7 @@ export function SiteNavbar() {
               ) : (
                 <Link
                   key={l.href}
-                  href={l.href}
+                  href={isGuest && l.href === "/" ? "/?guest=1" : l.href}
                   className="rounded-full px-3 py-2 text-sm font-medium text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
                 >
                   {l.label}
@@ -279,7 +311,7 @@ export function SiteNavbar() {
           </nav>
         </div>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="atelier-navbar-controls ml-auto flex items-center gap-2">
           <form action="/tra-cuu" role="search" className="hidden md:block">
             <label className="flex h-10 w-48 items-center gap-2 rounded-xl border border-white/8 bg-white/5 px-3 text-slate-400 transition-colors focus-within:border-cyan-300/40 lg:w-56">
               <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -304,6 +336,21 @@ export function SiteNavbar() {
             <Timer className="h-4 w-4" strokeWidth={2.5} />
             Thi thử
           </Link>
+
+          {isDashboard && (
+            <button
+              type="button"
+              onClick={toggleSiteTheme}
+              className="atelier-theme-toggle hidden items-center gap-2 sm:inline-flex"
+              aria-label={`Chuyển sang giao diện ${siteTheme === "light" ? "tối" : "sáng"}`}
+              title={`Chuyển sang giao diện ${siteTheme === "light" ? "tối" : "sáng"}`}
+            >
+              <span className="atelier-theme-toggle-icon">
+                {siteTheme === "light" ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
+              </span>
+              <span>{siteTheme === "light" ? "NIGHT MODE" : "DAY MODE"}</span>
+            </button>
+          )}
 
           {account ? (
             <div className="hidden items-center gap-2 sm:flex">
@@ -390,7 +437,7 @@ export function SiteNavbar() {
 
           <button
             onClick={() => setOpen((v) => !v)}
-            className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 text-slate-300 md:hidden"
+            className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 text-slate-300 lg:hidden"
             aria-label={open ? "Đóng menu" : "Mở menu"}
             aria-expanded={open}
           >
@@ -425,7 +472,7 @@ export function SiteNavbar() {
       )}
 
       {open && (
-        <div className="border-t border-white/8 bg-ink-950/95 px-4 py-3 backdrop-blur-xl md:hidden">
+        <div className="atelier-mobile-menu border-t border-white/8 bg-ink-950/95 px-4 py-3 backdrop-blur-xl lg:hidden">
           <form action="/tra-cuu" role="search" className="mb-2">
             <label className="flex h-11 items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 text-slate-400">
               <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -446,6 +493,7 @@ export function SiteNavbar() {
               l.href === "/#chuyen-de" ? (
                 <TopicsLink
                   key={l.href}
+                  href={isGuest ? "/?guest=1#chuyen-de" : undefined}
                   onClick={() => setOpen(false)}
                   className="block rounded-xl px-4 py-3 text-sm font-medium text-slate-300 hover:bg-white/5"
                 >
@@ -454,7 +502,7 @@ export function SiteNavbar() {
               ) : (
                 <Link
                   key={l.href}
-                  href={l.href}
+                  href={isGuest && l.href === "/" ? "/?guest=1" : l.href}
                   onClick={() => setOpen(false)}
                   className="block rounded-xl px-4 py-3 text-sm font-medium text-slate-300 hover:bg-white/5"
                 >
@@ -463,6 +511,19 @@ export function SiteNavbar() {
               )
             ))}
           </nav>
+          {isDashboard && (
+            <button
+              type="button"
+              onClick={toggleSiteTheme}
+              className="atelier-theme-toggle mt-2 flex w-full items-center justify-center gap-2"
+              aria-label={`Chuyển sang giao diện ${siteTheme === "light" ? "tối" : "sáng"}`}
+            >
+              <span className="atelier-theme-toggle-icon">
+                {siteTheme === "light" ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
+              </span>
+              <span>{siteTheme === "light" ? "NIGHT MODE" : "DAY MODE"}</span>
+            </button>
+          )}
           <Link
             href="/thi-thu"
             onClick={() => setOpen(false)}

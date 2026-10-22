@@ -11,6 +11,7 @@
 // ============================================================================
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Play,
@@ -18,6 +19,7 @@ import {
   BookOpenCheck,
   Bookmark,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Send,
@@ -103,6 +105,7 @@ export function QuizExperience({
   resumeState?: QuizResumeState;
   onBackToCatalog?: () => void;
 }) {
+  const router = useRouter();
   const [activeMode, setActiveMode] = useState<QuizConfig["mode"]>(config.mode);
   const isExam = activeMode === "exam";
   const isStudy = activeMode === "study";
@@ -903,12 +906,15 @@ export function QuizExperience({
               </button>
             </div>
 
-            <div className="glass rounded-2xl p-4 sm:p-5">
-              <p className="flex items-center gap-2 text-sm font-black text-white">
-                <ShieldCheck className="h-4 w-4 text-emerald-300" />
-                Quy chế phòng thi
-              </p>
-              <ul className="mt-3 space-y-3 text-xs leading-relaxed text-slate-400">
+            <details className="glass group rounded-2xl p-4 sm:p-5">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-black text-white">
+                <span className="flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4 text-emerald-300" />
+                  Quy chế phòng thi
+                </span>
+                <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" />
+              </summary>
+              <ul className="mt-3 space-y-3 border-t border-white/8 pt-3 text-xs leading-relaxed text-slate-400">
                 <li className="flex gap-2">
                   <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-300" />
                   Chọn một phương án cho mỗi câu; có thể đổi đáp án trước khi nộp.
@@ -938,7 +944,7 @@ export function QuizExperience({
                 </span>
                 <span className="font-bold text-emerald-300">Đang làm bài</span>
               </div>
-            </div>
+            </details>
           </aside>
         </div>
 
@@ -1143,6 +1149,12 @@ export function QuizExperience({
           </Link>}
           <Link
             href="/"
+            onClick={(event) => {
+              if (hasValidGuestSession()) {
+                event.preventDefault();
+                router.push("/?guest=1");
+              }
+            }}
             className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10"
           >
             <House className="h-4 w-4 text-cyan-300" />

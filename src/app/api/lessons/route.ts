@@ -56,8 +56,6 @@ export async function GET(request: NextRequest) {
         id: questions.id,
         content: questions.content,
         options: questions.options,
-        correctIndex: questions.correctIndex,
-        explanation: questions.explanation,
         topicName: topics.name,
       })
       .from(lessonQuestions)

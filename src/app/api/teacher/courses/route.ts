@@ -10,6 +10,7 @@ import {
   lessons,
   lessonQuestions,
   questions,
+  topics,
   users,
 } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
@@ -178,11 +179,71 @@ export async function GET() {
         .orderBy(lessonQuestions.sortOrder))
         .map((item) => item.questionId),
     })));
+    const assignmentQuestionRows = courseAssignments.length
+      ? await db.select({
+          assignmentId: assignmentQuestions.assignmentId,
+          sourceQuestionId: assignmentQuestions.sourceQuestionId,
+          content: assignmentQuestions.content,
+          options: assignmentQuestions.options,
+          correctIndex: assignmentQuestions.correctIndex,
+          questionType: assignmentQuestions.questionType,
+          correctAnswers: assignmentQuestions.correctAnswers,
+          acceptedAnswers: assignmentQuestions.acceptedAnswers,
+          difficulty: assignmentQuestions.difficulty,
+          explanation: assignmentQuestions.explanation,
+          sortOrder: assignmentQuestions.sortOrder,
+          bankContent: questions.content,
+          topicId: questions.topicId,
+          topicName: topics.name,
+          bankOptions: questions.options,
+          bankCorrectIndex: questions.correctIndex,
+          bankExplanation: questions.explanation,
+          bankDifficulty: questions.difficulty,
+        })
+          .from(assignmentQuestions)
+          .leftJoin(questions, eq(assignmentQuestions.sourceQuestionId, questions.id))
+          .leftJoin(topics, eq(questions.topicId, topics.id))
+          .where(inArray(assignmentQuestions.assignmentId, courseAssignments.map((item) => item.id)))
+          .orderBy(assignmentQuestions.sortOrder)
+      : [];
+    const assignmentQuestionsById = new Map<number, typeof assignmentQuestionRows>();
+    for (const question of assignmentQuestionRows) {
+      const items = assignmentQuestionsById.get(question.assignmentId) ?? [];
+      items.push(question);
+      assignmentQuestionsById.set(question.assignmentId, items);
+    }
     const expectedSubmissions = (studentCount?.count ?? 0) * (assignmentCount?.count ?? 0);
     return {
       ...course,
       lessons: lessonsWithQuestions,
-      assignments: courseAssignments,
+      assignments: courseAssignments.map((assignment) => {
+        const attachedQuestions = assignmentQuestionsById.get(assignment.id) ?? [];
+        return {
+          ...assignment,
+          questionIds: attachedQuestions.flatMap((question) => question.sourceQuestionId === null ? [] : [question.sourceQuestionId]),
+          customQuestions: attachedQuestions.filter((question) => question.sourceQuestionId === null).map((question) => ({
+            content: question.content,
+            questionType: question.questionType,
+            options: question.options,
+            correctAnswers: question.correctAnswers,
+            acceptedAnswers: question.acceptedAnswers,
+            difficulty: question.difficulty,
+            explanation: question.explanation,
+          })),
+          bankQuestions: attachedQuestions.flatMap((question) => question.sourceQuestionId === null || !question.topicId
+            ? []
+            : [{
+                id: question.sourceQuestionId,
+                content: question.bankContent ?? question.content,
+                topicName: question.topicName ?? "",
+                topicId: question.topicId,
+                options: question.bankOptions ?? question.options,
+                correctIndex: question.bankCorrectIndex ?? question.correctIndex,
+                explanation: question.bankExplanation ?? question.explanation,
+                difficulty: question.bankDifficulty ?? question.difficulty,
+              }]),
+        };
+      }),
       enrolledStudents,
       enrolledCount: studentCount?.count ?? 0,
       completionPercent: expectedSubmissions === 0
@@ -370,7 +431,19 @@ export async function POST(request: NextRequest) {
 export async function PATCH(request: NextRequest) {
   const user = await authorizedUser();
   if (!user) return NextResponse.json({ error: "Chỉ giáo viên mới được quản lý khóa học." }, { status: 403 });
-  let body: { kind?: unknown; id?: unknown; title?: unknown; description?: unknown; content?: unknown; dueAt?: unknown; questionIds?: unknown };
+  let body: {
+    kind?: unknown;
+    id?: unknown;
+    title?: unknown;
+    description?: unknown;
+    content?: unknown;
+    dueAt?: unknown;
+    questionIds?: unknown;
+    customQuestions?: unknown;
+    durationSec?: unknown;
+    category?: unknown;
+    solutionDisplay?: unknown;
+  };
   try {
     body = await request.json();
   } catch {
@@ -439,7 +512,66 @@ export async function PATCH(request: NextRequest) {
   const dueAt = body.dueAt === null || body.dueAt === "" || body.dueAt === undefined ? null :
     typeof body.dueAt === "string" && !Number.isNaN(Date.parse(body.dueAt)) ? new Date(body.dueAt) : undefined;
   if (dueAt === undefined) return NextResponse.json({ error: "Hạn nộp không hợp lệ." }, { status: 400 });
-  const [updated] = await db.update(assignments).set({ title, description, dueAt }).where(eq(assignments.id, id)).returning();
+  const [currentAssignment] = await db.select().from(assignments).where(eq(assignments.id, id)).limit(1);
+  if (!currentAssignment) return NextResponse.json({ error: "Không tìm thấy bài tập." }, { status: 404 });
+  const durationSec = body.durationSec === undefined ? currentAssignment.durationSec : Number(body.durationSec);
+  const category = body.category === undefined ? currentAssignment.category : body.category;
+  const solutionDisplay = body.solutionDisplay === undefined ? currentAssignment.solutionDisplay : body.solutionDisplay;
+  if (
+    !Number.isInteger(durationSec) || durationSec < 60 || durationSec > 7200 ||
+    !["chapter", "comprehensive"].includes(category as string) ||
+    !["after_submit", "immediate"].includes(solutionDisplay as string)
+  ) return NextResponse.json({ error: "Cài đặt bài tập không hợp lệ." }, { status: 400 });
+
+  const updatingQuestions = body.questionIds !== undefined || body.customQuestions !== undefined;
+  const questionIds = updatingQuestions ? parseQuestionIds(body.questionIds) : [];
+  const customQuestions = updatingQuestions ? parseCustomQuestions(body.customQuestions) : [];
+  if (
+    updatingQuestions &&
+    (questionIds === null || customQuestions === null || questionIds.length + customQuestions.length < 1 ||
+      questionIds.length + customQuestions.length > 100)
+  ) return NextResponse.json({ error: "Bài tập cần 1–100 câu hỏi hợp lệ." }, { status: 400 });
+  const bankQuestions = questionIds?.length
+    ? await db.select().from(questions).where(inArray(questions.id, questionIds))
+    : [];
+  if (bankQuestions.length !== questionIds?.length) return NextResponse.json({ error: "Một số câu hỏi ngân hàng không tồn tại." }, { status: 400 });
+
+  const updated = await db.transaction(async (tx) => {
+    const [assignment] = await tx.update(assignments)
+      .set({ title, description, dueAt, durationSec, category: category as string, solutionDisplay: solutionDisplay as string })
+      .where(eq(assignments.id, id))
+      .returning();
+    if (updatingQuestions) {
+      await tx.delete(assignmentQuestions).where(eq(assignmentQuestions.assignmentId, id));
+      const questionValues = [
+        ...questionIds!.map((questionId, sortOrder) => {
+          const question = bankQuestions.find((item) => item.id === questionId)!;
+          return {
+            assignmentId: id,
+            sourceQuestionId: question.id,
+            content: question.content,
+            options: question.options,
+            correctIndex: question.correctIndex,
+            questionType: "single_choice",
+            correctAnswers: [question.correctIndex],
+            acceptedAnswers: [],
+            difficulty: question.difficulty,
+            explanation: question.explanation,
+            sortOrder,
+          };
+        }),
+        ...customQuestions!.map((question, index) => ({
+          assignmentId: id,
+          sourceQuestionId: null,
+          correctIndex: question.correctAnswers[0] ?? 0,
+          ...question,
+          sortOrder: questionIds!.length + index,
+        })),
+      ];
+      await tx.insert(assignmentQuestions).values(questionValues);
+    }
+    return assignment;
+  });
   return NextResponse.json(updated);
 }
 

@@ -13,17 +13,41 @@ const AUTH_PATHS = new Set([
   "/dat-lai-mat-khau",
 ]);
 
-export function SiteAccessGate({ children }: { children: ReactNode }) {
+export function SiteAccessGate({
+  children,
+  isTransitioning = false,
+  onAccessResolved,
+}: {
+  children: ReactNode;
+  isTransitioning?: boolean;
+  onAccessResolved?: () => void;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const [allowed, setAllowed] = useState(false);
   const isAuthPage = AUTH_PATHS.has(pathname);
+  const isStaffPath =
+    pathname === "/admin" || pathname.startsWith("/admin/") ||
+    pathname === "/teacher" || pathname.startsWith("/teacher/");
 
   useEffect(() => {
     let active = true;
     let guestAccess = false;
 
     async function checkAccess() {
+      if (pathname === "/") {
+        setAllowed(true);
+        onAccessResolved?.();
+        return;
+      }
+
+      if (!isAuthPage && !isStaffPath && hasValidGuestSession()) {
+        guestAccess = true;
+        setAllowed(true);
+        onAccessResolved?.();
+        return;
+      }
+
       setAllowed(false);
       try {
         const response = await fetch("/api/auth/session");
@@ -38,17 +62,26 @@ export function SiteAccessGate({ children }: { children: ReactNode }) {
             );
           } else {
             setAllowed(true);
+            onAccessResolved?.();
           }
+          return;
+        }
+
+        if (pathname === "/") {
+          setAllowed(true);
+          onAccessResolved?.();
           return;
         }
 
         guestAccess = hasValidGuestSession();
         if (isAuthPage) {
           setAllowed(true);
+          onAccessResolved?.();
           return;
         }
-        if (guestAccess) {
+        if (guestAccess && !isStaffPath) {
           setAllowed(true);
+          onAccessResolved?.();
           return;
         }
         const next = `${pathname}${window.location.search}`;
@@ -58,6 +91,7 @@ export function SiteAccessGate({ children }: { children: ReactNode }) {
         if (active) {
           if (isAuthPage) setAllowed(true);
           else router.replace("/dang-nhap");
+          if (isAuthPage) onAccessResolved?.();
         }
       }
     }
@@ -80,10 +114,10 @@ export function SiteAccessGate({ children }: { children: ReactNode }) {
       window.clearInterval(interval);
       window.removeEventListener("focus", checkGuestExpiry);
     };
-  }, [isAuthPage, pathname, router]);
+  }, [isAuthPage, isStaffPath, onAccessResolved, pathname, router]);
 
   if (!allowed) {
-    return <CenteredLoading />;
+    return isTransitioning ? null : <CenteredLoading />;
   }
   return <>{children}</>;
 }

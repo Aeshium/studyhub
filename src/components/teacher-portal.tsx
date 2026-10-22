@@ -14,6 +14,9 @@ type Assignment = {
   durationSec: number;
   category: "chapter" | "comprehensive";
   solutionDisplay: "after_submit" | "immediate";
+  questionIds: number[];
+  customQuestions: CustomQuestionDraft[];
+  bankQuestions: BankQuestion[];
 };
 type CustomQuestionDraft = {
   content: string;
@@ -73,6 +76,12 @@ type Submission = {
   }[];
 };
 
+function toLocalDateTime(value: string | null) {
+  if (!value) return "";
+  const date = new Date(value);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
 export function TeacherPortal() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
@@ -86,6 +95,7 @@ export function TeacherPortal() {
   const [assignmentSelectedQuestions, setAssignmentSelectedQuestions] = useState<Record<number, BankQuestion[]>>({});
   const [assignmentQuestionMode, setAssignmentQuestionMode] = useState<Record<number, "bank" | "custom">>({});
   const [customQuestions, setCustomQuestions] = useState<Record<number, CustomQuestionDraft[]>>({});
+  const [editingAssignment, setEditingAssignment] = useState<{ courseId: number; assignment: Assignment } | null>(null);
 
   async function load() {
     setError("");
@@ -173,22 +183,39 @@ export function TeacherPortal() {
     const form = event.currentTarget;
     const values = Object.fromEntries(new FormData(form));
     const durationMinutes = Number(values.durationMinutes);
-    const dueAt = typeof values.dueAt === "string" ? new Date(values.dueAt).toISOString() : null;
+    const dueAt = typeof values.dueAt === "string" && values.dueAt ? new Date(values.dueAt).toISOString() : null;
     const questionMode = assignmentQuestionMode[courseId] ?? "bank";
-    const saved = await sendCourseRequest("/api/teacher/courses", "POST", {
+    const editing = editingAssignment?.courseId === courseId ? editingAssignment.assignment : null;
+    const payload = {
       ...values,
       courseId,
       kind: "assignment",
       dueAt,
       durationSec: durationMinutes * 60,
-      questionIds: questionMode === "bank" ? (assignmentSelectedQuestions[courseId] ?? []).map((question) => question.id) : [],
-      customQuestions: questionMode === "custom" ? customQuestions[courseId] ?? [] : [],
-    });
+      questionIds: editing
+        ? assignmentSelectedQuestions[courseId]?.map((question) => question.id) ?? []
+        : questionMode === "bank" ? (assignmentSelectedQuestions[courseId] ?? []).map((question) => question.id) : [],
+      customQuestions: editing
+        ? customQuestions[courseId] ?? []
+        : questionMode === "custom" ? customQuestions[courseId] ?? [] : [],
+    };
+    const saved = await sendCourseRequest("/api/teacher/courses", editing ? "PATCH" : "POST", editing
+      ? { ...payload, id: editing.id }
+      : payload);
     if (!saved) return;
     setAssignmentQuestionIds((current) => ({ ...current, [courseId]: [] }));
     setAssignmentSelectedQuestions((current) => ({ ...current, [courseId]: [] }));
     setCustomQuestions((current) => ({ ...current, [courseId]: [] }));
-    form.reset();
+    if (editing) setEditingAssignment(null);
+    else form.reset();
+  }
+
+  function startEditingAssignment(courseId: number, assignment: Assignment) {
+    setAssignmentQuestionIds((current) => ({ ...current, [courseId]: assignment.questionIds }));
+    setAssignmentSelectedQuestions((current) => ({ ...current, [courseId]: assignment.bankQuestions }));
+    setCustomQuestions((current) => ({ ...current, [courseId]: assignment.customQuestions }));
+    setAssignmentQuestionMode((current) => ({ ...current, [courseId]: assignment.customQuestions.length ? "custom" : "bank" }));
+    setEditingAssignment({ courseId, assignment });
   }
 
   function addCustomQuestion(courseId: number) {
@@ -324,38 +351,37 @@ export function TeacherPortal() {
                     {course.assignments.map((assignment) => <article key={assignment.id} className="flex items-center justify-between gap-2 rounded-xl bg-black/20 p-3">
                       <div className="min-w-0"><p className="truncate text-sm font-semibold text-slate-200">{assignment.title}</p><p className="mt-1 line-clamp-2 text-xs text-slate-500">{assignment.description || "Chưa có mô tả"}</p></div>
                       <div className="flex shrink-0 gap-2">
-                        <button type="button" onClick={() => {
-                          const title = window.prompt("Tên bài tập", assignment.title);
-                          if (title === null) return;
-                          const description = window.prompt("Mô tả", assignment.description);
-                          if (description !== null) void sendCourseRequest("/api/teacher/courses", "PATCH", { kind: "assignment", id: assignment.id, title, description, dueAt: assignment.dueAt });
-                        }} className="text-xs text-cyan-200">Sửa</button>
+                        <button type="button" onClick={() => startEditingAssignment(course.id, assignment)} className="text-xs text-cyan-200">Sửa</button>
                         <button type="button" onClick={() => {
                           if (window.confirm("Xóa bài tập và bài nộp liên quan?")) void sendCourseRequest(`/api/teacher/courses?kind=assignment&id=${assignment.id}`, "DELETE");
                         }} className="text-xs text-rose-200">Xóa</button>
                       </div>
                     </article>)}
                   </div>
-                  <form onSubmit={(event) => void addContent(event, course.id)} className="mt-3 space-y-2 rounded-xl border border-white/8 p-3">
-                    <input name="title" required minLength={2} maxLength={160} placeholder="Tên bài tập mới" className="h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white" />
-                    <textarea name="description" maxLength={5000} rows={2} placeholder="Mô tả yêu cầu" className="w-full rounded-lg border border-white/10 bg-ink-950 p-3 text-sm text-white" />
+                  {(!editingAssignment || editingAssignment.courseId === course.id) && <form key={editingAssignment?.courseId === course.id ? `edit-${editingAssignment.assignment.id}` : `create-${course.id}`} onSubmit={(event) => void addContent(event, course.id)} className={`mt-3 space-y-3 rounded-xl border p-4 ${editingAssignment?.courseId === course.id ? "border-amber-300/35 bg-amber-300/[0.035]" : "border-white/10 bg-white/[0.02]"}`}>
+                    {editingAssignment?.courseId === course.id && <div className="flex items-center justify-between gap-3 rounded-lg border border-amber-300/15 bg-amber-300/[0.06] px-3 py-2">
+                      <p className="text-xs font-bold text-amber-100">Đang chỉnh sửa: {editingAssignment.assignment.title}</p>
+                      <button type="button" onClick={() => setEditingAssignment(null)} className="text-xs font-bold text-slate-300 hover:text-white">Hủy</button>
+                    </div>}
+                    <input name="title" required minLength={2} maxLength={160} defaultValue={editingAssignment?.courseId === course.id ? editingAssignment.assignment.title : ""} placeholder="Tên bài tập mới" className="h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white" />
+                    <textarea name="description" maxLength={5000} rows={2} defaultValue={editingAssignment?.courseId === course.id ? editingAssignment.assignment.description : ""} placeholder="Mô tả yêu cầu" className="w-full rounded-lg border border-white/10 bg-ink-950 p-3 text-sm text-white" />
                     <label className="block text-xs font-bold text-slate-300">Nhóm bài tập
-                      <select name="category" defaultValue="chapter" className="mt-1 h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white">
+                      <select name="category" defaultValue={editingAssignment?.courseId === course.id ? editingAssignment.assignment.category : "chapter"} className="mt-1 h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white">
                         <option value="chapter">Luyện tập theo chương</option>
                         <option value="comprehensive">Bài tập tổng hợp</option>
                       </select>
                     </label>
                     <label className="block text-xs font-bold text-slate-300">Hiển thị đáp án và lời giải
-                      <select name="solutionDisplay" defaultValue="after_submit" className="mt-1 h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white">
+                      <select name="solutionDisplay" defaultValue={editingAssignment?.courseId === course.id ? editingAssignment.assignment.solutionDisplay : "after_submit"} className="mt-1 h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white">
                         <option value="after_submit">Sau khi nộp bài</option>
                         <option value="immediate">Ngay sau khi trả lời (luyện tập)</option>
                       </select>
                     </label>
                     <label className="block text-xs font-bold text-slate-300">Hạn nộp
-                      <input name="dueAt" required type="datetime-local" className="mt-1 h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white" />
+                      <input name="dueAt" required={!editingAssignment || editingAssignment.courseId !== course.id || editingAssignment.assignment.dueAt !== null} type="datetime-local" defaultValue={editingAssignment?.courseId === course.id ? toLocalDateTime(editingAssignment.assignment.dueAt) : ""} className="mt-1 h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white" />
                     </label>
                     <label className="block text-xs font-bold text-slate-300">Thời gian làm bài (phút)
-                      <input name="durationMinutes" required type="number" min={1} max={120} defaultValue={30} className="mt-1 h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white" />
+                      <input name="durationMinutes" required type="number" min={1} max={120} defaultValue={editingAssignment?.courseId === course.id ? Math.round(editingAssignment.assignment.durationSec / 60) : 30} className="mt-1 h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white" />
                     </label>
                     <div role="tablist" aria-label="Phương thức chọn câu hỏi" className="grid grid-cols-2 gap-2">
                       <button type="button" role="tab" aria-selected={(assignmentQuestionMode[course.id] ?? "bank") === "bank"} onClick={() => setAssignmentQuestionMode((current) => ({ ...current, [course.id]: "bank" }))} className={`rounded-lg px-3 py-2 text-xs font-bold ${(assignmentQuestionMode[course.id] ?? "bank") === "bank" ? "bg-cyan-300 text-ink-950" : "border border-white/10 text-slate-300"}`}>Tab 1 · Chọn từ kho</button>
@@ -437,8 +463,11 @@ export function TeacherPortal() {
                         </fieldset>
                       ))}
                     </div>}
-                    <button disabled={busy} className="rounded-lg bg-white/10 px-3 py-2 text-xs font-bold text-white">Thêm bài tập</button>
-                  </form>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      <button disabled={busy} className="flex-1 rounded-lg bg-cyan-300 px-4 py-2.5 text-sm font-black text-ink-950 disabled:opacity-50">{editingAssignment?.courseId === course.id ? "Lưu thay đổi" : "Thêm bài tập"}</button>
+                      {editingAssignment?.courseId === course.id && <button type="button" disabled={busy} onClick={() => setEditingAssignment(null)} className="rounded-lg border border-white/15 px-4 py-2.5 text-sm font-bold text-slate-200">Hủy</button>}
+                    </div>
+                  </form>}
                 </div>
               </div>
               <div className="mt-5 border-t border-white/8 pt-4">

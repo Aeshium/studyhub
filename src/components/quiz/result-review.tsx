@@ -2,7 +2,7 @@
 // Các mảnh dùng chung cho trang KẾT QUẢ và trang LỊCH SỬ:
 // - ScoreRing: vòng tròn điểm số chạy hiệu ứng
 // - ResultReview: danh sách từng câu + đáp án đúng/sai + giải thích
-import { useId } from "react";
+import { useId, useState } from "react";
 import { motion } from "framer-motion";
 import { Check, X, Lightbulb } from "lucide-react";
 
@@ -69,18 +69,53 @@ export function ScoreRing({
 }
 
 export function ResultReview({ results }: { results: ReviewItem[] }) {
+  const [filter, setFilter] = useState<"all" | "correct" | "incorrect">("all");
+  const correctCount = results.filter((result) => result.isCorrect).length;
+  const filteredResults = results
+    .map((result, index) => ({ result, index }))
+    .filter(({ result }) =>
+      filter === "all" ||
+      (filter === "correct" ? result.isCorrect : !result.isCorrect)
+    );
+
   return (
     <div className="mt-10">
-      <h3 className="text-lg font-extrabold text-white">
-        Giải thích từng câu
-      </h3>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3 className="text-lg font-extrabold text-white">Giải thích từng câu</h3>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Lọc câu hỏi theo kết quả">
+          {([
+            ["all", `Tất cả (${results.length})`],
+            ["correct", `Chỉ câu đúng (${correctCount})`],
+            ["incorrect", `Chỉ câu sai (${results.length - correctCount})`],
+          ] as const).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={filter === value}
+              onClick={() => setFilter(value)}
+              className={`rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${
+                filter === value
+                  ? "border-cyan-300/50 bg-cyan-300/15 text-cyan-100"
+                  : "border-white/10 text-slate-400 hover:border-white/25 hover:text-white"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
 
       <div className="mt-4 space-y-4">
-        {results.map((r, idx) => (
-          <div key={idx} className="glass rounded-2xl p-5 sm:p-6">
+        {filteredResults.length === 0 && (
+          <p className="rounded-xl border border-white/10 px-4 py-6 text-center text-sm text-slate-400">
+            Không có câu hỏi nào trong nhóm này.
+          </p>
+        )}
+        {filteredResults.map(({ result: r, index }) => (
+          <div key={index} className="glass rounded-2xl p-5 sm:p-6">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-bold tracking-wider text-slate-500 uppercase">
-                Câu {idx + 1}
+                Câu {index + 1}
               </span>
               {r.topicName && (
                 <span className="rounded-full border border-white/10 px-2.5 py-0.5 text-xs font-semibold text-slate-400">

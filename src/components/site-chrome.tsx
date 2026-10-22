@@ -1,17 +1,110 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { AtelierLoadingScreen } from "@/components/atelier-loading-screen";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNavbar } from "@/components/site-navbar";
 import { SiteAccessGate } from "@/components/site-access-gate";
 
+type PageTransition = {
+  targetPath: string;
+  startedAt: number;
+  routeReady: boolean;
+  accessReady: boolean;
+  complete: boolean;
+};
+
 export function SiteChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const pathnameRef = useRef(pathname);
+  const [transition, setTransition] = useState<PageTransition | null>(null);
+  const transitionRef = useRef<PageTransition | null>(null);
   const isSignInPage = pathname === "/dang-nhap";
+  const isHomePage = pathname === "/";
   const isPortalPage = pathname === "/admin" || pathname.startsWith("/admin/") ||
     pathname === "/teacher" || pathname.startsWith("/teacher/");
+
+  const updateTransition = useCallback((next: PageTransition | null) => {
+    transitionRef.current = next;
+    setTransition(next);
+  }, []);
+
+  const handleAccessResolved = useCallback(() => {
+    const current = transitionRef.current;
+    if (current && !current.accessReady) {
+      updateTransition({ ...current, accessReady: true });
+    }
+  }, [updateTransition]);
+
+  useEffect(() => {
+    pathnameRef.current = pathname;
+    const current = transitionRef.current;
+    if (current && current.targetPath !== pathname) {
+      updateTransition({
+        ...current,
+        targetPath: pathname,
+        routeReady: true,
+        accessReady: false,
+      });
+    } else if (current && !current.routeReady) {
+      updateTransition({ ...current, routeReady: true });
+    }
+  }, [pathname, updateTransition]);
+
+  useEffect(() => {
+    function startPageTransition(event: MouseEvent) {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
+      ) return;
+
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const anchor = target.closest<HTMLAnchorElement>("a[href]");
+      if (
+        !anchor ||
+        anchor.target && anchor.target !== "_self" ||
+        anchor.hasAttribute("download") ||
+        anchor.hasAttribute("data-no-page-transition")
+      ) return;
+
+      const destination = new URL(anchor.href, window.location.href);
+      if (
+        destination.origin !== window.location.origin ||
+        destination.pathname === pathnameRef.current
+      ) return;
+
+      updateTransition({
+        targetPath: destination.pathname,
+        startedAt: performance.now(),
+        routeReady: false,
+        accessReady: false,
+        complete: false,
+      });
+    }
+
+    document.addEventListener("click", startPageTransition, true);
+    return () => document.removeEventListener("click", startPageTransition, true);
+  }, [updateTransition]);
+
+  useEffect(() => {
+    if (!transition) return;
+    if (transition.complete) {
+      const hideTimeout = window.setTimeout(() => updateTransition(null), 260);
+      return () => window.clearTimeout(hideTimeout);
+    }
+    if (!transition.routeReady || !transition.accessReady) return;
+
+    const remaining = Math.max(0, 240 - (performance.now() - transition.startedAt));
+    const completeTimeout = window.setTimeout(() => {
+      const current = transitionRef.current;
+      if (current) updateTransition({ ...current, complete: true });
+    }, remaining);
+    return () => window.clearTimeout(completeTimeout);
+  }, [transition, updateTransition]);
 
   useEffect(() => {
     let observer: MutationObserver | null = null;
@@ -77,11 +170,16 @@ export function SiteChrome({ children }: { children: ReactNode }) {
 
   return (
     <>
-      {!isSignInPage && !isPortalPage && <SiteNavbar />}
-      <SiteAccessGate>
+      <span className="atelier-dashboard atelier-theme-anchor" aria-hidden="true" />
+      {!isSignInPage && !isPortalPage && !isHomePage && <SiteNavbar />}
+      <SiteAccessGate
+        isTransitioning={transition !== null}
+        onAccessResolved={handleAccessResolved}
+      >
         {children}
       </SiteAccessGate>
-      {!isSignInPage && !isPortalPage && <SiteFooter />}
+      {!isSignInPage && !isPortalPage && !isHomePage && <SiteFooter />}
+      {transition && <AtelierLoadingScreen isComplete={transition.complete} />}
     </>
   );
 }

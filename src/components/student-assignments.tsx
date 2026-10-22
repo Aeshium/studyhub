@@ -315,7 +315,7 @@ export function StudentAssignments() {
       {notice && <p role="status" className="mt-4 rounded-xl bg-emerald-300/10 p-3 text-sm text-emerald-200">{notice}</p>}
 
       {activeQuiz ? (
-        <section className="mt-7 rounded-2xl border border-white/10 bg-white/[0.035] p-5 sm:p-7">
+        <section className="mt-7 rounded-2xl border border-violet-300/20 bg-gradient-to-br from-violet-300/[0.055] via-white/[0.025] to-cyan-300/[0.04] p-5 shadow-xl shadow-violet-950/20 sm:p-7">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <p className="text-xs font-bold text-cyan-200">{activeQuiz.assignment.courseTitle}</p>
@@ -333,7 +333,7 @@ export function StudentAssignments() {
             ))}
           </div>
           {question && (
-            <article className="mt-5 rounded-2xl border border-white/10 bg-ink-950/60 p-5">
+            <article className="mt-5 rounded-2xl border border-amber-300/20 bg-gradient-to-br from-amber-300/[0.055] to-orange-300/[0.025] p-5">
               <p className="text-xs font-bold text-slate-500">
                 Câu {activeQuiz.currentIndex + 1}/{activeQuiz.assignment.questions.length}
                 {" · "}{question.questionType === "multiple_choice" ? "Chọn nhiều đáp án" : question.questionType === "short_answer" ? "Điền đáp án ngắn" : question.questionType === "true_false" ? "Đúng / Sai" : "Chọn một đáp án"}
@@ -374,7 +374,7 @@ export function StudentAssignments() {
               )}
               {question.acceptedAnswers && <p className="mt-3 text-xs text-emerald-200">Đáp án được chấp nhận: {question.acceptedAnswers.join(" / ")}</p>}
               {question.explanation && (submitted || activeQuiz.assignment.solutionDisplay === "immediate" && answer !== null) &&
-                <p className="mt-4 whitespace-pre-wrap rounded-xl bg-white/5 p-4 text-sm leading-relaxed text-slate-300">{question.explanation}</p>}
+                <p className="mt-4 whitespace-pre-wrap rounded-xl border border-sky-300/15 bg-sky-300/[0.06] p-4 text-sm leading-relaxed text-slate-300">{question.explanation}</p>}
             </article>
           )}
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
@@ -442,7 +442,7 @@ export function StudentAssignments() {
             const active = item.latestSubmission && !item.latestSubmission.submittedAt;
             const submittedAt = item.latestSubmission?.submittedAt;
             const expired = currentTime > 0 && item.dueAt !== null && new Date(item.dueAt).getTime() <= currentTime && !active;
-            return <article key={item.id} className="rounded-2xl border border-white/10 bg-white/[0.035] p-5 sm:p-6">
+            return <article key={item.id} className="rounded-2xl border border-cyan-300/15 bg-gradient-to-br from-cyan-300/[0.045] to-indigo-300/[0.025] p-5 shadow-lg shadow-black/10 sm:p-6">
               <p className="mb-2 text-[10px] font-black uppercase tracking-wider text-violet-200">{item.category === "comprehensive" ? "Bài tập tổng hợp" : "Luyện tập theo chương"}</p>
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0 flex-1">

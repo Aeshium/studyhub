@@ -16,12 +16,12 @@ type ExamStat = { attemptCount: number; averagePercent: number | null };
 type ResumedSession = QuizResumeState & { examId: string | null };
 
 const COLORS = {
-  basic: { from: "#22d3ee", to: "#0284c7" },
-  advanced: { from: "#c084fc", to: "#7c3aed" },
+  basic: { from: "#123f91", to: "#ed6846" },
+  advanced: { from: "#ed6846", to: "#123f91" },
 };
 
 function examConfig(exam: MockExamDefinition | null, totalAvailable: number): QuizConfig {
-  const color = exam ? COLORS[exam.level] : { from: "#22d3ee", to: "#a78bfa" };
+  const color = exam ? COLORS[exam.level] : { from: "#123f91", to: "#ed6846" };
   return {
     topicId: null,
     topicName: exam ? `${exam.name} · ${exam.description}` : "Đề thi thử tổng hợp",

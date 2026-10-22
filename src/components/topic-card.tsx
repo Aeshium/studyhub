@@ -29,7 +29,7 @@ export function TopicCard({ topic }: { topic: TopicWithCount }) {
   return (
     <Link
       href={`/luyen-thi/${topic.id}`}
-      className="glass card-glow group relative flex flex-col rounded-3xl p-6"
+      className="atelier-dashboard-topic-card group relative flex flex-col rounded-3xl p-6"
       style={{ ["--c1" as string]: topic.colorFrom }}
     >
       <div className="flex items-start justify-between">
@@ -42,17 +42,17 @@ export function TopicCard({ topic }: { topic: TopicWithCount }) {
         >
           <Icon className="h-6 w-6" strokeWidth={2.4} />
         </span>
-        <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-bold text-slate-400">
+        <span className="atelier-dashboard-topic-count">
           {topic.questionCount} câu
         </span>
       </div>
 
-      <h3 className="mt-5 text-lg font-extrabold text-white">{topic.name}</h3>
-      <p className="mt-1.5 flex-1 text-sm leading-relaxed text-slate-500">
+      <h3 className="atelier-dashboard-topic-name">{topic.name}</h3>
+      <p className="atelier-dashboard-topic-description">
         {topic.tagline}
       </p>
 
-      <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-slate-300 transition-colors group-hover:text-white">
+      <span className="atelier-dashboard-topic-action">
         Vào ôn luyện
         <ArrowRight
           className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"

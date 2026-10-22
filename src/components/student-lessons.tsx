@@ -11,10 +11,9 @@ type LessonQuestion = {
   id: number;
   content: string;
   options: string[];
-  correctIndex: number;
-  explanation: string;
   topicName: string;
 };
+type AnswerResult = { isCorrect: boolean; correctIndex: number; explanation: string };
 type LessonDetail = { id: number; title: string; description: string; content: string; questions: LessonQuestion[] };
 type CourseDetail = { courseTitle: string; lessons: LessonDetail[] };
 const COMPLETED_LESSONS_KEY = "ontin:completed-lessons:v1";
@@ -44,20 +43,24 @@ function readCompletionState(): CompletionState {
 function InlineLessonQuestion({
   question,
   selectedAnswer,
+  result,
+  isAnswering,
   onAnswer,
 }: {
   question: LessonQuestion;
   selectedAnswer: number | undefined;
+  result: AnswerResult | undefined;
+  isAnswering: boolean;
   onAnswer: (optionIndex: number) => void;
 }) {
   return (
-    <article className="rounded-xl border border-white/10 bg-ink-950/60 p-4 sm:p-5">
+    <article className="rounded-xl border border-indigo-300/20 bg-indigo-950/35 p-4 shadow-lg shadow-indigo-950/20 sm:p-5">
       <p className="text-xs font-bold text-slate-500">{question.topicName}</p>
       <h4 className="mt-2 text-sm font-bold leading-relaxed text-white">{question.content}</h4>
       <div className="mt-4 space-y-2">
         {question.options.map((option, index) => {
-          const answered = selectedAnswer !== undefined;
-          const isCorrect = index === question.correctIndex;
+          const answered = result !== undefined;
+          const isCorrect = index === result?.correctIndex;
           const isSelected = selectedAnswer === index;
           const color = answered && isCorrect
             ? "border-emerald-300/40 bg-emerald-300/10 text-emerald-100"
@@ -65,16 +68,17 @@ function InlineLessonQuestion({
               ? "border-rose-300/40 bg-rose-300/10 text-rose-100"
               : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-cyan-300/30";
           return (
-            <button key={index} type="button" onClick={() => onAnswer(index)} className={`w-full rounded-lg border p-2.5 text-left text-sm ${color}`}>
+            <button key={index} type="button" disabled={answered || isAnswering} onClick={() => onAnswer(index)} className={`w-full rounded-lg border p-2.5 text-left text-sm disabled:cursor-default ${color}`}>
               <span className="mr-2 font-black">{String.fromCharCode(65 + index)}.</span>{option}
             </button>
           );
         })}
       </div>
-      {selectedAnswer !== undefined && (
-        <div className={`mt-3 rounded-lg p-3 text-sm ${selectedAnswer === question.correctIndex ? "bg-emerald-300/10 text-emerald-100" : "bg-rose-300/10 text-rose-100"}`}>
-          <p className="font-black">{selectedAnswer === question.correctIndex ? "Chính xác!" : `Chưa chính xác. Đáp án đúng: ${String.fromCharCode(65 + question.correctIndex)}.`}</p>
-          {question.explanation && <p className="mt-2 whitespace-pre-wrap leading-relaxed text-slate-300">{question.explanation}</p>}
+      {isAnswering && <p role="status" className="mt-3 text-sm text-slate-400">Đang kiểm tra câu trả lời...</p>}
+      {result && (
+        <div className={`mt-3 rounded-lg border p-3 text-sm ${result.isCorrect ? "border-emerald-300/25 bg-emerald-300/10 text-emerald-100" : "border-rose-300/25 bg-rose-300/10 text-rose-100"}`}>
+          <p className="font-black">{result.isCorrect ? "Chính xác!" : `Chưa chính xác. Đáp án đúng: ${String.fromCharCode(65 + result.correctIndex)}.`}</p>
+          {result.explanation && <p className="mt-2 whitespace-pre-wrap leading-relaxed text-slate-300">{result.explanation}</p>}
         </div>
       )}
     </article>
@@ -89,6 +93,8 @@ export function StudentLessons() {
   const [questionIndex, setQuestionIndex] = useState(0);
   const [lessonMenuOpen, setLessonMenuOpen] = useState(false);
   const [answers, setAnswers] = useState<Record<number, Record<number, number>>>({});
+  const [answerResults, setAnswerResults] = useState<Record<number, AnswerResult>>({});
+  const [answering, setAnswering] = useState<Record<number, boolean>>({});
   const [completionState, setCompletionState] = useState<CompletionState>(readCompletionState);
   const completedLessons = completionState.completed;
   const [loading, setLoading] = useState(true);
@@ -166,12 +172,51 @@ export function StudentLessons() {
     }
   }
 
-  function chooseAnswer(questionId: number, optionIndex: number) {
+  async function chooseAnswer(questionId: number, optionIndex: number) {
     if (!activeLesson) return;
-    setAnswers((current) => ({
-      ...current,
-      [activeLesson.id]: { ...current[activeLesson.id], [questionId]: optionIndex },
-    }));
+    if (answers[activeLesson.id]?.[questionId] !== undefined || answering[questionId]) return;
+    setAnswering((current) => ({ ...current, [questionId]: true }));
+    setError("");
+    try {
+      const response = await fetch("/api/lessons/answer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lessonId: activeLesson.id, questionId, optionIndex }),
+      });
+      const result: unknown = await response.json();
+      if (!response.ok) {
+        const message = result && typeof result === "object" && "error" in result && typeof result.error === "string"
+          ? result.error
+          : "Không thể kiểm tra câu trả lời.";
+        throw new Error(message);
+      }
+      if (
+        !result || typeof result !== "object" || Array.isArray(result)
+      ) {
+        throw new Error("Phản hồi chấm điểm không hợp lệ.");
+      }
+      const responseData = result as Record<string, unknown>;
+      const isCorrect = responseData.isCorrect;
+      const correctIndex = responseData.correctIndex;
+      const explanation = responseData.explanation;
+      if (
+        typeof isCorrect !== "boolean" ||
+        typeof correctIndex !== "number" ||
+        typeof explanation !== "string"
+      ) {
+        throw new Error("Phản hồi chấm điểm không hợp lệ.");
+      }
+      const answerResult: AnswerResult = { isCorrect, correctIndex, explanation };
+      setAnswers((current) => ({
+        ...current,
+        [activeLesson.id]: { ...current[activeLesson.id], [questionId]: optionIndex },
+      }));
+      setAnswerResults((current) => ({ ...current, [questionId]: answerResult }));
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Không thể kiểm tra câu trả lời.");
+    } finally {
+      setAnswering((current) => ({ ...current, [questionId]: false }));
+    }
   }
 
   function openLesson(lessonId: number) {
@@ -263,7 +308,7 @@ export function StudentLessons() {
                   {lessonContentBlocks.map((block, index) => {
                     if (block.type === "content") {
                       return (
-                        <article key={`content-${index}`} className="rounded-xl border border-white/8 bg-black/20 p-4 sm:p-6">
+                        <article key={`content-${index}`} className="rounded-xl border border-sky-300/15 bg-gradient-to-br from-sky-300/[0.07] to-indigo-400/[0.035] p-4 shadow-lg shadow-sky-950/15 sm:p-6">
                           <LessonRichTextContent content={block.content} />
                         </article>
                       );
@@ -273,13 +318,15 @@ export function StudentLessons() {
                       return <p key={`missing-${index}`} role="alert" className="rounded-xl border border-amber-300/20 bg-amber-300/5 p-4 text-sm text-amber-100">Câu hỏi được chèn tại vị trí này hiện không còn được đính kèm vào bài học.</p>;
                     }
                     return (
-                      <section key={`question-${index}`} className="rounded-xl border border-cyan-300/15 bg-cyan-300/[0.035] p-3 sm:p-4">
+                      <section key={`question-${index}`} className="rounded-xl border border-violet-300/25 bg-gradient-to-br from-violet-300/[0.09] to-cyan-300/[0.04] p-3 shadow-lg shadow-violet-950/20 sm:p-4">
                         <p className="mb-3 flex items-center gap-2 text-sm font-black text-cyan-100">
                           <span aria-hidden="true">ⓘ</span> Kiểm tra nhanh
                         </p>
                         <InlineLessonQuestion
                           question={question}
                           selectedAnswer={answers[activeLesson.id]?.[question.id]}
+                          result={answerResults[question.id]}
+                          isAnswering={answering[question.id] === true}
                           onAnswer={(optionIndex) => chooseAnswer(question.id, optionIndex)}
                         />
                       </section>
@@ -298,25 +345,28 @@ export function StudentLessons() {
                       ))}
                     </div>
                     {activeQuestion && (
-                      <article className="mt-4 rounded-2xl border border-white/10 bg-ink-950/60 p-5">
+                      <article className="mt-4 rounded-2xl border border-amber-300/20 bg-amber-950/20 p-5">
                         <p className="text-xs font-bold text-slate-500">Câu {questionIndex + 1} · {activeQuestion.topicName}</p>
                         <h4 className="mt-2 text-base font-bold leading-relaxed text-white">{activeQuestion.content}</h4>
                         <div className="mt-4 space-y-2">
                           {activeQuestion.options.map((option, index) => {
-                            const answered = selectedAnswer !== undefined;
-                            const isCorrect = index === activeQuestion.correctIndex;
+                            const result = answerResults[activeQuestion.id];
+                            const isAnswering = answering[activeQuestion.id] === true;
+                            const answered = result !== undefined;
+                            const isCorrect = index === result?.correctIndex;
                             const isSelected = selectedAnswer === index;
                             const color = answered && isCorrect
                               ? "border-emerald-300/40 bg-emerald-300/10 text-emerald-100"
                               : answered && isSelected
                                 ? "border-rose-300/40 bg-rose-300/10 text-rose-100"
                                 : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-cyan-300/30";
-                            return <button key={index} type="button" onClick={() => chooseAnswer(activeQuestion.id, index)} className={`w-full rounded-xl border p-3 text-left text-sm ${color}`}><span className="mr-2 font-black">{String.fromCharCode(65 + index)}.</span>{option}</button>;
+                            return <button key={index} type="button" disabled={answered || isAnswering} onClick={() => void chooseAnswer(activeQuestion.id, index)} className={`w-full rounded-xl border p-3 text-left text-sm disabled:cursor-default ${color}`}><span className="mr-2 font-black">{String.fromCharCode(65 + index)}.</span>{option}</button>;
                           })}
                         </div>
-                        {selectedAnswer !== undefined && <div className={`mt-4 rounded-xl p-4 text-sm ${selectedAnswer === activeQuestion.correctIndex ? "bg-emerald-300/10 text-emerald-100" : "bg-rose-300/10 text-rose-100"}`}>
-                          <p className="font-black">{selectedAnswer === activeQuestion.correctIndex ? "Chính xác!" : `Chưa chính xác. Đáp án đúng: ${String.fromCharCode(65 + activeQuestion.correctIndex)}.`}</p>
-                          {activeQuestion.explanation && <p className="mt-2 whitespace-pre-wrap leading-relaxed text-slate-300">{activeQuestion.explanation}</p>}
+                        {answering[activeQuestion.id] && <p role="status" className="mt-3 text-sm text-slate-400">Đang kiểm tra câu trả lời...</p>}
+                        {answerResults[activeQuestion.id] && <div className={`mt-4 rounded-xl p-4 text-sm ${answerResults[activeQuestion.id].isCorrect ? "bg-emerald-300/10 text-emerald-100" : "bg-rose-300/10 text-rose-100"}`}>
+                          <p className="font-black">{answerResults[activeQuestion.id].isCorrect ? "Chính xác!" : `Chưa chính xác. Đáp án đúng: ${String.fromCharCode(65 + answerResults[activeQuestion.id].correctIndex)}.`}</p>
+                          {answerResults[activeQuestion.id].explanation && <p className="mt-2 whitespace-pre-wrap leading-relaxed text-slate-300">{answerResults[activeQuestion.id].explanation}</p>}
                         </div>}
                       </article>
                     )}

@@ -3,17 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
 import {
   ArrowRight,
-  Atom,
   BookOpenCheck,
-  BrainCircuit,
-  CircuitBoard,
+  Eye,
+  EyeOff,
   GraduationCap,
-  Sparkles,
-  Target,
-  Zap,
 } from "lucide-react";
 import { GoogleAuthProvider, signInWithPopup } from "@firebase/auth";
 import { validatePassword } from "@/lib/password-policy";
@@ -168,121 +163,102 @@ export function AuthForm({
 
   return (
     <main className={mode === "login"
-      ? "relative isolate grid min-h-svh overflow-hidden bg-ink-950 lg:grid-cols-5"
+      ? "auth-login-page"
       : "mx-auto flex min-h-[75vh] max-w-lg items-center px-4 pt-24 pb-16"
     }>
       {mode === "login" && (
-        <aside className="relative flex min-h-[34vh] flex-col justify-between overflow-hidden border-b border-white/8 bg-[#070b18] px-6 py-7 sm:px-10 lg:col-span-3 lg:min-h-svh lg:border-r lg:border-b-0 lg:px-14 lg:py-12 xl:px-20">
-          <div className="bg-grid pointer-events-none absolute inset-0 opacity-80" />
-          <div className="pointer-events-none absolute -top-28 left-1/3 h-80 w-80 rounded-full bg-cyan-400/10 blur-[100px]" />
-          <div className="pointer-events-none absolute right-[-5rem] bottom-[-6rem] h-96 w-96 rounded-full bg-violet-500/15 blur-[120px]" />
-
-          <div className="relative z-10 inline-flex w-fit items-center gap-3">
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-cyan-300 via-violet-400 to-pink-400 text-ink-950 shadow-lg shadow-violet-500/20">
-              <GraduationCap className="h-6 w-6" strokeWidth={2.5} />
-            </span>
-            <span className="text-2xl font-black tracking-tight text-white">Ôn<span className="text-gradient">Tin</span></span>
+        <aside className="auth-login-aside">
+          <div className="auth-login-art" aria-hidden="true">
+            <span className="auth-login-orbit auth-login-orbit-outer" />
+            <span className="auth-login-orbit auth-login-orbit-inner" />
+            <span className="auth-login-orbit-dot" />
           </div>
+          <Link href="/" aria-label="ÔnTin - Trang chủ" className="auth-login-brand">
+            <span className="auth-login-brand-mark"><GraduationCap aria-hidden="true" /></span>
+            <span>ÔNTIN<span>.</span></span>
+          </Link>
 
-          <div className="relative z-10 my-8 max-w-2xl lg:my-0 lg:py-14">
-            <span className="inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/8 px-3.5 py-2 text-xs font-bold tracking-wide text-cyan-100">
-              <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
-              CHINH PHỤC TIN HỌC, TỪNG CÂU HỎI MỘT
-            </span>
-            <h2 className="mt-6 max-w-xl text-4xl leading-[1.12] font-black tracking-tight text-white sm:text-5xl xl:text-6xl">
-              Học vững hôm nay.
-              <span className="mt-2 block text-gradient">Tự tin ngày mai.</span>
+          <div className="auth-login-story">
+            <p className="auth-login-kicker">[ KHÔNG GIAN ÔN LUYỆN TIN HỌC ]</p>
+            <h2>
+              HỌC VỮNG<br />
+              HÔM NAY.<br />
+              <span>TỰ TIN<br />NGÀY MAI.</span>
             </h2>
-            <p className="mt-5 max-w-lg text-sm leading-7 text-slate-400 sm:text-base">
-              Ôn tập theo chuyên đề, luyện đề có tính giờ và hiểu rõ từng đáp án trên hành trình chinh phục môn Tin học.
+            <p className="auth-login-description">
+              Ôn tập theo chuyên đề, luyện đề có tính giờ và hiểu rõ từng đáp án
+              trên hành trình chinh phục môn Tin học.
             </p>
 
-            <div className="mt-8 grid max-w-xl grid-cols-3 gap-3 sm:gap-4">
-              {[
-                { icon: BookOpenCheck, label: "Ôn theo chủ đề", color: "text-cyan-200", glow: "bg-cyan-300/10" },
-                { icon: Target, label: "Luyện đề sát giờ", color: "text-violet-200", glow: "bg-violet-300/10" },
-                { icon: BrainCircuit, label: "Hiểu từng đáp án", color: "text-pink-200", glow: "bg-pink-300/10" },
-              ].map(({ icon: Icon, label, color, glow }) => (
-                <div key={label} className="rounded-2xl border border-white/8 bg-white/[0.035] p-3 sm:p-4">
-                  <span className={`grid h-9 w-9 place-items-center rounded-xl ${glow} ${color}`}>
-                    <Icon className="h-4.5 w-4.5" />
-                  </span>
-                  <p className="mt-3 text-[11px] leading-4 font-bold text-slate-300 sm:text-xs">{label}</p>
-                </div>
-              ))}
+            <div className="auth-login-steps">
+              <div><span>01</span><BookOpenCheck aria-hidden="true" /><p>ÔN THEO<br />CHỦ ĐỀ</p></div>
+              <div><span>02</span><GraduationCap aria-hidden="true" /><p>LUYỆN TẬP<br />CÓ MỤC TIÊU</p></div>
+              <div><span>03</span><ArrowRight aria-hidden="true" /><p>TIẾN BỘ<br />MỖI NGÀY</p></div>
             </div>
           </div>
 
-          <div className="relative z-10 hidden overflow-hidden border-y border-white/8 py-4 lg:block">
-            <div className="animate-marquee flex w-max items-center gap-9 whitespace-nowrap text-xs font-bold tracking-wide text-slate-500">
-              {Array.from({ length: 2 }, (_, repeat) => (
-                <span key={repeat} className="flex items-center gap-9">
-                  <span className="inline-flex items-center gap-2"><CircuitBoard className="h-4 w-4 text-cyan-300" /> PHẦN CỨNG</span>
-                  <span className="inline-flex items-center gap-2"><Atom className="h-4 w-4 text-violet-300" /> HỆ ĐIỀU HÀNH</span>
-                  <span className="inline-flex items-center gap-2"><Zap className="h-4 w-4 text-amber-300" /> MẠNG & INTERNET</span>
-                  <span className="inline-flex items-center gap-2"><BookOpenCheck className="h-4 w-4 text-pink-300" /> WORD · EXCEL · SQL</span>
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <p className="relative z-10 hidden pt-5 text-xs text-slate-600 lg:block">
-            Học có kế hoạch · Luyện tập có mục tiêu · Tiến bộ mỗi ngày
-          </p>
+          <p className="auth-login-footer">HỌC CÓ KẾ HOẠCH · LUYỆN TẬP CÓ MỤC TIÊU · TIẾN BỘ MỖI NGÀY</p>
         </aside>
       )}
 
       <div className={mode === "login"
-        ? "relative flex min-h-[66vh] items-center justify-center px-4 py-8 sm:px-8 lg:col-span-2 lg:min-h-svh lg:px-8 xl:px-14"
+        ? "auth-login-main"
         : "w-full"
       }>
       <section className={mode === "login"
-        ? "w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.035] p-5 shadow-2xl shadow-black/25 backdrop-blur-xl sm:p-7"
+        ? "auth-login-card"
         : "w-full rounded-3xl border border-white/10 bg-ink-900/80 p-6 shadow-2xl shadow-black/20 sm:p-9"
       }>
-        {mode !== "login" && <p className="text-xs font-bold tracking-[0.2em] text-cyan-300 uppercase">ÔnTin · Tài khoản</p>}
-        <h1 className={`${mode === "login" ? "text-2xl sm:text-3xl" : "mt-3 text-3xl"} font-black text-white`}>{copy.title}</h1>
-        <p className="mt-2 text-sm leading-6 text-slate-400">{copy.description}</p>
         {mode === "login" && (
-          <div className="mt-5 space-y-2.5">
+          <div className="auth-login-card-top">
+            <span>[ KHU VỰC THÀNH VIÊN ]</span>
+            <Link href="/">TRANG CHỦ <ArrowRight aria-hidden="true" /></Link>
+          </div>
+        )}
+        {mode !== "login" && <p className="text-xs font-bold tracking-[0.2em] text-cyan-300 uppercase">ÔnTin · Tài khoản</p>}
+        <h1 className={mode === "login" ? "auth-login-title" : "mt-3 text-3xl font-black text-white"}>{copy.title}</h1>
+        <p className={mode === "login" ? "auth-login-subtitle" : "mt-2 text-sm leading-6 text-slate-400"}>{copy.description}</p>
+        {mode === "login" && (
+          <div className="auth-login-options">
             <button
               type="button"
               onClick={() => {
                 startGuestSession();
-                window.location.assign(safeNextPath(nextPath));
+                const destination = safeNextPath(nextPath);
+                router.push(destination === "/" ? "/?guest=1" : destination);
               }}
-              className="group relative flex w-full items-center justify-center rounded-xl border border-cyan-300/40 bg-cyan-300/10 px-4 py-3 text-center text-sm font-bold text-cyan-100 transition duration-200 hover:border-cyan-200/80 hover:bg-cyan-300/20 hover:shadow-lg hover:shadow-cyan-400/10 active:scale-[0.98]"
+              className="auth-login-guest"
             >
               <span>Vào với tư cách Guest</span>
-              <ArrowRight className="absolute right-4 h-4 w-4 transition-transform group-hover:translate-x-1" />
+              <ArrowRight aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => void signInWithGoogle()}
               disabled={busy}
-              className="flex w-full items-center justify-center gap-3 rounded-xl border border-white/12 bg-white/5 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-white/10 disabled:opacity-60"
+              className="auth-login-google"
             >
               <GoogleMark />
               Tiếp tục với Google
             </button>
             {(googleError || googleLoginError) && (
-              <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/10 p-3 text-sm text-rose-200">
+              <p role="alert" className="auth-login-error">
                 {googleLoginError || googleError}
               </p>
             )}
-            <div className="flex items-center gap-3 py-1 text-[10px] font-semibold tracking-widest text-slate-600 uppercase">
-              <span className="h-px flex-1 bg-white/10" />
+            <div className="auth-login-divider">
+              <span />
               Hoặc đăng nhập bằng email
-              <span className="h-px flex-1 bg-white/10" />
+              <span />
             </div>
           </div>
         )}
-        <form className={`${mode === "login" ? "mt-4 space-y-3" : "mt-7 space-y-4"}`} onSubmit={submit}>
+        <form className={mode === "login" ? "auth-login-form" : "mt-7 space-y-4"} onSubmit={submit}>
           {mode === "register" && (
             <Field label="Tên hiển thị" name="name" autoComplete="name" required minLength={2} maxLength={80} />
           )}
           {mode !== "reset" && (
-            <Field label="Email" name="email" type="email" autoComplete="email" required />
+            <Field label="Email" name="email" type="email" autoComplete="email" required loginStyle={mode === "login"} />
           )}
           {(mode === "login" || mode === "register" || mode === "reset") && (
             <PasswordField
@@ -292,6 +268,7 @@ export function AuthForm({
               required
               minLength={mode === "login" ? undefined : 5}
               maxLength={mode === "login" ? undefined : 20}
+              loginStyle={mode === "login"}
             />
           )}
           {(mode === "register" || mode === "reset") && (
@@ -309,20 +286,20 @@ export function AuthForm({
               Mật khẩu gồm 5–20 ký tự, có ít nhất một chữ hoa, một số và một ký tự đặc biệt.
             </p>
           )}
-          {error && <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/10 p-3 text-sm text-rose-200">{error}</p>}
+          {error && <p role="alert" className={mode === "login" ? "auth-login-error" : "rounded-xl border border-rose-400/20 bg-rose-400/10 p-3 text-sm text-rose-200"}>{error}</p>}
           {notice && <p role="status" className="rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-3 text-sm text-emerald-200">{notice}</p>}
           <button
             disabled={busy}
-            className="w-full rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 px-5 py-3 font-bold text-ink-950 transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
+            className={mode === "login" ? "auth-login-submit" : "w-full rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 px-5 py-3 font-bold text-ink-950 transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60"}
           >
             {busy ? "Đang xử lý..." : copy.action}
           </button>
         </form>
-        <div className="mt-6 flex flex-wrap justify-between gap-3 text-sm text-slate-400">
+        <div className={mode === "login" ? "auth-login-links" : "mt-6 flex flex-wrap justify-between gap-3 text-sm text-slate-400"}>
           {mode === "login" && (
             <>
-              <Link className="hover:text-cyan-200" href="/quen-mat-khau">Quên mật khẩu?</Link>
-              <Link className="hover:text-cyan-200" href={`/dang-ky?next=${encodeURIComponent(safeNextPath(nextPath))}`}>Tạo tài khoản</Link>
+              <Link href="/quen-mat-khau">Quên mật khẩu?</Link>
+              <Link href={`/dang-ky?next=${encodeURIComponent(safeNextPath(nextPath))}`}>Tạo tài khoản <ArrowRight aria-hidden="true" /></Link>
             </>
           )}
           {mode === "register" && <Link className="hover:text-cyan-200" href="/dang-nhap">Đã có tài khoản? Đăng nhập</Link>}
@@ -358,14 +335,18 @@ function Field({
   required?: boolean;
   minLength?: number;
   maxLength?: number;
+  loginStyle?: boolean;
 }) {
+  const { loginStyle = false, ...inputProps } = props;
   return (
-    <label className="block space-y-2 text-sm font-semibold text-slate-200">
+    <label className={loginStyle ? "auth-login-field" : "block space-y-2 text-sm font-semibold text-slate-200"}>
       <span>{label}</span>
       <input
-        {...props}
+        {...inputProps}
         name={name}
-        className="h-12 w-full rounded-xl border border-white/10 bg-white/5 px-4 text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300/50"
+        className={loginStyle
+          ? "auth-login-input h-12 w-full rounded-xl border border-white/10 bg-white/5 px-4 text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300/50"
+          : "h-12 w-full rounded-xl border border-white/10 bg-white/5 px-4 text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300/50"}
       />
     </label>
   );
@@ -378,6 +359,7 @@ function PasswordField({
   required,
   minLength,
   maxLength,
+  loginStyle = false,
 }: {
   label: string;
   name: string;
@@ -385,10 +367,11 @@ function PasswordField({
   required?: boolean;
   minLength?: number;
   maxLength?: number;
+  loginStyle?: boolean;
 }) {
   const [visible, setVisible] = useState(false);
   return (
-    <label className="block space-y-2 text-sm font-semibold text-slate-200">
+    <label className={loginStyle ? "auth-login-field" : "block space-y-2 text-sm font-semibold text-slate-200"}>
       <span>{label}</span>
       <span className="relative block">
         <input
@@ -398,14 +381,18 @@ function PasswordField({
           required={required}
           minLength={minLength}
           maxLength={maxLength}
-          className="h-12 w-full rounded-xl border border-white/10 bg-white/5 px-4 pr-12 text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300/50"
+          className={loginStyle
+            ? "auth-login-input h-12 w-full rounded-xl border border-white/10 bg-white/5 px-4 pr-12 text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300/50"
+            : "h-12 w-full rounded-xl border border-white/10 bg-white/5 px-4 pr-12 text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300/50"}
         />
         <button
           type="button"
           onClick={() => setVisible((value) => !value)}
           aria-label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
           aria-pressed={visible}
-          className="absolute inset-y-0 right-3 grid place-items-center text-slate-400 hover:text-white"
+          className={loginStyle
+            ? "auth-login-password-toggle absolute inset-y-0 right-3 grid place-items-center text-slate-400 hover:text-white"
+            : "absolute inset-y-0 right-3 grid place-items-center text-slate-400 hover:text-white"}
         >
           {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>

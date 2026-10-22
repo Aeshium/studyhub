@@ -67,7 +67,7 @@ export function DashboardRecentAttempts({
     .slice(0, 4);
 
   return (
-    <section className="glass rounded-3xl p-5 sm:p-6 lg:col-span-3">
+    <section className="atelier-dashboard-panel rounded-3xl p-5 sm:p-6 lg:col-span-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="flex items-center gap-2 text-xs font-bold tracking-wider text-cyan-300 uppercase">

@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { getMockExamStats, getSiteStats } from "@/lib/queries";
 import { MockExamCatalog } from "@/components/quiz/mock-exam-catalog";
+import { AtelierPageFrame } from "@/components/atelier-page-frame";
 
 export const dynamic = "force-dynamic";
 
@@ -21,11 +22,13 @@ export default async function MockExamPage({
   const [siteStats, examStats] = await Promise.all([getSiteStats(), getMockExamStats()]);
 
   return (
-    <MockExamCatalog
-      totalAvailable={siteStats.questionCount}
-      stats={examStats}
-      resumeSessionId={resumeSessionId}
-      resumeGuest={resumeGuest}
-    />
+    <AtelierPageFrame>
+      <MockExamCatalog
+        totalAvailable={siteStats.questionCount}
+        stats={examStats}
+        resumeSessionId={resumeSessionId}
+        resumeGuest={resumeGuest}
+      />
+    </AtelierPageFrame>
   );
 }

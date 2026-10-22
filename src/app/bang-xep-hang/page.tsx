@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LeaderboardClient } from "@/components/leaderboard-client";
+import { AtelierPageFrame } from "@/components/atelier-page-frame";
 import { getLeaderboard, type LeaderboardPeriod } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -22,5 +23,9 @@ export default async function LeaderboardPage({
       : "all";
   const leaderboard = await getLeaderboard(period);
 
-  return <LeaderboardClient period={period} {...leaderboard} />;
+  return (
+    <AtelierPageFrame>
+      <LeaderboardClient period={period} {...leaderboard} />
+    </AtelierPageFrame>
+  );
 }

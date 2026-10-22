@@ -2,7 +2,8 @@
 // Navbar/Footer đặt ở đây nên trang nào cũng có sẵn.
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Be_Vietnam_Pro } from "next/font/google";
+import { Barlow_Condensed, Be_Vietnam_Pro } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import { SiteChrome } from "@/components/site-chrome";
 
@@ -11,6 +12,12 @@ const beVietnam = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
   weight: ["300", "400", "500", "600", "700", "800", "900"],
   variable: "--font-bvp",
+  display: "swap",
+});
+const barlowCondensed = Barlow_Condensed({
+  subsets: ["latin", "vietnamese"],
+  weight: ["500", "600", "700", "800", "900"],
+  variable: "--font-barlow-condensed",
   display: "swap",
 });
 
@@ -25,7 +32,17 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="vi" className={beVietnam.variable}>
+    <html
+      lang="vi"
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+      className={`${beVietnam.variable} ${barlowCondensed.variable}`}
+    >
+      <head>
+        <Script id="ontin-theme-init" strategy="beforeInteractive">
+          {`try{document.documentElement.dataset.ontinTheme=localStorage.getItem("ontin-dashboard-theme")==="dark"?"dark":"light"}catch{document.documentElement.dataset.ontinTheme="light"}`}
+        </Script>
+      </head>
       <body className="bg-ink-950 font-sans text-slate-200 antialiased">
         <SiteChrome>
           <main>{children}</main>

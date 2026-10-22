@@ -17,6 +17,7 @@ import type {
 import { TopicCard } from "@/components/topic-card";
 import { TopicsLink } from "@/components/topics-link";
 import { DashboardRecentAttempts } from "@/components/dashboard-recent-attempts";
+import { AtelierDashboardFrame } from "@/components/atelier-dashboard-frame";
 
 function scoreColor(percent: number) {
   if (percent >= 80) return "text-emerald-300";
@@ -35,6 +36,7 @@ type DashboardProps = {
     averagePercent: number | null;
   };
   userName: string | null;
+  isGuest?: boolean;
 };
 
 export function Dashboard({
@@ -44,6 +46,7 @@ export function Dashboard({
   userId,
   stats,
   userName,
+  isGuest = false,
 }: DashboardProps) {
   const attemptedTopics = topics.filter(
     (topic) => topic.averagePercent !== null
@@ -58,24 +61,18 @@ export function Dashboard({
       value: stats.questionCount.toLocaleString("vi-VN"),
       detail: "Sẵn sàng để luyện tập",
       icon: BookOpen,
-      color: "text-cyan-300",
-      tint: "bg-cyan-400/10",
     },
     {
       label: "Chuyên đề",
       value: topics.length.toString(),
       detail: "Luyện theo từng phần",
       icon: ClipboardCheck,
-      color: "text-violet-300",
-      tint: "bg-violet-400/10",
     },
     {
       label: "Lượt thi thử",
       value: stats.attemptCount.toLocaleString("vi-VN"),
       detail: "Đã được lưu",
       icon: Activity,
-      color: "text-emerald-300",
-      tint: "bg-emerald-400/10",
     },
     {
       label: "Điểm trung bình",
@@ -88,97 +85,97 @@ export function Dashboard({
           ? "Hãy làm bài đầu tiên"
           : `${stats.averagePercent}% số câu đúng`,
       icon: Target,
-      color: "text-amber-300",
-      tint: "bg-amber-400/10",
     },
   ];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-24 pb-20 sm:px-6">
-      <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-cyan-400/10 via-violet-500/10 to-ink-900 p-6 sm:p-9">
-        <div className="pointer-events-none absolute -top-28 right-0 h-72 w-72 rounded-full bg-violet-500/15 blur-[100px]" />
+    <AtelierDashboardFrame>
+      <section className="atelier-dashboard-hero">
+        <div className="atelier-dashboard-orbit" aria-hidden="true" />
         <div className="relative grid gap-7 lg:grid-cols-[minmax(0,1fr)_330px] lg:items-center">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/10 px-3 py-1.5 text-xs font-bold text-cyan-200">
-              <Sparkles className="h-3.5 w-3.5" />
-              BẢNG ĐIỀU KHIỂN ÔN TẬP
+            <span className="atelier-dashboard-kicker">
+              <Sparkles aria-hidden="true" />
+              [ BẢNG ĐIỀU KHIỂN ÔN TẬP ]
             </span>
-            <h1 className="mt-4 text-3xl font-black tracking-tight text-white sm:text-4xl">
+            <h1 className="atelier-dashboard-heading">
               {userName ? `Chào ${userName}, cùng học tốt hôm nay!` : "Chào bạn, cùng học tốt hôm nay!"}
             </h1>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-400 sm:text-base">
+            <p className="atelier-dashboard-intro">
               Theo dõi kết quả, xem lại các bài đã làm và chọn chuyên đề tiếp
               theo để củng cố kiến thức Tin học.
             </p>
-            <div className="mt-5 flex flex-wrap gap-3">
+            <div className="atelier-dashboard-actions">
               <Link
                 href="/on-luyen"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-violet-300/25 bg-violet-300/10 px-5 py-3 text-sm font-bold text-violet-100 transition-colors hover:bg-violet-300/20"
+                className="atelier-dashboard-primary"
               >
-                <BookOpenCheck className="h-4 w-4 text-violet-300" />
+                <BookOpenCheck aria-hidden="true" />
                 Ôn Luyện
+                <ArrowRight aria-hidden="true" />
               </Link>
               <Link
-                href="/#chuyen-de"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-cyan-300/25 bg-cyan-300/10 px-5 py-3 text-sm font-bold text-cyan-100 transition hover:bg-cyan-300/20"
+                href={isGuest ? "/?guest=1#chuyen-de" : "/#chuyen-de"}
+                className="atelier-dashboard-secondary"
               >
-                <BookOpen className="h-4 w-4" />
+                <BookOpen aria-hidden="true" />
                 Chọn chuyên đề
+                <ArrowRight aria-hidden="true" />
               </Link>
             </div>
-          </div>
+        </div>
 
-          <aside className="rounded-2xl border border-white/10 bg-ink-950/55 p-4 shadow-xl backdrop-blur sm:p-5 lg:col-start-2 lg:row-start-1">
+          <aside className="atelier-dashboard-summary lg:col-start-2 lg:row-start-1">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[10px] font-bold tracking-wider text-cyan-200 uppercase">
-                  Tiến trình học tập
+                <p className="atelier-dashboard-summary-kicker">
+                  [ TIẾN TRÌNH HỌC TẬP ]
                 </p>
-                <h2 className="mt-1 text-base font-black text-white">
+                <h2 className="atelier-dashboard-summary-title">
                   Tổng quan ôn tập
                 </h2>
               </div>
-              <span className="rounded-full border border-violet-300/20 bg-violet-300/10 px-2.5 py-1 text-[10px] font-bold text-violet-200">
+              <span className="atelier-dashboard-badge">
                 {userName ? "Tiến trình của bạn" : "Khách"}
               </span>
             </div>
 
             <div className="mt-4 grid grid-cols-3 gap-2">
-              <div className="rounded-xl bg-white/5 p-2.5">
-                <p className="text-[10px] text-slate-500">Lượt làm</p>
-                <p className="mt-1 text-base font-black text-white tabular-nums">
+              <div className="atelier-dashboard-summary-stat">
+                <p>Lượt làm</p>
+                <p className="tabular-nums">
                   {stats.attemptCount.toLocaleString("vi-VN")}
                 </p>
               </div>
-              <div className="rounded-xl bg-white/5 p-2.5">
-                <p className="text-[10px] text-slate-500">Độ chính xác</p>
-                <p className="mt-1 text-base font-black text-cyan-200 tabular-nums">
+              <div className="atelier-dashboard-summary-stat">
+                <p>Độ chính xác</p>
+                <p className="tabular-nums">
                   {stats.averagePercent === null
                     ? "—"
                     : `${stats.averagePercent}%`}
                 </p>
               </div>
-              <div className="rounded-xl bg-white/5 p-2.5">
-                <p className="text-[10px] text-slate-500">Ngân hàng</p>
-                <p className="mt-1 text-base font-black text-white tabular-nums">
+              <div className="atelier-dashboard-summary-stat">
+                <p>Ngân hàng</p>
+                <p className="tabular-nums">
                   {stats.questionCount.toLocaleString("vi-VN")}
                 </p>
               </div>
             </div>
 
-            <div className="mt-4 rounded-xl bg-white/5 p-3">
-              <div className="flex items-center justify-between gap-3 text-xs">
+            <div className="atelier-dashboard-summary-progress">
+              <div className="flex items-center justify-between gap-3">
                 <span className="font-semibold text-slate-300">
                   Tỷ lệ trả lời đúng trung bình
                 </span>
-                <span className="font-black text-emerald-300 tabular-nums">
+                <span className="atelier-dashboard-summary-percent tabular-nums">
                   {stats.averagePercent === null
                     ? "Chưa có"
                     : `${stats.averagePercent}%`}
                 </span>
               </div>
               <div
-                className="mt-2 h-2 overflow-hidden rounded-full bg-white/10"
+                className="atelier-dashboard-progress"
                 role="progressbar"
                 aria-label="Tỷ lệ trả lời đúng trung bình"
                 aria-valuemin={0}
@@ -186,11 +183,11 @@ export function Dashboard({
                 aria-valuenow={stats.averagePercent ?? 0}
               >
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all"
+                  className="atelier-dashboard-progress-value"
                   style={{ width: `${stats.averagePercent ?? 0}%` }}
                 />
               </div>
-              <p className="mt-2 text-[10px] leading-relaxed text-slate-500">
+              <p className="atelier-dashboard-summary-note">
                 {userName
                   ? "Lịch sử và điểm số ở đây chỉ thuộc tài khoản của bạn."
                   : "Đăng nhập để lưu lịch sử và theo dõi tiến trình riêng của bạn."}
@@ -202,27 +199,27 @@ export function Dashboard({
 
       <section
         aria-label="Thống kê ôn tập"
-        className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+        className="atelier-dashboard-metrics"
       >
         {metrics.map((metric) => {
           const Icon = metric.icon;
           return (
             <article
               key={metric.label}
-              className="glass rounded-2xl p-5"
+              className="atelier-dashboard-metric"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-semibold text-slate-400">
+                  <p className="atelier-dashboard-metric-label">
                     {metric.label}
                   </p>
-                  <p className="mt-2 text-3xl font-black tracking-tight text-white tabular-nums">
+                  <p className="atelier-dashboard-metric-value tabular-nums">
                     {metric.value}
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">{metric.detail}</p>
+                  <p className="atelier-dashboard-metric-detail">{metric.detail}</p>
                 </div>
                 <span
-                  className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${metric.tint} ${metric.color}`}
+                  className="atelier-dashboard-metric-icon"
                 >
                   <Icon className="h-5 w-5" />
                 </span>
@@ -232,8 +229,8 @@ export function Dashboard({
         })}
       </section>
 
-      <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-300/15 bg-amber-300/5 px-4 py-3 text-xs leading-relaxed text-slate-400">
-        <Activity className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+      <div className="atelier-dashboard-note">
+        <Activity aria-hidden="true" />
         <p>
           {userName
             ? "Số lượt và điểm trung bình chỉ tính các đề thi thử bạn đã hoàn thành. Các buổi ôn không được lưu vào thống kê."
@@ -241,14 +238,14 @@ export function Dashboard({
         </p>
       </div>
 
-      <section className="mt-8 grid items-start gap-6 lg:grid-cols-5">
+      <section className="atelier-dashboard-lower">
         <DashboardRecentAttempts
           attempts={recentAttempts}
           pausedExams={pausedExams}
           userId={userId}
         />
-        <aside className="space-y-5 lg:col-span-2">
-          <section className="glass rounded-3xl p-5 sm:p-6">
+        <aside className="atelier-dashboard-side lg:col-span-2">
+          <section className="atelier-dashboard-panel">
             <p className="flex items-center gap-2 text-xs font-bold tracking-wider text-violet-300 uppercase">
               <Target className="h-4 w-4" />
               Năng lực theo chuyên đề
@@ -310,37 +307,39 @@ export function Dashboard({
             )}
           </section>
 
-          <section className="relative overflow-hidden rounded-3xl border border-violet-300/15 bg-gradient-to-br from-violet-500/15 to-cyan-500/5 p-5 sm:p-6">
-            <Sparkles className="absolute top-5 right-5 h-5 w-5 text-violet-300/60" />
-            <p className="text-xs font-bold tracking-wider text-violet-200 uppercase">
+          <section className="atelier-dashboard-recommendation">
+            <Sparkles aria-hidden="true" />
+            <p className="atelier-dashboard-recommendation-kicker">
               Gợi ý ôn tập
             </p>
             {weakestTopic ? (
               <>
-                <h3 className="mt-3 pr-5 text-lg font-black text-white">
+                <h3 className="atelier-dashboard-recommendation-title">
                   {weakestTopic.averagePercent}% đúng ở {weakestTopic.name}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">
+                <p className="atelier-dashboard-recommendation-copy">
                   Đây là chuyên đề có điểm trung bình thấp nhất trong các
                   chuyên đề đã làm. Ôn thêm một lượt để củng cố kiến thức nhé.
                 </p>
                 <TopicsLink
-                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-violet-300 px-4 py-2.5 text-sm font-black text-ink-950 transition hover:brightness-110"
+                  href={isGuest ? "/?guest=1#chuyen-de" : undefined}
+                  className="atelier-dashboard-recommendation-link"
                 >
                   Xem chuyên đề <ArrowRight className="h-4 w-4" />
                 </TopicsLink>
               </>
             ) : (
               <>
-                <h3 className="mt-3 pr-5 text-lg font-black text-white">
+                <h3 className="atelier-dashboard-recommendation-title">
                   Bắt đầu từ một chuyên đề
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">
+                <p className="atelier-dashboard-recommendation-copy">
                   Sau khi có kết quả luyện tập, dashboard sẽ gợi ý chuyên đề
                   cần ôn thêm dựa trên điểm trung bình.
                 </p>
                 <TopicsLink
-                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-violet-300 px-4 py-2.5 text-sm font-black text-ink-950 transition hover:brightness-110"
+                  href={isGuest ? "/?guest=1#chuyen-de" : undefined}
+                  className="atelier-dashboard-recommendation-link"
                 >
                   Xem chuyên đề <ArrowRight className="h-4 w-4" />
                 </TopicsLink>
@@ -350,39 +349,39 @@ export function Dashboard({
         </aside>
       </section>
 
-      <section id="chuyen-de" className="mt-12 scroll-mt-24">
+      <section id="chuyen-de" className="atelier-dashboard-topics scroll-mt-24">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-xs font-bold tracking-wider text-cyan-300 uppercase">
-              Lộ trình ôn tập
+            <p className="atelier-dashboard-topics-kicker">
+              [ LỘ TRÌNH ÔN TẬP ]
             </p>
-            <h2 className="mt-2 text-2xl font-black text-white sm:text-3xl">
+            <h2 className="atelier-dashboard-topics-title">
               Chuyên đề Tin học
             </h2>
-            <p className="mt-2 text-sm text-slate-500">
+            <p className="atelier-dashboard-topics-description">
               Chọn phần kiến thức muốn luyện tiếp theo.
             </p>
           </div>
           <Link
             href="/tra-cuu"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-400 transition-colors hover:text-white"
+            className="atelier-dashboard-topics-link"
           >
             Tra cứu câu hỏi <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
         {topics.length === 0 ? (
-          <p className="glass mt-5 rounded-2xl p-6 text-sm text-slate-400">
+          <p className="atelier-dashboard-empty">
             Chưa có chuyên đề nào trong database.
           </p>
         ) : (
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="atelier-dashboard-topic-grid">
             {topics.map((topic) => (
               <TopicCard key={topic.id} topic={topic} />
             ))}
           </div>
         )}
       </section>
-    </div>
+    </AtelierDashboardFrame>
   );
 }
