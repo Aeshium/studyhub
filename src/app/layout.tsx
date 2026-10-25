@@ -2,7 +2,7 @@
 // Navbar/Footer đặt ở đây nên trang nào cũng có sẵn.
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Barlow_Condensed, Be_Vietnam_Pro } from "next/font/google";
+import { Barlow_Condensed, Be_Vietnam_Pro, IBM_Plex_Mono } from "next/font/google";
 import Script from "next/script";
 import "lenis/dist/lenis.css";
 import "./globals.css";
@@ -22,6 +22,12 @@ const barlowCondensed = Barlow_Condensed({
   variable: "--font-barlow-condensed",
   display: "swap",
 });
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-ibm-plex-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -37,7 +43,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="vi"
       suppressHydrationWarning
-      className={`${beVietnam.variable} ${barlowCondensed.variable}`}
+      className={`${beVietnam.variable} ${barlowCondensed.variable} ${ibmPlexMono.variable}`}
     >
       <head>
         <Script id="ontin-theme-init" strategy="beforeInteractive">

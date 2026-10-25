@@ -1,26 +1,23 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import {
-  ArrowDown,
-  ArrowRight,
-  BookOpen,
-  ChartNoAxesColumnIncreasing,
-  GraduationCap,
-  Timer,
-} from "lucide-react";
+import { ArrowDown, ArrowRight, BookOpen, GraduationCap, Menu, Timer, X } from "lucide-react";
+import { PixelRevealImage, PixelTransition } from "@/components/landing-visuals";
+import { setLenisStopped } from "@/lib/lenis";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const pageSections = [
-  { id: "gioi-thieu", number: "01", label: "VỀ ÔNTIN" },
-  { id: "noi-dung", number: "02", label: "KHÔNG GIAN HỌC" },
-  { id: "chuyen-de", number: "03", label: "CHUYÊN ĐỀ" },
-  { id: "nguoi-sang-tao", number: "04", label: "NGƯỜI SÁNG TẠO" },
+  { id: "gioi-thieu", number: "01", label: "ABOUT" },
+  { id: "noi-dung", number: "02", label: "LEARNING" },
+  { id: "chuyen-de", number: "03", label: "TOPICS" },
+  { id: "it", number: "04", label: "IT SPACE" },
+  { id: "nguoi-sang-tao", number: "05", label: "MEMBERS" },
+  { id: "lien-he", number: "06", label: "GET STARTED" },
 ];
 
 const learningAreas = [
@@ -65,10 +62,73 @@ const topicLinks = [
   { title: "Cơ sở dữ liệu & SQL", href: "/luyen-thi/co-so-du-lieu", number: "06" },
 ];
 
+const itProjects = [
+  {
+    number: "01",
+    name: "Digital Network",
+    stack: "DATA / CONNECTIVITY",
+    description: "Dữ liệu di chuyển qua mạng lưới, kết nối các hệ thống và con người.",
+    src: "/images/landing/digital-network.jpg",
+    alt: "Những dải dữ liệu phát sáng trong không gian số",
+    aspectRatio: 736 / 1313,
+    sizes: "(max-width: 1199px) 76vw, 58vw",
+  },
+  {
+    number: "02",
+    name: "Circuit Board",
+    stack: "CIRCUITS / COMPUTING",
+    description: "Những đường dẫn và linh kiện tạo nên nền tảng của máy tính hiện đại.",
+    src: "/images/landing/circuit-board.jpg",
+    alt: "Cận cảnh bảng mạch máy tính với các đường mạch điện tử",
+    aspectRatio: 736 / 1313,
+    sizes: "(max-width: 1199px) 66vw, 32vw",
+  },
+  {
+    number: "03",
+    name: "Developer Desk",
+    stack: "SOFTWARE / WORKSPACE",
+    description: "Không gian làm việc nơi ý tưởng, công cụ và những dòng mã gặp nhau.",
+    src: "/images/landing/developer-desk.jpg",
+    alt: "Bàn làm việc lập trình với màn hình hiển thị mã và biểu đồ",
+    aspectRatio: 736 / 1104,
+    sizes: "(max-width: 1199px) 70vw, 42vw",
+  },
+  {
+    number: "04",
+    name: "Hardware Layers",
+    stack: "HARDWARE / DEVICES",
+    description: "Khám phá các lớp phần cứng và cấu trúc bên trong thiết bị số.",
+    src: "/images/landing/hardware.jpg",
+    alt: "Các lớp linh kiện phần cứng của một thiết bị di động được tách rời",
+    aspectRatio: 736 / 1104,
+    sizes: "(max-width: 1199px) 78vw, 42vw",
+  },
+  {
+    number: "05",
+    name: "Server Room",
+    stack: "INFRASTRUCTURE / NETWORK",
+    description: "Hạ tầng số, trung tâm dữ liệu và những hệ thống vận hành phía sau.",
+    src: "/images/landing/server-room.jpg",
+    alt: "Hành lang trung tâm dữ liệu với phối cảnh đối xứng và ánh sáng xanh",
+    aspectRatio: 736 / 1313,
+    sizes: "(max-width: 1199px) 66vw, 64vw",
+  },
+];
+
+const teamMembers = [
+  { number: "01", name: "AIH", role: "SÁNG LẬP & PHÁT TRIỂN ÔNTIN" },
+  { number: "02", name: "THÀNH VIÊN 02", role: "THÔNG TIN SẼ ĐƯỢC CẬP NHẬT" },
+  { number: "03", name: "THÀNH VIÊN 03", role: "THÔNG TIN SẼ ĐƯỢC CẬP NHẬT" },
+  { number: "04", name: "THÀNH VIÊN 04", role: "THÔNG TIN SẼ ĐƯỢC CẬP NHẬT" },
+  { number: "05", name: "THÀNH VIÊN 05", role: "THÔNG TIN SẼ ĐƯỢC CẬP NHẬT" },
+];
+
 export function LandingPage() {
   const container = useRef<HTMLDivElement>(null);
   const progress = useRef<HTMLDivElement>(null);
+  const menuPanel = useRef<HTMLDivElement>(null);
   const [activeSection, setActiveSection] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useGSAP(
     () => {
@@ -123,15 +183,64 @@ export function LandingPage() {
             scrub: 0.8,
           },
         });
-        gsap.to(".landing-creator-orbit", {
-          rotation: 180,
+        gsap.to(".landing-fill-title", {
+          "--landing-fill": "100%",
           ease: "none",
           scrollTrigger: {
-            trigger: ".landing-creator",
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 1,
+            trigger: ".landing-fill-title",
+            start: "top 84%",
+            end: "top 32%",
+            scrub: true,
           },
+        });
+
+        media.add("(min-width: 1200px)", () => {
+          const sideLinks = gsap.utils.toArray<HTMLElement>(".landing-side-nav a");
+          gsap.fromTo(
+            sideLinks,
+            { y: 16, autoAlpha: 0 },
+            {
+              y: 0,
+              autoAlpha: 1,
+              stagger: 0.08,
+              ease: "none",
+              scrollTrigger: {
+                trigger: ".landing-hero",
+                start: "bottom 100%",
+                end: "bottom 45%",
+                scrub: 0.7,
+              },
+            }
+          );
+
+          const memberCards = gsap.utils.toArray<HTMLElement>(".landing-team-card");
+          const teamTimeline = gsap.timeline({
+            scrollTrigger: {
+              trigger: ".landing-team-section",
+              start: "top top+=84px",
+              end: () => `+=${window.innerHeight * memberCards.length * 1.15}`,
+              pin: ".landing-team-stage",
+              scrub: 0.8,
+              anticipatePin: 1,
+              invalidateOnRefresh: true,
+            },
+          });
+          gsap.set(memberCards, { yPercent: 140, zIndex: 0 });
+          memberCards.forEach((card, index) => {
+            const position = index * 1.15;
+            teamTimeline.set(card, { zIndex: index + 1 }, position);
+            teamTimeline.fromTo(
+              card,
+              { yPercent: 140 },
+              { yPercent: 0, duration: 0.55, ease: "none" },
+              position
+            );
+            teamTimeline.to(
+              card,
+              { yPercent: -140, duration: 0.6, ease: "none" },
+              position + 0.55
+            );
+          });
         });
 
         pageSections.forEach(({ id }) => {
@@ -158,30 +267,137 @@ export function LandingPage() {
           });
         }
       });
+      media.add("(prefers-reduced-motion: reduce)", () => {
+        gsap.set(".landing-fill-title", { "--landing-fill": "100%" });
+      });
       return () => media.revert();
     },
     { scope: container }
   );
 
+  useEffect(() => {
+    const panel = menuPanel.current;
+    if (!panel) return;
+
+    const labels = gsap.utils.toArray<HTMLElement>(".landing-mobile-link-label", panel);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setLenisStopped(menuOpen);
+      gsap.set(panel, {
+        autoAlpha: menuOpen ? 1 : 0,
+        clipPath: menuOpen ? "circle(150% at 100% 0%)" : "circle(0% at 100% 0%)",
+      });
+      gsap.set(labels, { yPercent: 0 });
+      return () => {
+        if (menuOpen) setLenisStopped(false);
+      };
+    }
+
+    const timeline = gsap.timeline();
+    if (menuOpen) {
+      setLenisStopped(true);
+      timeline
+        .set(panel, { autoAlpha: 1, clipPath: "circle(0% at 100% 0%)" })
+        .to(panel, { clipPath: "circle(150% at 100% 0%)", duration: 0.78, ease: "power4.inOut" })
+        .fromTo(
+          labels,
+          { yPercent: 115 },
+          { yPercent: 0, duration: 0.68, stagger: 0.075, ease: "power4.out" },
+          "-=0.24"
+        );
+    } else {
+      setLenisStopped(false);
+      timeline
+        .to(labels, { yPercent: -115, duration: 0.26, stagger: { each: 0.035, from: "end" }, ease: "power2.in" })
+        .to(panel, { clipPath: "circle(0% at 100% 0%)", autoAlpha: 0, duration: 0.6, ease: "power3.inOut" }, "-=0.06");
+    }
+
+    return () => {
+      timeline.kill();
+      if (menuOpen) setLenisStopped(false);
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [menuOpen]);
+
   return (
     <div ref={container} className="landing-page min-h-screen bg-[#fff3d8] text-[#123f91]">
       <div ref={progress} className="landing-scroll-progress" aria-hidden="true" />
-      <header className="landing-header">
+      <header
+        className="landing-header"
+        data-tone={["nguoi-sang-tao", "lien-he"].includes(activeSection) ? "dark" : "light"}
+      >
         <Link href="/" aria-label="ÔnTin - Trang chủ" className="landing-brand">
           <span className="landing-brand-mark"><GraduationCap aria-hidden="true" /></span>
           <span>ÔNTIN<span className="landing-brand-period">.</span></span>
         </Link>
-        <nav aria-label="Điều hướng landing page" className="landing-nav">
-          {pageSections.slice(0, 3).map((section) => (
-            <a key={section.id} href={`#${section.id}`} aria-current={activeSection === section.id ? "location" : undefined}>
-              {section.label}
-            </a>
-          ))}
-        </nav>
+        <button
+          type="button"
+          className="landing-menu-toggle"
+          aria-expanded={menuOpen}
+          aria-controls="landing-mobile-menu"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {menuOpen ? "ĐÓNG" : "MENU"}
+          {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+        </button>
         <Link href="/dang-nhap" className="landing-login">
           ĐĂNG NHẬP <ArrowRight aria-hidden="true" />
         </Link>
       </header>
+      <div
+        ref={menuPanel}
+        id="landing-mobile-menu"
+        className="landing-mobile-menu"
+        aria-hidden={!menuOpen}
+        inert={!menuOpen}
+      >
+        <div className="landing-mobile-menu-top">
+          <span>ÔNTIN / MENU</span>
+          <button type="button" onClick={() => setMenuOpen(false)} aria-label="Đóng menu">
+            ĐÓNG <X aria-hidden="true" />
+          </button>
+        </div>
+        <nav aria-label="Điều hướng landing page trên điện thoại">
+          {pageSections.map((section) => (
+            <a
+              key={section.id}
+              href={`#${section.id}`}
+              onClick={() => setMenuOpen(false)}
+              aria-current={activeSection === section.id ? "location" : undefined}
+            >
+              <span className="landing-mobile-link-mask">
+                <span className="landing-mobile-link-label">{section.label}</span>
+              </span>
+              <span className="landing-mobile-link-number">{section.number}</span>
+              <ArrowRight aria-hidden="true" />
+            </a>
+          ))}
+        </nav>
+        <p>[ MỘT KHÔNG GIAN CHO MỌI NGƯỜI HỌC TẬP ]</p>
+      </div>
+      <nav
+        className="landing-side-nav"
+        data-tone={["nguoi-sang-tao", "lien-he"].includes(activeSection) ? "dark" : "light"}
+        aria-label="Điều hướng landing page"
+      >
+        {pageSections.map((section) => (
+          <a
+            key={section.id}
+            href={`#${section.id}`}
+            aria-current={activeSection === section.id ? "location" : undefined}
+          >
+            <span>{section.number}</span>
+            <span>{section.label}</span>
+          </a>
+        ))}
+      </nav>
 
       <main>
         <section className="landing-hero" aria-labelledby="landing-title">
@@ -219,7 +435,7 @@ export function LandingPage() {
               </div>
             </div>
             <div data-landing-intro className="landing-index-card" aria-label="Mục lục landing page">
-              <div className="landing-index-top"><span>INDEX</span><span>[ 01 — 04 ]</span></div>
+              <div className="landing-index-top"><span>INDEX</span><span>[ 01 — 06 ]</span></div>
               {pageSections.map((section) => (
                 <a key={section.id} href={`#${section.id}`} aria-current={activeSection === section.id ? "location" : undefined}>
                   <span>{section.number}</span> {section.label} <ArrowRight aria-hidden="true" />
@@ -232,11 +448,12 @@ export function LandingPage() {
 
         <section id="gioi-thieu" className="landing-section landing-about">
           <div className="landing-section-kicker">
-            <span>[ ABOUT ]</span>
+            <span>[ WHAT IS ÔNTIN ]</span>
             <span>MỘT CÁCH HỌC CHỦ ĐỘNG HƠN</span>
           </div>
+          <h2 className="landing-fill-title" data-fill-title>ĐÂY LÀ GÌ</h2>
           <div className="landing-about-grid">
-            <h2 data-scroll-reveal>HỌC TIN HỌC<br />THEO CÁCH CỦA BẠN.</h2>
+            <h3 data-scroll-reveal>HỌC TIN HỌC<br />THEO CÁCH CỦA BẠN.</h3>
             <div data-scroll-reveal className="landing-about-copy">
               <p>
                 ÔnTin tập hợp tài liệu học, câu hỏi luyện tập và bài thi thử
@@ -316,30 +533,87 @@ export function LandingPage() {
           </Link>
         </section>
 
-        <section id="nguoi-sang-tao" className="landing-section landing-creator">
-          <div className="landing-creator-mark" aria-hidden="true">
-            <div className="landing-creator-orbit" />
-            <div className="landing-creator-cube">
-              <span />
-              <span />
-              <span />
+        <section id="it" className="landing-section landing-it-section">
+          <div className="landing-it-stage">
+            <div className="landing-it-heading">
+              <div>
+                <p className="landing-dark-eyebrow">[ SELECTED WORKS / IT ]</p>
+                <h2>IT<span>.</span></h2>
+              </div>
+              <p>
+                Một góc nhìn vào thế giới công nghệ — từ phần cứng và hạ tầng
+                đến những không gian số đang kết nối chúng ta.
+              </p>
             </div>
-            <ChartNoAxesColumnIncreasing />
-            <span>AIH</span>
-          </div>
-          <div className="landing-creator-copy" data-scroll-reveal>
-            <p className="landing-eyebrow">[ NGƯỜI SÁNG TẠO ]</p>
-            <h2>MỘT KHÔNG GIAN<br />CHO MỌI NGƯỜI<br />HỌC TẬP.</h2>
-            <p>
-              ÔnTin được xây dựng với mong muốn tạo nên một không gian ôn tập
-              Tin học gọn gàng, dễ tiếp cận và hữu ích cho người học.
-            </p>
-            <div className="landing-creator-credit">
-              <span>NGƯỜI SÁNG TẠO</span>
-              <span>AIH</span>
+            <div className="landing-it-card-stack">
+              {itProjects.map((project, index) => (
+                <article className="landing-it-card" key={project.number} style={{ zIndex: index + 1 }}>
+                  <span className="landing-it-card-index">({project.number}) / 05</span>
+                  <PixelRevealImage
+                    src={project.src}
+                    alt={project.alt}
+                    sizes={project.sizes}
+                    priority={index === 0}
+                    cardIndex={index}
+                    aspectRatio={project.aspectRatio}
+                  />
+                  <div className="landing-it-card-meta">
+                    <div>
+                      <h3>{project.name}</h3>
+                      <p>{project.description}</p>
+                    </div>
+                    <span className="landing-it-card-stack-label">{project.stack}</span>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div className="landing-it-progress" aria-hidden="true">
+              <span>SCROLL TO EXPLORE</span><span>01 — 05</span>
             </div>
           </div>
         </section>
+
+        <PixelTransition variant="team" />
+
+        <section id="nguoi-sang-tao" className="landing-team-section">
+          <div className="landing-team-stage">
+            <div className="landing-team-intro">
+              <p>[ MEMBERS ]</p>
+              <p>
+                Gặp gỡ những người đứng sau ÔnTin. Một đội ngũ cùng xây dựng
+                không gian học tập rõ ràng và hữu ích cho mọi người.
+              </p>
+            </div>
+            <h2 className="landing-team-title">OUR TEAM</h2>
+            <div className="landing-team-card-stack">
+              {teamMembers.map((member) => (
+                <article className="landing-team-card" key={member.number}>
+                  <div className="landing-team-card-top">
+                    <span>[ MEMBER / {member.number} ]</span>
+                    <span>ÔNTIN TEAM</span>
+                  </div>
+                  <div className="landing-team-card-body">
+                    <span className="landing-team-card-index">{member.number}</span>
+                    <div>
+                      <h3>{member.name}</h3>
+                      <p>{member.role}</p>
+                    </div>
+                  </div>
+                  <div className="landing-team-card-bottom">
+                    <span>BUILDING A SPACE TO LEARN</span>
+                    <span>AIH / ÔNTIN</span>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div className="landing-team-footer">
+              <span>[ MEMBERS ]</span>
+              <span>05 — 01</span>
+            </div>
+          </div>
+        </section>
+
+        <PixelTransition variant="cta" />
 
         <section id="lien-he" className="landing-cta">
           <p className="landing-eyebrow">[ YOUR NEXT STEP ]</p>
