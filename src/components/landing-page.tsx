@@ -183,17 +183,6 @@ export function LandingPage() {
             scrub: 0.8,
           },
         });
-        gsap.to(".landing-fill-title", {
-          "--landing-fill": "100%",
-          ease: "none",
-          scrollTrigger: {
-            trigger: ".landing-fill-title",
-            start: "top 84%",
-            end: "top 32%",
-            scrub: true,
-          },
-        });
-
         media.add("(min-width: 1200px)", () => {
           const sideLinks = gsap.utils.toArray<HTMLElement>(".landing-side-nav a");
           gsap.fromTo(
@@ -266,9 +255,6 @@ export function LandingPage() {
             },
           });
         }
-      });
-      media.add("(prefers-reduced-motion: reduce)", () => {
-        gsap.set(".landing-fill-title", { "--landing-fill": "100%" });
       });
       return () => media.revert();
     },
@@ -451,7 +437,6 @@ export function LandingPage() {
             <span>[ WHAT IS ÔNTIN ]</span>
             <span>MỘT CÁCH HỌC CHỦ ĐỘNG HƠN</span>
           </div>
-          <h2 className="landing-fill-title" data-fill-title>ĐÂY LÀ GÌ</h2>
           <div className="landing-about-grid">
             <h3 data-scroll-reveal>HỌC TIN HỌC<br />THEO CÁCH CỦA BẠN.</h3>
             <div data-scroll-reveal className="landing-about-copy">
