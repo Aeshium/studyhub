@@ -91,17 +91,21 @@ export function LandingPage() {
         });
 
         gsap.utils.toArray<HTMLElement>("[data-scroll-reveal]").forEach((element) => {
+          const sectionId = element.closest<HTMLElement>(".landing-section")?.id;
+          const sectionIndex = pageSections.findIndex((section) => section.id === sectionId);
+          const slideDirection = sectionIndex % 2 === 0 ? 1 : -1;
           gsap.fromTo(
             element,
-            { y: 42, autoAlpha: 0 },
+            { x: slideDirection * 54, y: 16, autoAlpha: 0 },
             {
+              x: 0,
               y: 0,
               autoAlpha: 1,
-              duration: 0.9,
-              ease: "power3.out",
+              duration: 1,
+              ease: "power4.out",
               scrollTrigger: {
                 trigger: element,
-                start: "top 88%",
+                start: "top 86%",
                 once: true,
               },
             }
@@ -181,6 +185,16 @@ export function LandingPage() {
 
       <main>
         <section className="landing-hero" aria-labelledby="landing-title">
+          <div className="landing-shape-field" aria-hidden="true">
+            <div className="landing-floating-sphere" />
+            <div className="landing-floating-cube">
+              <span className="landing-cube-face landing-cube-front" />
+              <span className="landing-cube-face landing-cube-side" />
+              <span className="landing-cube-face landing-cube-top" />
+            </div>
+            <div className="landing-floating-pyramid" />
+            <div className="landing-floating-ring" />
+          </div>
           <div className="landing-hero-orbit" aria-hidden="true" />
           <p data-landing-intro className="landing-eyebrow">
             [ KHÔNG GIAN ÔN LUYỆN TIN HỌC ]
@@ -305,19 +319,24 @@ export function LandingPage() {
         <section id="nguoi-sang-tao" className="landing-section landing-creator">
           <div className="landing-creator-mark" aria-hidden="true">
             <div className="landing-creator-orbit" />
+            <div className="landing-creator-cube">
+              <span />
+              <span />
+              <span />
+            </div>
             <ChartNoAxesColumnIncreasing />
-            <span>ÔN<br />TIN</span>
+            <span>AIH</span>
           </div>
           <div className="landing-creator-copy" data-scroll-reveal>
             <p className="landing-eyebrow">[ NGƯỜI SÁNG TẠO ]</p>
-            <h2>MỘT KHÔNG GIAN<br />CHO NGƯỜI HỌC.</h2>
+            <h2>MỘT KHÔNG GIAN<br />CHO MỌI NGƯỜI<br />HỌC TẬP.</h2>
             <p>
               ÔnTin được xây dựng với mong muốn tạo nên một không gian ôn tập
               Tin học gọn gàng, dễ tiếp cận và hữu ích cho người học.
             </p>
             <div className="landing-creator-credit">
               <span>NGƯỜI SÁNG TẠO</span>
-              <span aria-label="Thông tin sẽ được bổ sung">—</span>
+              <span>AIH</span>
             </div>
           </div>
         </section>

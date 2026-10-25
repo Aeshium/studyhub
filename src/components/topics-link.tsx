@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { MouseEvent, MouseEventHandler, ReactNode } from "react";
+import { scrollToElement } from "@/lib/lenis";
 
 type TopicsLinkProps = {
   children: ReactNode;
@@ -52,7 +53,7 @@ export function TopicsLink({
       destination.hash = "chuyen-de";
       window.history.pushState(null, "", `${destination.pathname}${destination.search}${destination.hash}`);
     }
-    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    scrollToElement(target, { offset: -84, duration: 1.1 });
   }
 
   return (

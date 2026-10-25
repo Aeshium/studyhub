@@ -7,6 +7,7 @@ import { AtelierLoadingScreen } from "@/components/atelier-loading-screen";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNavbar } from "@/components/site-navbar";
 import { SiteAccessGate } from "@/components/site-access-gate";
+import { scrollToElement } from "@/lib/lenis";
 
 type PageTransition = {
   targetPath: string;
@@ -122,7 +123,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
       const scrollTo = (target: HTMLElement) => {
         stopObserving();
         window.requestAnimationFrame(() => {
-          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          scrollToElement(target, { offset: -84, duration: 1.1 });
         });
       };
 

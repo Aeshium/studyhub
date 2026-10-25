@@ -4,8 +4,10 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Barlow_Condensed, Be_Vietnam_Pro } from "next/font/google";
 import Script from "next/script";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 import { SiteChrome } from "@/components/site-chrome";
+import { LenisProvider } from "@/components/lenis-provider";
 
 // Font Be Vietnam Pro hỗ trợ tiếng Việt cực chuẩn (dấu không bị vỡ).
 const beVietnam = Be_Vietnam_Pro({
@@ -34,7 +36,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="vi"
-      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${beVietnam.variable} ${barlowCondensed.variable}`}
     >
@@ -44,9 +45,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </Script>
       </head>
       <body className="bg-ink-950 font-sans text-slate-200 antialiased">
-        <SiteChrome>
-          <main>{children}</main>
-        </SiteChrome>
+        <LenisProvider>
+          <SiteChrome>
+            <main>{children}</main>
+          </SiteChrome>
+        </LenisProvider>
       </body>
     </html>
   );

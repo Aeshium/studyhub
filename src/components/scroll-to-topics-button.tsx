@@ -1,13 +1,12 @@
 "use client";
 
 import { BookOpen } from "lucide-react";
+import { scrollToElement } from "@/lib/lenis";
 
 export function ScrollToTopicsButton() {
   function scrollToTopics() {
-    document.getElementById("chuyen-de")?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
+    const target = document.getElementById("chuyen-de");
+    if (target) scrollToElement(target, { offset: -84, duration: 1.1 });
   }
 
   return (
