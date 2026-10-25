@@ -2584,6 +2584,7 @@ html[data-ontin-theme="dark"] .atelier-transition-screen {
   flex-direction: column;
   gap: 0.45rem;
   transform: translateY(-50%);
+  mix-blend-mode: difference;
 }
 .landing-side-nav a {
   display: grid;
@@ -2772,29 +2773,37 @@ html[data-ontin-theme="dark"] .atelier-transition-screen {
   font-size: 0.55rem;
 }
 .landing-pixel-transition {
-  --pixel-columns: 40;
+  --pixel-columns: 32;
+  --pixel-cell-size: clamp(44px, 4vw, 72px);
   --pixel-upper: #fff3d8;
   --pixel-lower: #202020;
   --pixel-accent: #ed6846;
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: repeat(var(--pixel-columns), minmax(0, 1fr));
-  grid-template-rows: repeat(7, minmax(0, 1fr));
-  aspect-ratio: var(--pixel-columns) / 7;
-  margin-top: -1px;
+  width: 100%;
+  left: 0;
+  font-size: var(--pixel-cell-size);
+  grid-template-columns: repeat(var(--pixel-columns), 1fr);
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  gap: 0;
+  aspect-ratio: var(--pixel-columns) / 6;
+  margin: 0;
   overflow: hidden;
   pointer-events: none;
 }
 .landing-pixel-cell {
   display: block;
-  margin: 0 -1px -1px 0;
+  aspect-ratio: 1;
   transform-origin: center bottom;
 }
 .landing-pixel-cell--baseline {
   transform: none;
 }
 .landing-pixel-transition-team {
+  --pixel-upper: var(--landing-paper);
+  --pixel-lower: #202020;
+  --pixel-accent: #f2c14e;
   background: var(--pixel-upper);
 }
 .landing-pixel-transition-cta {
@@ -2931,10 +2940,17 @@ html[data-ontin-theme="dark"] .atelier-transition-screen {
   position: relative;
   z-index: 1;
 }
-@media (max-width: 1199px) {
-  .landing-pixel-transition {
-    --pixel-columns: 30;
+@media (min-width: 1200px) {
+  .landing-team-title {
+    position: absolute;
+    top: calc(50% - 2.625rem);
+    right: clamp(1rem, 7vw, 7rem);
+    left: clamp(1rem, 7vw, 7rem);
+    margin: 0;
+    transform: translateY(-50%);
   }
+}
+@media (max-width: 1199px) {
   .landing-menu-toggle {
     display: inline-flex;
   }
@@ -3033,9 +3049,6 @@ html[data-ontin-theme="dark"] .atelier-transition-screen {
   }
 }
 @media (max-width: 760px) {
-  .landing-pixel-transition {
-    --pixel-columns: 24;
-  }
   .landing-header {
     min-height: 4.5rem;
     gap: 0.75rem;

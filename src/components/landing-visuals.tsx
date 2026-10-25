@@ -165,28 +165,31 @@ export function PixelTransition({ variant }: { variant: "team" | "cta" }) {
     const element = grid.current;
     if (!element) return;
 
-    const rows = 7;
+    const rowDensities = [0.1, 0.2, 0.5, 0.7, 1, 1];
+    const rows = rowDensities.length;
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
     let columns = 0;
     let animation: gsap.core.Tween | undefined;
+    let resizeFrame = 0;
 
     const updateGrid = (force = false) => {
-      const nextColumns = window.innerWidth < 760 ? 24 : window.innerWidth < 1200 ? 30 : 40;
+      const cellSize = Number.parseFloat(getComputedStyle(element).fontSize);
+      const nextColumns = Math.ceil(element.clientWidth / cellSize);
+      if (nextColumns === 0) return;
       if (!force && nextColumns === columns) return;
       columns = nextColumns;
+      element.style.setProperty("--pixel-columns", String(columns));
       animation?.kill();
       animation?.scrollTrigger?.kill();
       element.replaceChildren();
 
       for (let row = 0; row < rows; row += 1) {
-        const density = row === rows - 1 ? 1 : row < 2 ? (row === 0 ? 0.14 : 0.19) : 0.5;
         for (let column = 0; column < columns; column += 1) {
-          if (Math.random() >= density) continue;
+          if (Math.random() >= rowDensities[row]) continue;
           const pixel = document.createElement("span");
-          const isAccent = row !== rows - 1 && Math.random() < 0.1;
-          const color = isAccent ? "accent" : row === rows - 1 || Math.random() < 0.68 ? "lower" : "upper";
-          const baseline = row === rows - 1 ? " landing-pixel-cell--baseline" : "";
-          pixel.className = `landing-pixel-cell landing-pixel-cell--${color}${baseline}`;
+          const isBaseline = row >= rows - 2;
+          const isAccent = !isBaseline && Math.random() < 0.1;
+          pixel.className = `landing-pixel-cell landing-pixel-cell--${isAccent ? "accent" : "lower"}`;
           pixel.style.gridColumn = String(column + 1);
           pixel.style.gridRow = String(row + 1);
           element.append(pixel);
@@ -194,19 +197,17 @@ export function PixelTransition({ variant }: { variant: "team" | "cta" }) {
       }
 
       const pixels = Array.from(element.querySelectorAll<HTMLElement>(".landing-pixel-cell"));
-      gsap.set(pixels, { clearProps: "transform" });
       if (motionPreference.matches) return;
 
-      const animatedPixels = gsap.utils.shuffle(
-        pixels.filter((pixel) => !pixel.classList.contains("landing-pixel-cell--baseline"))
-      );
+      const upperColor = getComputedStyle(element).getPropertyValue("--pixel-upper").trim();
+      const targetColors = pixels.map((pixel) => getComputedStyle(pixel).backgroundColor);
       animation = gsap.fromTo(
-        animatedPixels,
-        { scaleY: 0 },
+        pixels,
+        { backgroundColor: upperColor },
         {
-          scaleY: 1,
+          backgroundColor: (index) => targetColors[index],
           ease: "none",
-          stagger: { each: 0.004, from: "start" },
+          stagger: { each: 0.01, from: "random" },
           scrollTrigger: {
             trigger: element,
             start: "top bottom",
@@ -218,13 +219,20 @@ export function PixelTransition({ variant }: { variant: "team" | "cta" }) {
       ScrollTrigger.refresh();
     };
 
-    const handleResize = () => updateGrid();
+    const handleResize = () => {
+      window.cancelAnimationFrame(resizeFrame);
+      resizeFrame = window.requestAnimationFrame(() => updateGrid());
+    };
     const handleMotionPreferenceChange = () => updateGrid(true);
+    const resizeObserver = new ResizeObserver(() => updateGrid());
     updateGrid();
     window.addEventListener("resize", handleResize);
+    resizeObserver.observe(element);
     motionPreference.addEventListener("change", handleMotionPreferenceChange);
     return () => {
       window.removeEventListener("resize", handleResize);
+      window.cancelAnimationFrame(resizeFrame);
+      resizeObserver.disconnect();
       motionPreference.removeEventListener("change", handleMotionPreferenceChange);
       animation?.kill();
       animation?.scrollTrigger?.kill();
