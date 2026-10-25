@@ -172,6 +172,25 @@ export function LandingPage() {
           );
         });
 
+        const aboutTitle = document.querySelector<HTMLElement>(".landing-about-title");
+        const aboutTitleFill = aboutTitle?.querySelector<HTMLElement>(".landing-about-title-fill");
+        if (aboutTitle && aboutTitleFill) {
+          gsap.fromTo(
+            aboutTitleFill,
+            { clipPath: "polygon(0 0, 0 0, 0 100%, 0 100%)" },
+            {
+              clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)",
+              ease: "none",
+              scrollTrigger: {
+                trigger: aboutTitle,
+                start: "top 80%",
+                end: "top 20%",
+                scrub: 1.5,
+              },
+            }
+          );
+        }
+
         gsap.to(".landing-hero-orbit", {
           yPercent: 35,
           rotation: 45,
@@ -201,35 +220,6 @@ export function LandingPage() {
               },
             }
           );
-
-          const memberCards = gsap.utils.toArray<HTMLElement>(".landing-team-card");
-          const teamTimeline = gsap.timeline({
-            scrollTrigger: {
-              trigger: ".landing-team-section",
-              start: "top top+=84px",
-              end: () => `+=${window.innerHeight * memberCards.length * 1.15}`,
-              pin: ".landing-team-stage",
-              scrub: 0.8,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
-            },
-          });
-          gsap.set(memberCards, { yPercent: 140, zIndex: 0 });
-          memberCards.forEach((card, index) => {
-            const position = index * 1.15;
-            teamTimeline.set(card, { zIndex: index + 1 }, position);
-            teamTimeline.fromTo(
-              card,
-              { yPercent: 140 },
-              { yPercent: 0, duration: 0.55, ease: "none" },
-              position
-            );
-            teamTimeline.to(
-              card,
-              { yPercent: -140, duration: 0.6, ease: "none" },
-              position + 0.55
-            );
-          });
         });
 
         pageSections.forEach(({ id }) => {
@@ -438,7 +428,12 @@ export function LandingPage() {
             <span>MỘT CÁCH HỌC CHỦ ĐỘNG HƠN</span>
           </div>
           <div className="landing-about-grid">
-            <h3 data-scroll-reveal>HỌC TIN HỌC<br />THEO CÁCH CỦA BẠN.</h3>
+            <h3 className="landing-about-title" data-scroll-reveal>
+              <span>HỌC TIN HỌC<br />THEO CÁCH CỦA BẠN.</span>
+              <span className="landing-about-title-fill" aria-hidden="true">
+                HỌC TIN HỌC<br />THEO CÁCH CỦA BẠN.
+              </span>
+            </h3>
             <div data-scroll-reveal className="landing-about-copy">
               <p>
                 ÔnTin tập hợp tài liệu học, câu hỏi luyện tập và bài thi thử
@@ -570,31 +565,21 @@ export function LandingPage() {
               </p>
             </div>
             <h2 className="landing-team-title">OUR TEAM</h2>
-            <div className="landing-team-card-stack">
-              {teamMembers.map((member) => (
-                <article className="landing-team-card" key={member.number}>
-                  <div className="landing-team-card-top">
-                    <span>[ MEMBER / {member.number} ]</span>
-                    <span>ÔNTIN TEAM</span>
-                  </div>
-                  <div className="landing-team-card-body">
-                    <span className="landing-team-card-index">{member.number}</span>
-                    <div>
-                      <h3>{member.name}</h3>
-                      <p>{member.role}</p>
-                    </div>
-                  </div>
-                  <div className="landing-team-card-bottom">
-                    <span>BUILDING A SPACE TO LEARN</span>
-                    <span>AIH / ÔNTIN</span>
-                  </div>
-                </article>
-              ))}
-            </div>
             <div className="landing-team-footer">
               <span>[ MEMBERS ]</span>
               <span>05 — 01</span>
             </div>
+          </div>
+          <div className="landing-team-card-stack">
+            {teamMembers.map((member) => (
+              <article className="landing-team-card" key={member.number}>
+                <div className="landing-team-card-info">
+                  <p>{member.role}</p>
+                  <h3>{member.name}</h3>
+                </div>
+                <span className="landing-team-card-index">/{member.number}</span>
+              </article>
+            ))}
           </div>
         </section>
 
