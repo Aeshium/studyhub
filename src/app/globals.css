@@ -2560,6 +2560,12 @@ html[data-ontin-theme="dark"] .atelier-transition-screen {
   gap: 1rem;
   min-height: clamp(4rem, 13vh, 7rem);
   border-bottom: 1px solid rgba(255, 243, 216, 0.25);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+.landing-mobile-menu nav a:hover,
+.landing-mobile-menu nav a:focus-visible {
+  background-color: var(--landing-paper);
+  color: var(--landing-blue);
 }
 .landing-mobile-menu nav a:first-child {
   border-top: 1px solid rgba(255, 243, 216, 0.25);
@@ -2590,6 +2596,8 @@ html[data-ontin-theme="dark"] .atelier-transition-screen {
   font-size: 0.58rem;
 }
 .landing-side-nav {
+  --landing-nav-hover-background: var(--landing-blue);
+  --landing-nav-hover-color: var(--landing-paper);
   position: fixed;
   z-index: 45;
   top: 50%;
@@ -2598,7 +2606,6 @@ html[data-ontin-theme="dark"] .atelier-transition-screen {
   flex-direction: column;
   gap: 0.45rem;
   transform: translateY(-50%);
-  mix-blend-mode: difference;
 }
 .landing-side-nav a {
   display: grid;
@@ -2611,16 +2618,30 @@ html[data-ontin-theme="dark"] .atelier-transition-screen {
   background: transparent;
   color: var(--landing-blue);
   font-size: 0.52rem;
-  transition: color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
 }
 .landing-side-nav[data-tone="dark"] a {
   border-color: rgba(255, 243, 216, 0.28);
   color: var(--landing-paper);
 }
+.landing-side-nav[data-tone="dark"] {
+  --landing-nav-hover-background: var(--landing-paper);
+  --landing-nav-hover-color: var(--landing-blue);
+}
 .landing-side-nav a:hover,
+.landing-side-nav a:focus-visible,
 .landing-side-nav a[aria-current="location"] {
   border-color: currentColor;
   box-shadow: inset 2px 0 #ed6846;
+}
+.landing-side-nav a:hover,
+.landing-side-nav a:focus-visible {
+  background-color: var(--landing-nav-hover-background);
+  color: var(--landing-nav-hover-color);
 }
 .landing-side-nav a > span:first-child {
   color: #ed6846;
