@@ -10,6 +10,10 @@ import {
   questions,
   attempts,
   attemptAnswers,
+  courseEnrollments,
+  courses,
+  lessonProgress,
+  lessons,
   mockExamSessions,
   userAchievements,
   users,
@@ -56,6 +60,8 @@ export type GradedResult = {
   selectedIndex: number | null;
   isCorrect: boolean;
   explanation: string;
+  markedForReview: boolean;
+  topicName: string | null;
 };
 
 export type AttemptSummary = {
@@ -68,6 +74,7 @@ export type AttemptSummary = {
   examId: string | null;
   totalQuestions: number;
   correctCount: number;
+  markedCount: number;
   timeTakenSec: number;
   createdAt: string;
 };
@@ -83,7 +90,11 @@ export type PausedExamSummary = {
 
 export type TopicPerformance = TopicWithCount & {
   attemptCount: number;
+  practiceAttemptCount: number;
+  examAttemptCount: number;
   averagePercent: number | null;
+  trendPercent: number | null;
+  status: "needs_review" | "progressing" | "mastered" | "insufficient_data";
 };
 
 export type LeaderboardEntry = {
@@ -227,45 +238,92 @@ export async function getSiteStats(userId?: number) {
 
 /** Điểm trung bình theo chuyên đề, tính trên các lượt đã lưu trong database. */
 export async function getTopicPerformance(userId?: number): Promise<TopicPerformance[]> {
-  const topicAttemptScores = db.$with("topic_attempt_scores").as(
+  const [topicRows, attemptRows] = await Promise.all([
+    getTopicsWithCounts(),
     db
       .select({
         topicId: questions.topicId,
         attemptId: attempts.id,
-        correctCount: sql<number>`cast(sum(case when ${attemptAnswers.isCorrect} then 1 else 0 end) as int)`.as("correct_count"),
-        totalQuestions: sql<number>`cast(count(*) as int)`.as("total_questions"),
+        mode: attempts.mode,
+        createdAt: attempts.createdAt,
+        correctCount: sql<number>`cast(sum(case when ${attemptAnswers.isCorrect} then 1 else 0 end) as int)`,
+        totalQuestions: sql<number>`cast(count(*) as int)`,
       })
       .from(attemptAnswers)
       .innerJoin(attempts, eq(attemptAnswers.attemptId, attempts.id))
       .innerJoin(questions, eq(attemptAnswers.questionId, questions.id))
-      .where(mockExamCondition(userId))
-      .groupBy(questions.topicId, attempts.id)
-  );
-  const [topicRows, attemptRows] = await Promise.all([
-    getTopicsWithCounts(),
-    db
-      .with(topicAttemptScores)
-      .select({
-        topicId: topicAttemptScores.topicId,
-        attemptCount: sql<number>`cast(count(*) as int)`,
-        averagePercent: sql<number>`cast(round(avg(${topicAttemptScores.correctCount} * 100.0 / nullif(${topicAttemptScores.totalQuestions}, 0))) as int)`,
-      })
-      .from(topicAttemptScores)
-      .groupBy(topicAttemptScores.topicId),
+      .where(attemptOwnerCondition(userId))
+      .groupBy(questions.topicId, attempts.id, attempts.mode, attempts.createdAt)
+      .orderBy(desc(attempts.createdAt)),
   ]);
 
-  const attemptsByTopic = new Map(
-    attemptRows.map((row) => [row.topicId, row])
-  );
-
   return topicRows.map((topic) => {
-    const performance = attemptsByTopic.get(topic.id);
+    const topicAttempts = attemptRows.filter((row) => row.topicId === topic.id);
+    const questionCount = topicAttempts.reduce((sum, row) => sum + row.totalQuestions, 0);
+    const correctCount = topicAttempts.reduce((sum, row) => sum + row.correctCount, 0);
+    const recent = topicAttempts.slice(0, 6);
+    const average = (rows: typeof recent) => {
+      const total = rows.reduce((sum, row) => sum + row.totalQuestions, 0);
+      return total === 0 ? null : rows.reduce((sum, row) => sum + row.correctCount, 0) * 100 / total;
+    };
+    const recentTrend = recent.length >= 6
+      ? Math.round((average(recent.slice(0, 3)) ?? 0) - (average(recent.slice(3, 6)) ?? 0))
+      : null;
+    const averagePercent = questionCount === 0 ? null : Math.round(correctCount * 100 / questionCount);
     return {
       ...topic,
-      attemptCount: performance?.attemptCount ?? 0,
-      averagePercent: performance?.averagePercent ?? null,
+      attemptCount: topicAttempts.length,
+      practiceAttemptCount: topicAttempts.filter((row) => row.mode !== "exam").length,
+      examAttemptCount: topicAttempts.filter((row) => row.mode === "exam").length,
+      averagePercent,
+      trendPercent: recentTrend,
+      status: topicAttempts.length < 3 || averagePercent === null
+        ? "insufficient_data" as const
+        : averagePercent < 60
+          ? "needs_review" as const
+          : averagePercent >= 80
+            ? "mastered" as const
+            : "progressing" as const,
     };
   });
+}
+
+export async function getNextLesson(userId: number) {
+  const rows = await db
+    .select({
+      courseId: courses.id,
+      courseTitle: courses.title,
+      lessonId: lessons.id,
+      lessonTitle: lessons.title,
+      lessonStatus: lessonProgress.status,
+    })
+    .from(courseEnrollments)
+    .innerJoin(courses, eq(courseEnrollments.courseId, courses.id))
+    .innerJoin(lessons, eq(lessons.courseId, courses.id))
+    .leftJoin(lessonProgress, and(eq(lessonProgress.lessonId, lessons.id), eq(lessonProgress.userId, userId)))
+    .where(eq(courseEnrollments.userId, userId))
+    .orderBy(asc(courseEnrollments.enrolledAt), asc(lessons.sortOrder), asc(lessons.id));
+
+  const byCourse = new Map<number, typeof rows>();
+  for (const row of rows) {
+    const lessonsInCourse = byCourse.get(row.courseId) ?? [];
+    lessonsInCourse.push(row);
+    byCourse.set(row.courseId, lessonsInCourse);
+  }
+  for (const [courseId, lessonsInCourse] of byCourse) {
+    const next = lessonsInCourse.find((lesson) => lesson.lessonStatus !== "completed");
+    if (next) {
+      return {
+        courseId,
+        courseTitle: next.courseTitle,
+        lessonId: next.lessonId,
+        lessonTitle: next.lessonTitle,
+        completedLessons: lessonsInCourse.filter((lesson) => lesson.lessonStatus === "completed").length,
+        totalLessons: lessonsInCourse.length,
+      };
+    }
+  }
+  return null;
 }
 
 /**
@@ -521,7 +579,19 @@ export async function gradeAnswers(
   const ids = [...new Set(answers.map((a) => a.questionId))];
   if (ids.length === 0) throw new InvalidAnswerError("Bài làm rỗng");
 
-  const rows = await db.select().from(questions).where(inArray(questions.id, ids));
+  const rows = await db
+    .select({
+      id: questions.id,
+      content: questions.content,
+      options: questions.options,
+      correctIndex: questions.correctIndex,
+      explanation: questions.explanation,
+      topicName: topics.name,
+      difficulty: questions.difficulty,
+    })
+    .from(questions)
+    .innerJoin(topics, eq(questions.topicId, topics.id))
+    .where(inArray(questions.id, ids));
   const byId = new Map(rows.map((r) => [r.id, r]));
 
   const results: GradedResult[] = answers
@@ -536,6 +606,8 @@ export async function gradeAnswers(
         selectedIndex: a.selectedIndex,
         isCorrect: a.selectedIndex === q.correctIndex,
         explanation: q.explanation,
+        markedForReview: false,
+        topicName: q.topicName,
       };
     });
 
@@ -550,10 +622,92 @@ export class InvalidAnswerError extends Error {}
 
 export class MockExamSubmissionError extends Error {}
 
+export async function gradeAndStorePractice(input: {
+  userId: number;
+  topicId: string | null;
+  mode: "practice" | "study";
+  timeTakenSec: number;
+  markedForReview: boolean[];
+  answers: Array<{ questionId: number; selectedIndex: number | null }>;
+}) {
+  if (input.markedForReview.length !== input.answers.length) {
+    throw new InvalidAnswerError("Danh sách câu đánh dấu không khớp với bài làm.");
+  }
+  if (input.topicId !== null) {
+    const [topic] = await db.select({ id: topics.id }).from(topics).where(eq(topics.id, input.topicId)).limit(1);
+    if (!topic) throw new InvalidAnswerError("Chuyên đề không hợp lệ.");
+    const questionTopics = await db
+      .select({ id: questions.id })
+      .from(questions)
+      .where(and(inArray(questions.id, input.answers.map((answer) => answer.questionId)), eq(questions.topicId, input.topicId)));
+    if (questionTopics.length !== input.answers.length) {
+      throw new InvalidAnswerError("Câu hỏi không thuộc chuyên đề đã chọn.");
+    }
+  }
+  const graded = await gradeAnswers(input.answers);
+  const results = graded.results.map((result, index) => ({
+    ...result,
+    markedForReview: input.markedForReview[index],
+  }));
+  const attempt = await db.transaction(async (tx) => {
+    const [storedAttempt] = await tx
+      .insert(attempts)
+      .values({
+        userId: input.userId,
+        topicId: input.topicId,
+        mode: input.mode,
+        examId: null,
+        totalQuestions: graded.total,
+        correctCount: graded.correctCount,
+        timeTakenSec: Math.max(0, Math.min(24 * 60 * 60, Math.floor(input.timeTakenSec))),
+      })
+      .returning({ id: attempts.id });
+
+    await tx.insert(attemptAnswers).values(
+      results.map((result) => ({
+        attemptId: storedAttempt.id,
+        questionId: result.questionId,
+        selectedIndex: result.selectedIndex,
+        isCorrect: result.isCorrect,
+        markedForReview: result.markedForReview,
+      }))
+    );
+
+    const [progress] = await tx
+      .select({ correctAnswerStreak: users.correctAnswerStreak })
+      .from(users)
+      .where(eq(users.id, input.userId))
+      .for("update");
+    if (progress) {
+      let correctStreak = progress.correctAnswerStreak;
+      for (const answer of results) {
+        correctStreak = answer.isCorrect ? correctStreak + 1 : 0;
+      }
+      await tx
+        .update(users)
+        .set({ correctAnswerStreak: correctStreak })
+        .where(eq(users.id, input.userId));
+
+      const earnedKeys: string[] = [];
+      if (correctStreak >= 10) earnedKeys.push("correct-10");
+      if (correctStreak >= 100) earnedKeys.push("correct-100");
+      if (earnedKeys.length > 0) {
+        await tx
+          .insert(userAchievements)
+          .values(earnedKeys.map((achievementKey) => ({ userId: input.userId, achievementKey })))
+          .onConflictDoNothing();
+      }
+    }
+    return storedAttempt;
+  });
+  return { ...graded, results, attemptId: attempt.id };
+}
+
 /** Chấm và lưu duy nhất một phiên thi thử đã được máy chủ khởi tạo. */
 export async function gradeAndStoreMockExam(input: {
   userId: number | null;
   token: string;
+  markedForReview: boolean[];
   answers: Array<{ questionId: number; selectedIndex: number | null }>;
 }) {
   const [examSession] = await db
@@ -575,7 +729,8 @@ export async function gradeAndStoreMockExam(input: {
   const submittedIds = input.answers.map((answer) => answer.questionId);
   if (
     submittedIds.length !== examSession.questionIds.length ||
-    submittedIds.some((id, index) => id !== examSession.questionIds[index])
+    submittedIds.some((id, index) => id !== examSession.questionIds[index]) ||
+    input.markedForReview.length !== examSession.questionIds.length
   ) {
     throw new MockExamSubmissionError("Danh sách câu hỏi không khớp với phiên thi thử.");
   }
@@ -621,12 +776,17 @@ export async function gradeAndStoreMockExam(input: {
       })
       .returning({ id: attempts.id });
 
+    const markedResults = graded.results.map((result, index) => ({
+      ...result,
+      markedForReview: input.markedForReview[index],
+    }));
     await tx.insert(attemptAnswers).values(
-      graded.results.map((result) => ({
+      markedResults.map((result) => ({
         attemptId: attempt.id,
         questionId: result.questionId,
         selectedIndex: result.selectedIndex,
         isCorrect: result.isCorrect,
+        markedForReview: result.markedForReview,
       }))
     );
 
@@ -683,42 +843,7 @@ export async function gradeAndStoreMockExam(input: {
       }
     }
 
-    return { ...graded, attemptId: attempt.id };
-  });
-}
-
-/** Cập nhật chuỗi trả lời đúng để xét danh hiệu mà không lưu lượt ôn vào lịch sử. */
-export async function updatePracticeAnswerStreak(
-  userId: number,
-  results: GradedResult[]
-) {
-  await db.transaction(async (tx) => {
-    const [progress] = await tx
-      .select({ correctAnswerStreak: users.correctAnswerStreak })
-      .from(users)
-      .where(eq(users.id, userId))
-      .for("update");
-    if (!progress) return;
-
-    let correctStreak = progress.correctAnswerStreak;
-    for (const answer of results) {
-      correctStreak = answer.isCorrect ? correctStreak + 1 : 0;
-    }
-
-    await tx
-      .update(users)
-      .set({ correctAnswerStreak: correctStreak })
-      .where(eq(users.id, userId));
-
-    const earnedKeys: string[] = [];
-    if (correctStreak >= 10) earnedKeys.push("correct-10");
-    if (correctStreak >= 100) earnedKeys.push("correct-100");
-    if (earnedKeys.length > 0) {
-      await tx
-        .insert(userAchievements)
-        .values(earnedKeys.map((achievementKey) => ({ userId, achievementKey })))
-        .onConflictDoNothing();
-    }
+    return { ...graded, results: markedResults, attemptId: attempt.id };
   });
 }
 
@@ -753,12 +878,13 @@ function attemptListQuery(userId?: number) {
       examId: attempts.examId,
       totalQuestions: attempts.totalQuestions,
       correctCount: attempts.correctCount,
+      markedCount: sql<number>`(select count(*)::int from attempt_answers where attempt_answers.attempt_id = ${attempts.id} and attempt_answers.marked_for_review)`,
       timeTakenSec: attempts.timeTakenSec,
       createdAt: attempts.createdAt,
     })
     .from(attempts)
     .leftJoin(topics, eq(attempts.topicId, topics.id))
-    .where(mockExamCondition(userId))
+    .where(attemptOwnerCondition(userId))
     .orderBy(desc(attempts.createdAt));
 }
 
@@ -799,7 +925,7 @@ export async function getAttemptDetail(id: number, userId?: number) {
     .where(
       and(
         eq(attempts.id, id),
-        mockExamCondition(userId)
+        attemptOwnerCondition(userId)
       )
     );
 
@@ -811,11 +937,13 @@ export async function getAttemptDetail(id: number, userId?: number) {
       questionId: attemptAnswers.questionId,
       selectedIndex: attemptAnswers.selectedIndex,
       isCorrect: attemptAnswers.isCorrect,
+      markedForReview: attemptAnswers.markedForReview,
       content: questions.content,
       options: questions.options,
       correctIndex: questions.correctIndex,
       explanation: questions.explanation,
       topicName: topics.name,
+      difficulty: questions.difficulty,
     })
     .from(attemptAnswers)
     .innerJoin(questions, eq(attemptAnswers.questionId, questions.id))

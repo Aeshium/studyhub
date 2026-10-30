@@ -41,6 +41,7 @@ import { CenteredLoading } from "@/components/centered-loading";
 import {
   addGuestExamResult,
   clearGuestPausedExam,
+  getGuestExamResults,
   hasValidGuestSession,
   saveGuestPausedExam,
 } from "@/lib/guest-session";
@@ -99,10 +100,16 @@ function formatTime(sec: number) {
 export function QuizExperience({
   config,
   resumeState,
+  reviewAttemptId,
+  reviewGroup = "incorrect",
+  guestReviewId,
   onBackToCatalog,
 }: {
   config: QuizConfig;
   resumeState?: QuizResumeState;
+  reviewAttemptId?: string;
+  reviewGroup?: "incorrect" | "marked";
+  guestReviewId?: string;
   onBackToCatalog?: () => void;
 }) {
   const router = useRouter();
@@ -136,6 +143,7 @@ export function QuizExperience({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<GradeResponse | null>(null);
+  const [guestResultId, setGuestResultId] = useState<string | null>(null);
   const [examSessionToken, setExamSessionToken] = useState<string | null>(resumeState?.token ?? null);
   const [pauseConfirmOpen, setPauseConfirmOpen] = useState(false);
   const [pausing, setPausing] = useState(false);
@@ -160,6 +168,50 @@ export function QuizExperience({
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
+      if (reviewAttemptId || guestReviewId) {
+        clearQuizProgress();
+        void (async () => {
+          try {
+            let reviewItems: ReviewItem[];
+            if (guestReviewId) {
+              if (!hasValidGuestSession()) throw new Error("Phiên Guest đã hết hạn. Hãy bắt đầu một lượt mới.");
+              const saved = getGuestExamResults().find((item) => item.id === guestReviewId);
+              if (!saved) throw new Error("Không tìm thấy lượt Guest trong tab này.");
+              reviewItems = saved.reviewItems ?? [];
+            } else {
+              const response = await fetch(`/api/attempts/${encodeURIComponent(reviewAttemptId!)}`, { cache: "no-store" });
+              const data: { results?: ReviewItem[]; error?: string } = await response.json();
+              if (!response.ok) throw new Error(data.error ?? "Không thể tải câu hỏi của lượt làm bài.");
+              reviewItems = data.results ?? [];
+            }
+            const selectedItems = reviewItems.filter((item) =>
+              reviewGroup === "marked" ? item.markedForReview === true : !item.isCorrect
+            );
+            if (selectedItems.length === 0) throw new Error("Lượt này không có câu hỏi trong nhóm đã chọn.");
+            setActiveMode("study");
+            setQuestions(selectedItems.map((item) => ({
+              id: item.questionId,
+              content: item.content,
+              options: item.options,
+              difficulty: item.difficulty ?? "basic",
+              correctIndex: item.correctIndex,
+              explanation: item.explanation,
+            })));
+            setAnswers(Array(selectedItems.length).fill(null));
+            setMarkedForReview(Array(selectedItems.length).fill(false));
+            setCurrent(0);
+            setElapsed(0);
+            setPhase("playing");
+          } catch (caught) {
+            setError(caught instanceof Error ? caught.message : "Không thể tải câu hỏi để luyện lại.");
+          } finally {
+            restoredRef.current = true;
+            setRestoringProgress(false);
+          }
+        })();
+        return;
+      }
+
       if (resumeState) {
         clearQuizProgress();
         restoredRef.current = true;
@@ -194,10 +246,14 @@ export function QuizExperience({
       setRestoringProgress(false);
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [config.examSeconds, configKey, resumeState]);
+  }, [config.examSeconds, configKey, guestReviewId, reviewAttemptId, reviewGroup, resumeState]);
 
   useEffect(() => {
     if (!restoredRef.current) return;
+    if (reviewAttemptId || guestReviewId) {
+      clearQuizProgress();
+      return;
+    }
     if (phase !== "playing" || questions.length === 0) {
       clearQuizProgress();
       return;
@@ -232,15 +288,17 @@ export function QuizExperience({
     markedForReview,
     phase,
     questions,
+    guestReviewId,
+    reviewAttemptId,
     selectedCount,
   ]);
 
   // ---------------- Đồng hồ ----------------
   useEffect(() => {
-    if (phase !== "playing" || !isExam) return;
+    if (phase !== "playing") return;
     const t = setInterval(() => setElapsed((e) => e + 1), 1000);
     return () => clearInterval(t);
-  }, [phase, isExam]);
+  }, [phase]);
 
   // ---------------- Nộp bài ----------------
   const doSubmit = useCallback(async () => {
@@ -258,6 +316,8 @@ export function QuizExperience({
           topicId: config.topicId,
           mode: activeMode,
           examSessionToken: isExam ? examSessionToken : undefined,
+          markedForReview,
+          timeTakenSec: isExam ? Math.min(elapsed, examSeconds) : elapsed,
           answers: questions.map((q, i) => ({
             questionId: q.id,
             selectedIndex: answers[i],
@@ -267,13 +327,32 @@ export function QuizExperience({
       if (!res.ok) throw new Error("submit failed");
       const data: GradeResponse = await res.json();
       clearQuizProgress();
-      if (!examSessionToken && hasValidGuestSession()) clearGuestPausedExam();
-      if (isExam && !examSessionToken && hasValidGuestSession()) {
-        addGuestExamResult({
-          correctCount: data.correctCount,
-          totalQuestions: data.total,
-          timeTakenSec: Math.min(elapsed, examSeconds),
-        });
+      const isGuestSubmission = data.attemptId == null && hasValidGuestSession();
+      if (isGuestSubmission) clearGuestPausedExam();
+      if (isGuestSubmission) {
+        const topicScores = new Map<string, { correctCount: number; totalQuestions: number }>();
+        for (const answer of data.results) {
+          if (!answer.topicName) continue;
+          const score = topicScores.get(answer.topicName) ?? { correctCount: 0, totalQuestions: 0 };
+          score.totalQuestions += 1;
+          if (answer.isCorrect) score.correctCount += 1;
+          topicScores.set(answer.topicName, score);
+        }
+        try {
+          const savedId = addGuestExamResult({
+            correctCount: data.correctCount,
+            totalQuestions: data.total,
+            timeTakenSec: isExam ? Math.min(elapsed, examSeconds) : elapsed,
+            mode: activeMode,
+            topicName: config.topicName,
+            reviewItems: data.results.filter((item) => !item.isCorrect || item.markedForReview),
+            topicBreakdown: [...topicScores].map(([topicName, score]) => ({ topicName, ...score })),
+          });
+          setGuestResultId(savedId);
+        } catch (caught) {
+          console.error("Không thể lưu kết quả Guest trong tab này:", caught);
+          setError("Bài đã được chấm nhưng trình duyệt không thể lưu kết quả Guest. Bạn vẫn có thể xem lời giải hiện tại.");
+        }
       }
       setResult(data);
       setPhase("result");
@@ -284,7 +363,7 @@ export function QuizExperience({
       setSubmitting(false);
       submittingRef.current = false;
     }
-  }, [answers, questions, config, isExam, examSessionToken, activeMode, elapsed, examSeconds]);
+  }, [answers, questions, config, isExam, examSessionToken, activeMode, elapsed, examSeconds, markedForReview]);
 
   // Hết giờ (thi thử) → tự động nộp
   useEffect(() => {
@@ -320,6 +399,7 @@ export function QuizExperience({
       setElapsed(0);
       setExamSessionToken(sessionToken);
       setResult(null);
+      setGuestResultId(null);
       setPhase("playing");
       window.scrollTo({ top: 0 });
     } catch {
@@ -344,7 +424,7 @@ export function QuizExperience({
           elapsedSec: Math.min(elapsed, examSeconds),
         });
         clearQuizProgress();
-        window.location.assign("/lich-su");
+        router.push("/lich-su");
         return;
       }
       if (!examSessionToken) throw new Error("Phiên thi không hợp lệ. Vui lòng đăng nhập lại.");
@@ -361,7 +441,7 @@ export function QuizExperience({
       const data: { error?: string } = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Không thể lưu tiến trình bài thi.");
       clearQuizProgress();
-      window.location.assign("/lich-su");
+      router.push("/lich-su");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Không thể lưu tiến trình bài thi.");
       setPauseConfirmOpen(false);
@@ -1060,6 +1140,31 @@ export function QuizExperience({
   if (!result) return null;
   const percent = Math.round((result.correctCount / result.total) * 100);
   const score10 = ((result.correctCount / result.total) * 10).toFixed(1);
+  const wrongCount = result.results.filter((item) => !item.isCorrect && item.selectedIndex !== null).length;
+  const unansweredCount = result.results.filter((item) => item.selectedIndex === null).length;
+  const topicSummary = new Map<string, { correct: number; total: number }>();
+  for (const item of result.results) {
+    if (!item.topicName) continue;
+    const score = topicSummary.get(item.topicName) ?? { correct: 0, total: 0 };
+    score.total += 1;
+    if (item.isCorrect) score.correct += 1;
+    topicSummary.set(item.topicName, score);
+  }
+  const topicScores = [...topicSummary.entries()]
+    .filter(([, score]) => score.total >= 3)
+    .map(([topicName, score]) => ({ topicName, percent: Math.round(score.correct / score.total * 100) }));
+  const bestTopic = [...topicScores].sort((a, b) => b.percent - a.percent)[0];
+  const topicToReview = [...topicScores].sort((a, b) => a.percent - b.percent)[0];
+  const reviewUrl = result.attemptId
+    ? `/on-luyen?reviewAttemptId=${result.attemptId}&reviewGroup=incorrect`
+    : guestResultId
+      ? `/on-luyen?guestReviewId=${encodeURIComponent(guestResultId)}&reviewGroup=incorrect`
+      : null;
+  const markedReviewUrl = result.attemptId
+    ? `/on-luyen?reviewAttemptId=${result.attemptId}&reviewGroup=marked`
+    : guestResultId
+      ? `/on-luyen?guestReviewId=${encodeURIComponent(guestResultId)}&reviewGroup=marked`
+      : null;
   const praise =
     percent >= 80
       ? "Xuất sắc! Kiến thức của bạn rất chắc."
@@ -1075,6 +1180,7 @@ export function QuizExperience({
         transition={{ duration: 0.6 }}
         className="glass rounded-[2rem] p-7 text-center sm:p-10"
       >
+        {error && <p role="alert" className="mb-5 rounded-xl border border-amber-300/25 bg-amber-300/10 px-4 py-3 text-left text-sm text-amber-100">{error}</p>}
         <span
           className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold tracking-wider uppercase"
           style={{
@@ -1092,6 +1198,11 @@ export function QuizExperience({
             <div className="mt-7">
               <ScoreRing percent={percent} colorFrom={config.colorFrom} colorTo={config.colorTo} />
             </div>
+            {wrongCount + unansweredCount === 0 && (
+              <p className="mx-auto mt-4 max-w-xl text-sm text-emerald-200">
+                Không có câu sai hoặc bỏ trống. Bạn có thể ôn chủ đề liên quan hoặc làm một đề khác để tiếp tục.
+              </p>
+            )}
             <p className="mt-5 text-4xl font-black text-white">
               {score10}
               <span className="text-xl font-bold text-slate-500"> / 10 điểm</span>
@@ -1105,30 +1216,56 @@ export function QuizExperience({
             </p>
             <p className="mt-2 text-sm text-slate-400">
               {isStudy
-                ? "Kết quả chỉ dành cho buổi ôn này; không được lưu vào điểm trung bình hoặc lịch sử."
-                : "Đáp án được hiển thị sau khi hoàn thành; buổi luyện này không được lưu."}
+                ? "Kết quả buổi ôn đã được lưu theo tài khoản hoặc tạm trong tab Guest."
+                : "Kết quả đã được lưu theo tài khoản hoặc tạm trong tab Guest."}
             </p>
           </div>
         )}
 
-        <div className={`mx-auto mt-7 grid max-w-md divide-x divide-white/10 rounded-2xl border border-white/10 bg-white/[0.03] py-4 ${isExam ? "grid-cols-3" : "grid-cols-2"}`}>
+        <div className="mx-auto mt-7 grid max-w-2xl grid-cols-2 divide-x divide-white/10 rounded-2xl border border-white/10 bg-white/[0.03] py-4 sm:grid-cols-4">
           <div>
             <p className="text-xl font-black text-emerald-300">{result.correctCount}</p>
             <p className="mt-0.5 text-xs font-semibold text-slate-500">Câu đúng</p>
           </div>
-          <div>
-            <p className="text-xl font-black text-rose-300">{result.total - result.correctCount}</p>
-            <p className="mt-0.5 text-xs font-semibold text-slate-500">Sai / bỏ trống</p>
-          </div>
-          {isExam && (
-            <div>
-              <p className="text-xl font-black text-white tabular-nums">{formatTime(Math.min(elapsed, examSeconds))}</p>
-              <p className="mt-0.5 text-xs font-semibold text-slate-500">Thời gian</p>
-            </div>
+          {(bestTopic || topicToReview) && (
+            <p className="mx-auto mt-4 max-w-2xl text-sm text-slate-400">
+              {bestTopic && <>Chủ đề tốt nhất: <b className="text-emerald-200">{bestTopic.topicName} ({bestTopic.percent}%)</b>. </>}
+              {topicToReview && <>Nên ôn thêm: <b className="text-amber-200">{topicToReview.topicName} ({topicToReview.percent}%)</b>.</>}
+            </p>
           )}
+          <div>
+            <p className="text-xl font-black text-rose-300">{wrongCount}</p>
+            <p className="mt-0.5 text-xs font-semibold text-slate-500">Câu sai</p>
+          </div>
+          <div>
+            <p className="text-xl font-black text-slate-300">{unansweredCount}</p>
+            <p className="mt-0.5 text-xs font-semibold text-slate-500">Bỏ trống</p>
+          </div>
+          <div>
+            <p className="text-xl font-black text-white tabular-nums">{formatTime(isExam ? Math.min(elapsed, examSeconds) : elapsed)}</p>
+            <p className="mt-0.5 text-xs font-semibold text-slate-500">Thời gian</p>
+          </div>
         </div>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          {reviewUrl && wrongCount + unansweredCount > 0 && (
+            <Link href={reviewUrl} className="inline-flex items-center gap-2 rounded-full bg-rose-300 px-6 py-3 text-sm font-black text-ink-950 transition hover:brightness-110">
+              <RotateCcw className="h-4 w-4" /> Luyện câu sai
+            </Link>
+          )}
+          {markedReviewUrl && result.results.some((item) => item.markedForReview) && (
+            <Link href={markedReviewUrl} className="inline-flex items-center gap-2 rounded-full border border-violet-300/30 bg-violet-300/10 px-6 py-3 text-sm font-black text-violet-100 transition hover:bg-violet-300/20">
+              <Bookmark className="h-4 w-4" /> Luyện câu đã đánh dấu
+            </Link>
+          )}
+          {config.topicId && (
+            <Link href={`/luyen-thi/${config.topicId}`} className="inline-flex items-center gap-2 rounded-full border border-cyan-300/30 bg-cyan-300/10 px-6 py-3 text-sm font-bold text-cyan-100 transition hover:bg-cyan-300/20">
+              Ôn chủ đề liên quan
+            </Link>
+          )}
+          <a href="#result-review" className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10">
+            Xem toàn bộ lời giải
+          </a>
           <button
             onClick={() => setPhase("setup")}
             className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-black text-ink-950 transition-all hover:brightness-110"
@@ -1138,8 +1275,14 @@ export function QuizExperience({
             }}
           >
             <RotateCcw className="h-4 w-4" strokeWidth={2.6} />
-            Làm đề mới
+            {isExam ? "Thi lại đề này" : "Làm lượt mới"}
           </button>
+          {isExam && <Link
+            href="/thi-thu"
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10"
+          >
+            Làm đề khác
+          </Link>}
           {isExam && <Link
             href="/lich-su"
             className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10"
@@ -1163,7 +1306,9 @@ export function QuizExperience({
         </div>
       </motion.div>
 
-      <ResultReview results={result.results} />
+      <div id="result-review">
+        <ResultReview results={result.results} />
+      </div>
     </div>
   );
 }

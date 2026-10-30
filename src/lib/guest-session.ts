@@ -11,6 +11,23 @@ export type GuestExamResult = {
   totalQuestions: number;
   timeTakenSec: number;
   completedAt: string;
+  mode?: "practice" | "study" | "exam";
+  topicName?: string;
+  reviewItems?: GuestReviewItem[];
+  topicBreakdown?: Array<{ topicName: string; correctCount: number; totalQuestions: number }>;
+};
+
+export type GuestReviewItem = {
+  questionId: number;
+  content: string;
+  options: string[];
+  correctIndex: number;
+  selectedIndex: number | null;
+  isCorrect: boolean;
+  explanation: string;
+  topicName?: string | null;
+  markedForReview?: boolean;
+  difficulty?: string;
 };
 
 export type GuestPausedExam = {
@@ -123,13 +140,15 @@ export function clearGuestPausedExam() {
 
 export function addGuestExamResult(result: Omit<GuestExamResult, "id" | "completedAt">) {
   const exams = getGuestExamResults();
-  exams.unshift({
+  const saved = {
     ...result,
     id: crypto.randomUUID(),
     completedAt: new Date().toISOString(),
-  });
+  };
+  exams.unshift(saved);
   sessionStorage.setItem(GUEST_EXAMS_KEY, JSON.stringify(exams.slice(0, 100)));
   window.dispatchEvent(new Event(GUEST_EXAMS_EVENT));
+  return saved.id;
 }
 
 export function getGuestExamResults(): GuestExamResult[] {
@@ -138,6 +157,12 @@ export function getGuestExamResults(): GuestExamResult[] {
 
 export function getGuestExamResultsSnapshot() {
   return sessionStorage.getItem(GUEST_EXAMS_KEY) ?? "[]";
+}
+
+export function getGuestExamResultsForActiveSessionSnapshot() {
+  return sessionStorage.getItem(GUEST_ACCESS_KEY) === getVietnamDateKey()
+    ? getGuestExamResultsSnapshot()
+    : "[]";
 }
 
 export function parseGuestExamResults(value: string): GuestExamResult[] {
@@ -153,7 +178,33 @@ export function parseGuestExamResults(value: string): GuestExamResult[] {
         typeof item.totalQuestions === "number" &&
         typeof item.timeTakenSec === "number" &&
         typeof item.completedAt === "string"
-    );
+    ).map((item) => ({
+      ...item,
+      mode: item.mode === "practice" || item.mode === "study" || item.mode === "exam" ? item.mode : "exam",
+      reviewItems: Array.isArray(item.reviewItems)
+        ? item.reviewItems.filter((result): result is GuestReviewItem =>
+            typeof result === "object" && result !== null &&
+            Number.isInteger(result.questionId) &&
+            typeof result.content === "string" &&
+            Array.isArray(result.options) && result.options.every((option) => typeof option === "string") &&
+            Number.isInteger(result.correctIndex) &&
+            (result.selectedIndex === null || Number.isInteger(result.selectedIndex)) &&
+            typeof result.isCorrect === "boolean" &&
+            typeof result.explanation === "string"
+          )
+        : [],
+      topicBreakdown: Array.isArray(item.topicBreakdown)
+        ? item.topicBreakdown.filter((entry) =>
+            typeof entry === "object" && entry !== null &&
+            typeof entry.topicName === "string" &&
+            Number.isInteger(entry.correctCount) &&
+            Number.isInteger(entry.totalQuestions) &&
+            entry.correctCount >= 0 &&
+            entry.totalQuestions > 0 &&
+            entry.correctCount <= entry.totalQuestions
+          )
+        : [],
+    }));
   } catch {
     sessionStorage.removeItem(GUEST_EXAMS_KEY);
     return [];

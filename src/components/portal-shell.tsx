@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { BookOpen, GraduationCap, LayoutDashboard, MessageSquare, Users } from "lucide-react";
 import { PortalPageTransition } from "@/components/portal-page-transition";
@@ -16,6 +19,13 @@ const PORTAL_LINKS = {
   ],
 } as const;
 
+const PAGE_TITLES: Record<string, string> = {
+  "/admin": "Tổng quan hệ thống",
+  "/admin/users": "Tài khoản người dùng",
+  "/admin/feedbacks": "Phản hồi người dùng",
+  "/teacher": "Khóa học & bài tập",
+};
+
 export function PortalShell({
   type,
   role,
@@ -25,55 +35,84 @@ export function PortalShell({
   role: UserRole;
   children: ReactNode;
 }) {
+  const pathname = usePathname();
   const isAdminPortal = type === "admin";
   const isAdminUser = role === "admin";
+  const title = PAGE_TITLES[pathname] ?? (isAdminPortal ? "Quản trị hệ thống" : "Cổng giáo viên");
+  const navLinkClass = (active: boolean) =>
+    `group flex min-h-11 shrink-0 items-center gap-2.5 rounded-xl border px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
+      active
+        ? "border-cyan-300/20 bg-cyan-300/10 text-white"
+        : "border-transparent text-slate-400 hover:border-white/10 hover:bg-white/[0.045] hover:text-white"
+    }`;
+
   return (
-    <div className="min-h-svh bg-slate-900 text-slate-100">
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-slate-600/50 bg-gradient-to-b from-slate-800 to-slate-900 px-5 py-7 shadow-2xl lg:block">
-      <div className="flex items-center gap-3 rounded-2xl border border-cyan-300/20 bg-cyan-300/5 px-3 py-3 text-xl font-black text-white">
-        <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-cyan-300 to-violet-400 text-slate-950">
-          <GraduationCap className="h-5 w-5" />
-        </span>
-        <span>Ôn<span className="text-cyan-300">Tin</span></span>
-      </div>
-      <p className="mt-4 px-2 text-[10px] font-bold tracking-[0.2em] text-cyan-200 uppercase">
-        {isAdminPortal ? "Quản trị hệ thống" : "Cổng giáo viên"}
-      </p>
-      <nav className="mt-10 space-y-2">
-        {PORTAL_LINKS[type].map(({ href, label, icon: Icon }) => (
-          <Link key={href} href={href} className="flex items-center gap-3 rounded-xl border border-transparent px-3 py-3 text-sm font-bold text-slate-200 transition hover:border-cyan-300/20 hover:bg-cyan-300/10 hover:text-white">
-            <Icon className="h-4 w-4 text-cyan-300" />
-            {label}
-          </Link>
-        ))}
-      </nav>
-      {isAdminUser ? (
-        isAdminPortal
-          ? <div className="absolute bottom-7 left-8"><PortalLogoutButton label="← Về Đăng Nhập" /></div>
-          : <Link href="/admin" className="absolute bottom-7 left-8 text-xs font-bold text-slate-500 hover:text-white">← Về không gian quản lý</Link>
-      ) : (
-        <div className="absolute bottom-7 left-8">
-          <PortalLogoutButton />
+    <div className="portal-root min-h-svh bg-slate-950 text-slate-100">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-white/[0.07] bg-slate-900 px-4 py-6 lg:block">
+        <Link href={isAdminPortal ? "/admin" : "/teacher"} className="flex items-center gap-3 rounded-xl px-2 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-cyan-300 text-slate-950">
+            <GraduationCap className="h-5 w-5" />
+          </span>
+          <span className="text-xl font-black tracking-tight text-white">Ôn<span className="text-cyan-300">Tin</span></span>
+        </Link>
+        <div className="mt-8 border-b border-white/[0.08] px-3 pb-4">
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
+            Khu vực
+          </p>
+          <p className="mt-1.5 text-sm font-bold text-slate-200">
+            {isAdminPortal ? "Quản trị hệ thống" : "Cổng giáo viên"}
+          </p>
         </div>
-      )}
-    </aside>
-    <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-600/40 bg-slate-800/95 px-5 py-4 shadow-lg backdrop-blur lg:ml-64 lg:px-10">
-        <div>
-          <p className="text-sm font-black text-white">{isAdminPortal ? "Admin Portal" : "Teacher Portal"}</p>
-          <p className="mt-0.5 text-xs text-slate-500">ÔnTin · Không gian quản lý</p>
+        <nav aria-label="Điều hướng quản trị" className="mt-5 space-y-1.5">
+          {PORTAL_LINKS[type].map(({ href, label, icon: Icon }) => {
+            const active = pathname === href;
+            return (
+              <Link key={href} href={href} aria-current={active ? "page" : undefined} className={navLinkClass(active)}>
+                <Icon className={`h-4 w-4 ${active ? "text-cyan-200" : "text-slate-500 group-hover:text-slate-200"}`} />
+                {label}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="absolute inset-x-4 bottom-5 border-t border-white/[0.08] pt-4">
+          {isAdminUser ? (
+            isAdminPortal
+              ? <PortalLogoutButton label="← Về Đăng Nhập" />
+              : <Link href="/admin" className="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-semibold text-slate-400 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300">← Về không gian quản lý</Link>
+          ) : <PortalLogoutButton />}
         </div>
-        <div className="flex gap-2 lg:hidden">
-          {PORTAL_LINKS[type].map(({ href, label }) => (
-            <Link key={href} href={href} className="rounded-lg border border-white/10 px-3 py-2 text-xs font-bold text-slate-300">{label}</Link>
-          ))}
+      </aside>
+
+      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-slate-900/95 px-4 py-3 backdrop-blur-md sm:px-6 lg:ml-64 lg:px-9">
+        <div className="flex min-h-10 items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
+              {isAdminPortal ? "Admin Portal" : "Teacher Portal"}
+            </p>
+            <h1 className="mt-0.5 truncate text-base font-bold text-white sm:text-lg">{title}</h1>
+          </div>
+          <div className="hidden items-center gap-2 text-xs text-slate-500 lg:flex">
+            <span>ÔnTin</span><span aria-hidden="true">/</span><span className="text-slate-300">{title}</span>
+          </div>
+        </div>
+        <nav aria-label="Điều hướng cổng" className="portal-mobile-nav mt-3 flex items-center gap-2 overflow-x-auto pb-0.5 lg:hidden">
+          {PORTAL_LINKS[type].map(({ href, label, icon: Icon }) => {
+            const active = pathname === href;
+            return (
+              <Link key={href} href={href} aria-current={active ? "page" : undefined} className={navLinkClass(active)}>
+                <Icon className={`h-4 w-4 ${active ? "text-cyan-200" : "text-slate-500"}`} />
+                {label}
+              </Link>
+            );
+          })}
           {isAdminUser
             ? isAdminPortal
               ? <PortalLogoutButton compact label="Về Đăng Nhập" />
-              : <Link href="/admin" className="rounded-lg border border-white/10 px-3 py-2 text-xs font-bold text-slate-300">Về không gian quản lý</Link>
+              : <Link href="/admin" className="inline-flex min-h-11 shrink-0 items-center rounded-xl border border-white/10 px-3 text-xs font-semibold text-slate-400 hover:bg-white/5 hover:text-white">Quản trị</Link>
             : <PortalLogoutButton compact />}
-        </div>
+        </nav>
       </header>
-      <main className="min-h-[calc(100svh-72px)] bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 px-4 py-8 sm:px-7 lg:ml-64 lg:px-10">
+      <main className="min-h-[calc(100svh-72px)] px-4 py-6 sm:px-6 sm:py-8 lg:ml-64 lg:px-9 lg:py-9">
         <PortalPageTransition>{children}</PortalPageTransition>
       </main>
     </div>

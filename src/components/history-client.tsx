@@ -13,6 +13,8 @@ import {
   X,
   Timer,
   Play,
+  RotateCcw,
+  Bookmark,
 } from "lucide-react";
 import type { AttemptSummary } from "@/lib/queries";
 import type { PausedExamSummary } from "@/lib/queries";
@@ -152,7 +154,7 @@ export function HistoryClient({
       <p className="mt-3 text-sm text-slate-500">
         {isGuest
           ? "Kết quả và bài thi tạm dừng của Guest chỉ được giữ trong tab này, tự xóa khi đóng tab hoặc sang ngày mới."
-          : <>Chỉ các đề thi thử có tính giờ được lưu — bấm <b className="text-slate-300">Xem lại</b> để xem câu trả lời và giải thích.</>}
+          : <>Các lượt luyện tập và thi thử được lưu riêng theo tài khoản — dùng <b className="text-slate-300">Xem lại</b> hoặc <b className="text-slate-300">Luyện câu sai</b> để tiếp tục.</>}
       </p>
       {pausedLoadError && <p role="alert" className="mt-4 rounded-xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-200">{pausedLoadError}</p>}
 
@@ -210,17 +212,19 @@ export function HistoryClient({
             ? guestResults.map((item) => ({
                 id: item.id,
                 examId: null,
-                topicName: "Thi thử tổng hợp",
+                topicName: item.topicName ?? "Thi thử tổng hợp",
                 topicColorFrom: null,
                 topicColorTo: null,
-                mode: "exam",
+                mode: item.mode ?? "exam",
                 correctCount: item.correctCount,
                 totalQuestions: item.totalQuestions,
+                markedCount: item.reviewItems?.filter((result) => result.markedForReview).length ?? 0,
                 timeTakenSec: item.timeTakenSec,
                 createdAt: item.completedAt,
+                reviewItems: item.reviewItems,
                 isGuestResult: true as const,
               }))
-            : visibleAttempts.map((item) => ({ ...item, isGuestResult: false as const }))
+            : visibleAttempts.map((item) => ({ ...item, reviewItems: undefined, isGuestResult: false as const }))
           ).map((a, i) => {
             const percent = Math.round((a.correctCount / a.totalQuestions) * 100);
             const c1 = a.topicColorFrom ?? "#22d3ee";
@@ -291,6 +295,28 @@ export function HistoryClient({
                     )}
                     Xem lại
                   </button>
+                )}
+                {(a.isGuestResult
+                  ? a.reviewItems?.some((result) => !result.isCorrect) === true
+                  : a.totalQuestions > a.correctCount) && (
+                  <Link
+                    href={a.isGuestResult
+                      ? `/on-luyen?guestReviewId=${encodeURIComponent(a.id)}&reviewGroup=incorrect`
+                      : `/on-luyen?reviewAttemptId=${a.id}&reviewGroup=incorrect`}
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-rose-300/25 bg-rose-300/10 px-4 py-2.5 text-xs font-black text-rose-100 transition hover:bg-rose-300/20"
+                  >
+                    <RotateCcw className="h-4 w-4" /> Luyện câu sai
+                  </Link>
+                )}
+                {a.markedCount > 0 && (
+                  <Link
+                    href={a.isGuestResult
+                      ? `/on-luyen?guestReviewId=${encodeURIComponent(a.id)}&reviewGroup=marked`
+                      : `/on-luyen?reviewAttemptId=${a.id}&reviewGroup=marked`}
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-violet-300/25 bg-violet-300/10 px-4 py-2.5 text-xs font-black text-violet-100 transition hover:bg-violet-300/20"
+                  >
+                    <Bookmark className="h-4 w-4" /> Câu đã đánh dấu
+                  </Link>
                 )}
               </motion.div>
             );

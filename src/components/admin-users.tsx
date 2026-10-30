@@ -109,50 +109,64 @@ export function AdminUsers() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl">
-      <p className="text-xs font-bold tracking-[0.2em] text-cyan-300 uppercase">Quản trị</p>
-      <h1 className="mt-2 text-3xl font-black text-white">Tài khoản người dùng</h1>
-      <form onSubmit={createTeacher} className="mt-6 grid gap-3 rounded-2xl border border-white/10 bg-white/[0.035] p-5 md:grid-cols-4">
-        <h2 className="md:col-span-4 text-lg font-black text-white">Tạo tài khoản giáo viên</h2>
-        <input name="name" required minLength={2} maxLength={80} placeholder="Họ tên" className="h-11 rounded-xl border border-white/10 bg-ink-950 px-3 text-sm text-white" />
-        <input name="email" required type="email" placeholder="Email" className="h-11 rounded-xl border border-white/10 bg-ink-950 px-3 text-sm text-white" />
-        <input name="password" required type="password" minLength={5} maxLength={20} placeholder="Mật khẩu ban đầu" className="h-11 rounded-xl border border-white/10 bg-ink-950 px-3 text-sm text-white" />
-        <button className="rounded-xl bg-cyan-300 px-4 py-2 text-sm font-black text-ink-950">Tạo giáo viên</button>
-        <p className="md:col-span-4 text-xs text-slate-500">Mật khẩu cần 5–20 ký tự, có chữ hoa, chữ số và ký tự đặc biệt.</p>
+    <div className="portal-content mx-auto max-w-7xl">
+      <header className="portal-page-heading">
+        <p className="text-xs font-bold tracking-[0.16em] text-cyan-200 uppercase">Quản trị</p>
+        <h2 className="mt-2 text-3xl font-black tracking-tight text-white sm:text-4xl">Tài khoản người dùng</h2>
+        <p className="mt-2 text-sm text-slate-400">Tạo giáo viên và quản lý quyền, trạng thái, mật khẩu tài khoản.</p>
+      </header>
+      <form onSubmit={createTeacher} className="portal-panel mt-6 grid gap-4 p-5 md:grid-cols-4">
+        <div className="md:col-span-4">
+          <h3 className="text-lg font-black text-white">Tạo tài khoản giáo viên</h3>
+          <p className="mt-1 text-xs text-slate-400">Nhập thông tin ban đầu cho tài khoản mới.</p>
+        </div>
+        <input name="name" required minLength={2} maxLength={80} placeholder="Họ tên" className="portal-control h-11 rounded-xl px-3 text-sm" />
+        <input name="email" required type="email" placeholder="Email" className="portal-control h-11 rounded-xl px-3 text-sm" />
+        <input name="password" required type="password" minLength={5} maxLength={20} placeholder="Mật khẩu ban đầu" className="portal-control h-11 rounded-xl px-3 text-sm" />
+        <button className="portal-primary-button">Tạo giáo viên</button>
+        <p className="md:col-span-4 text-xs leading-5 text-slate-400">Mật khẩu cần 5–20 ký tự, có chữ hoa, chữ số và ký tự đặc biệt.</p>
       </form>
 
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Tìm theo tên hoặc email" className="h-11 flex-1 rounded-xl border border-white/10 bg-white/[0.035] px-4 text-sm text-white" />
-        <select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)} className="h-11 rounded-xl border border-white/10 bg-ink-900 px-3 text-sm text-white">
+      <section className="mt-7">
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h3 className="text-lg font-black text-white">Danh sách tài khoản</h3>
+            <p className="mt-1 text-xs text-slate-400">{loading ? "Đang tải dữ liệu" : `${filteredUsers.length} tài khoản phù hợp`}</p>
+          </div>
+        </div>
+        <div className="portal-panel flex flex-col gap-3 p-4 sm:flex-row">
+        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Tìm theo tên hoặc email" className="portal-control h-11 min-w-0 flex-1 rounded-xl px-4 text-sm" />
+        <select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)} className="portal-control h-11 rounded-xl px-3 text-sm sm:min-w-48">
           <option value="all">Tất cả vai trò</option>
           <option value="student">Học sinh</option>
           <option value="teacher">Giáo viên</option>
           <option value="admin">Quản trị</option>
         </select>
-      </div>
-      {error && <p role="alert" className="mt-4 rounded-xl border border-rose-400/20 bg-rose-400/10 p-3 text-sm text-rose-200">{error}</p>}
-      {createMessage && <p role="status" className="mt-4 text-sm text-emerald-300">{createMessage}</p>}
-      <div className="mt-4 overflow-x-auto rounded-2xl border border-white/10">
-        <table className="w-full min-w-[850px] border-collapse text-left text-sm">
-          <thead className="bg-white/5 text-xs uppercase tracking-wide text-slate-400">
+        </div>
+        {error && <p role="alert" className="portal-message-error mt-3">{error}</p>}
+        {createMessage && <p role="status" className="portal-message-success mt-3">{createMessage}</p>}
+        <div className="portal-table-scroll mt-3">
+        <table className="portal-table w-full min-w-[850px] border-collapse text-left text-sm">
+          <thead className="text-xs uppercase tracking-[0.1em] text-slate-400">
             <tr><th className="p-4">Người dùng</th><th className="p-4">Vai trò</th><th className="p-4">Trạng thái</th><th className="p-4">Đặt lại mật khẩu</th></tr>
           </thead>
-          <tbody className="divide-y divide-white/8">
-            {loading ? <tr><td colSpan={4} className="p-6 text-center text-slate-400">Đang tải...</td></tr> :
+          <tbody>
+            {loading ? <tr><td colSpan={4} className="p-6 text-center text-slate-400"><span className="portal-loading-line mx-auto block max-w-40">Đang tải...</span></td></tr> :
               filteredUsers.map((user) => (
-                <tr key={user.id}>
+                <tr key={user.id} className="transition-colors">
                   <td className="p-4"><p className="font-bold text-white">{user.name}</p><p className="mt-1 text-xs text-slate-500">{user.email}</p></td>
-                  <td className="p-4"><select value={user.role} disabled={busyId === user.id} onChange={(event) => void updateUser(user.id, { role: event.target.value as ManagedUser["role"] })} className="rounded-lg border border-white/10 bg-ink-900 px-2 py-2 text-xs text-white">
+                  <td className="p-4"><select value={user.role} disabled={busyId === user.id} onChange={(event) => void updateUser(user.id, { role: event.target.value as ManagedUser["role"] })} className="portal-control rounded-lg px-2 py-2 text-xs">
                     <option value="student">Học sinh</option><option value="teacher">Giáo viên</option><option value="admin">Quản trị</option>
                   </select></td>
-                  <td className="p-4"><button type="button" disabled={busyId === user.id} onClick={() => void updateUser(user.id, { isActive: !user.isActive })} className={`rounded-lg px-3 py-2 text-xs font-bold ${user.isActive ? "bg-emerald-400/10 text-emerald-300" : "bg-rose-400/10 text-rose-300"}`}>{user.isActive ? "Đang hoạt động · Khóa" : "Đã khóa · Mở"}</button></td>
-                  <td className="p-4"><div className="flex gap-2"><input type="password" value={passwords[user.id] ?? ""} onChange={(event) => setPasswords((current) => ({ ...current, [user.id]: event.target.value }))} placeholder="Mật khẩu mới" className="min-w-36 rounded-lg border border-white/10 bg-ink-950 px-2 py-2 text-xs text-white" /><button type="button" disabled={busyId === user.id || !(passwords[user.id] ?? "")} onClick={() => void updateUser(user.id, { password: passwords[user.id] })} className="rounded-lg border border-white/10 px-3 text-xs font-bold text-white disabled:opacity-40">Lưu</button></div></td>
+                  <td className="p-4"><button type="button" disabled={busyId === user.id} onClick={() => void updateUser(user.id, { isActive: !user.isActive })} className={`portal-status-button rounded-lg px-3 py-2 text-xs font-bold ${user.isActive ? "bg-emerald-400/10 text-emerald-300" : "bg-rose-400/10 text-rose-300"}`}>{user.isActive ? "Đang hoạt động · Khóa" : "Đã khóa · Mở"}</button></td>
+                  <td className="p-4"><div className="flex gap-2"><input type="password" value={passwords[user.id] ?? ""} onChange={(event) => setPasswords((current) => ({ ...current, [user.id]: event.target.value }))} placeholder="Mật khẩu mới" className="portal-control min-w-36 rounded-lg px-2 py-2 text-xs" /><button type="button" disabled={busyId === user.id || !(passwords[user.id] ?? "")} onClick={() => void updateUser(user.id, { password: passwords[user.id] })} className="portal-secondary-button rounded-lg px-3 text-xs">Lưu</button></div></td>
                 </tr>
               ))}
-            {!loading && filteredUsers.length === 0 && <tr><td colSpan={4} className="p-6 text-center text-slate-500">Không tìm thấy tài khoản.</td></tr>}
+            {!loading && filteredUsers.length === 0 && <tr><td colSpan={4} className="p-8 text-center text-slate-400">Không tìm thấy tài khoản.</td></tr>}
           </tbody>
         </table>
-      </div>
+        </div>
+      </section>
     </div>
   );
 }

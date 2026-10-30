@@ -281,12 +281,14 @@ export function TeacherPortal() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl">
-      <p className="text-xs font-bold tracking-[0.2em] text-cyan-300 uppercase">Cổng giáo viên</p>
-      <h1 className="mt-2 text-3xl font-black text-white">Khóa học & bài tập</h1>
-      <p className="mt-2 text-sm text-slate-400">Tạo nội dung giảng dạy, xem bài học sinh nộp và nhập điểm.</p>
-      {error && <p role="alert" className="mt-5 rounded-xl border border-rose-400/20 bg-rose-400/10 p-3 text-sm text-rose-200">{error}</p>}
-      {notice && <p role="status" className="mt-4 text-sm text-emerald-300">{notice}</p>}
+    <div className="portal-content mx-auto max-w-7xl">
+      <header className="portal-page-heading">
+        <p className="text-xs font-bold tracking-[0.16em] text-cyan-200 uppercase">Cổng giáo viên</p>
+        <h2 className="mt-2 text-3xl font-black tracking-tight text-white sm:text-4xl">Khóa học & bài tập</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">Tạo nội dung giảng dạy, xem bài học sinh nộp và nhập điểm.</p>
+      </header>
+      {error && <p role="alert" className="portal-message-error mt-5">{error}</p>}
+      {notice && <p role="status" className="portal-message-success mt-4">{notice}</p>}
 
       <form onSubmit={(event) => {
         event.preventDefault();
@@ -295,16 +297,27 @@ export function TeacherPortal() {
         void sendCourseRequest("/api/teacher/courses", "POST", { ...values, kind: "course" }).then((saved) => {
           if (saved) form.reset();
         });
-      }} className="mt-6 grid gap-3 rounded-2xl border border-white/10 bg-white/[0.035] p-5 md:grid-cols-[1fr_2fr_auto]">
-        <input name="title" required minLength={2} maxLength={160} placeholder="Tên khóa học" className="h-11 rounded-xl border border-white/10 bg-ink-950 px-3 text-sm text-white" />
-        <input name="description" maxLength={5000} placeholder="Mô tả khóa học" className="h-11 rounded-xl border border-white/10 bg-ink-950 px-3 text-sm text-white" />
-        <button disabled={busy} className="rounded-xl bg-cyan-300 px-4 py-2 text-sm font-black text-ink-950 disabled:opacity-50">Tạo khóa học</button>
+      }} className="portal-panel mt-6 grid gap-3 p-4 sm:p-5 md:grid-cols-[1fr_2fr_auto]">
+        <div className="md:col-span-3">
+          <h3 className="text-base font-black text-white">Tạo khóa học</h3>
+          <p className="mt-1 text-xs text-slate-400">Bắt đầu bằng tên và mô tả khóa học.</p>
+        </div>
+        <input name="title" required minLength={2} maxLength={160} placeholder="Tên khóa học" className="portal-control h-11 rounded-xl px-3 text-sm" />
+        <input name="description" maxLength={5000} placeholder="Mô tả khóa học" className="portal-control h-11 rounded-xl px-3 text-sm" />
+        <button disabled={busy} className="portal-primary-button">Tạo khóa học</button>
       </form>
 
-      {loading ? <p className="mt-8 text-sm text-slate-400">Đang tải...</p> : (
+      <section className="mt-8">
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h3 className="text-xl font-black text-white">Khóa học</h3>
+          <p className="mt-1 text-xs text-slate-400">{loading ? "Đang tải dữ liệu" : `${courses.length} khóa học`}</p>
+        </div>
+      </div>
+      {loading ? <div className="portal-panel p-5"><span className="portal-loading-line block max-w-48">Đang tải khóa học...</span></div> : (
         <div className="mt-6 space-y-5">
           {courses.map((course) => (
-            <section key={course.id} className="rounded-2xl border border-white/10 bg-white/[0.035] p-5 sm:p-6">
+            <section key={course.id} className="portal-panel p-4 sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div><h2 className="text-xl font-black text-white">{course.title}</h2><p className="mt-1 text-sm text-slate-400">{course.description || "Chưa có mô tả"}</p></div>
                 <div className="flex gap-2">
@@ -313,18 +326,18 @@ export function TeacherPortal() {
                     if (title === null) return;
                     const description = window.prompt("Mô tả khóa học", course.description);
                     if (description !== null) void sendCourseRequest("/api/teacher/courses", "PATCH", { kind: "course", id: course.id, title, description });
-                  }} className="rounded-lg border border-white/10 px-3 py-2 text-xs font-bold text-slate-200">Sửa</button>
+                  }} className="portal-secondary-button rounded-lg px-3 text-xs">Sửa</button>
                   <button type="button" onClick={() => {
                     if (window.confirm("Xóa khóa học cùng toàn bộ bài học, bài tập và bài nộp liên quan?")) void sendCourseRequest(`/api/teacher/courses?kind=course&id=${course.id}`, "DELETE");
-                  }} className="rounded-lg border border-rose-400/20 px-3 py-2 text-xs font-bold text-rose-200">Xóa</button>
+                  }} className="portal-danger-button rounded-lg px-3 text-xs">Xóa</button>
                 </div>
               </div>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <div className="rounded-xl bg-black/20 p-3">
+                <div className="portal-subpanel rounded-xl p-3">
                   <p className="text-xs text-slate-500">Học sinh đã tham gia</p>
                   <p className="mt-1 text-lg font-black text-white">{course.enrolledCount}</p>
                 </div>
-                <div className="rounded-xl bg-black/20 p-3">
+                <div className="portal-subpanel rounded-xl p-3">
                   <p className="text-xs text-slate-500">Tỷ lệ bài tập đã nộp</p>
                   <p className="mt-1 text-lg font-black text-cyan-200">{course.completionPercent}%</p>
                 </div>
@@ -333,28 +346,28 @@ export function TeacherPortal() {
                 <div>
                   <h3 className="font-bold text-white">Bài học ({course.lessons.length})</h3>
                   <div className="mt-2 space-y-2">
-                    {course.lessons.map((lesson) => <article key={lesson.id} className="flex items-center justify-between gap-2 rounded-xl bg-black/20 p-3">
+                    {course.lessons.map((lesson) => <article key={lesson.id} className="portal-subpanel flex items-center justify-between gap-2 rounded-xl p-3">
                       <div className="min-w-0"><p className="truncate text-sm font-semibold text-slate-200">{lesson.title}</p><p className="mt-1 line-clamp-2 text-xs text-slate-500">{lesson.description || getLessonContentPreview(lesson.content) || "Chưa có mô tả"}</p><p className="mt-1 text-[11px] text-slate-600">{lesson.questionIds.length} câu hỏi đính kèm</p></div>
                       <div className="flex shrink-0 gap-2">
-                        <button type="button" onClick={() => setLessonEditor({ courseId: course.id, lesson })} className="text-xs text-cyan-200">Sửa</button>
+                        <button type="button" onClick={() => setLessonEditor({ courseId: course.id, lesson })} className="portal-text-button text-xs text-cyan-200">Sửa</button>
                         <button type="button" onClick={() => {
                           if (window.confirm("Xóa bài học này?")) void sendCourseRequest(`/api/teacher/courses?kind=lesson&id=${lesson.id}`, "DELETE");
-                        }} className="text-xs text-rose-200">Xóa</button>
+                        }} className="portal-text-button text-xs text-rose-200">Xóa</button>
                       </div>
                     </article>)}
                   </div>
-                  <button type="button" onClick={() => setLessonEditor({ courseId: course.id })} className="mt-3 w-full rounded-xl border border-dashed border-cyan-300/20 px-3 py-3 text-left text-xs font-bold text-cyan-100 transition hover:border-cyan-300/40 hover:bg-cyan-300/5">+ Thêm bài học mới</button>
+                  <button type="button" onClick={() => setLessonEditor({ courseId: course.id })} className="portal-add-button mt-3 w-full rounded-xl border border-dashed px-3 py-3 text-left text-xs font-bold text-cyan-100">+ Thêm bài học mới</button>
                 </div>
                 <div>
                   <h3 className="font-bold text-white">Bài tập ({course.assignments.length})</h3>
                   <div className="mt-2 space-y-2">
-                    {course.assignments.map((assignment) => <article key={assignment.id} className="flex items-center justify-between gap-2 rounded-xl bg-black/20 p-3">
+                    {course.assignments.map((assignment) => <article key={assignment.id} className="portal-subpanel flex items-center justify-between gap-2 rounded-xl p-3">
                       <div className="min-w-0"><p className="truncate text-sm font-semibold text-slate-200">{assignment.title}</p><p className="mt-1 line-clamp-2 text-xs text-slate-500">{assignment.description || "Chưa có mô tả"}</p></div>
                       <div className="flex shrink-0 gap-2">
-                        <button type="button" onClick={() => startEditingAssignment(course.id, assignment)} className="text-xs text-cyan-200">Sửa</button>
+                        <button type="button" onClick={() => startEditingAssignment(course.id, assignment)} className="portal-text-button text-xs text-cyan-200">Sửa</button>
                         <button type="button" onClick={() => {
                           if (window.confirm("Xóa bài tập và bài nộp liên quan?")) void sendCourseRequest(`/api/teacher/courses?kind=assignment&id=${assignment.id}`, "DELETE");
-                        }} className="text-xs text-rose-200">Xóa</button>
+                        }} className="portal-text-button text-xs text-rose-200">Xóa</button>
                       </div>
                     </article>)}
                   </div>
@@ -472,8 +485,9 @@ export function TeacherPortal() {
               </div>
               <div className="mt-5 border-t border-white/8 pt-4">
                 <h3 className="font-bold text-white">Danh sách học sinh</h3>
-                <div className="mt-3 overflow-x-auto rounded-xl border border-white/10">
-                  <table className="w-full min-w-[900px] text-left text-xs">
+                <p className="mt-2 text-xs text-slate-500 sm:hidden">Cuộn ngang để xem đầy đủ thông tin học sinh.</p>
+                <div className="portal-table-scroll mt-2">
+                  <table className="portal-table w-full min-w-[900px] text-left text-xs">
                     <thead className="bg-white/5 text-[10px] uppercase tracking-wide text-slate-400">
                       <tr>
                         <th className="p-3">Tên hiển thị / Email</th>
@@ -486,7 +500,7 @@ export function TeacherPortal() {
                         <th className="p-3">Quản lý</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/8">
+                    <tbody>
                       {course.enrolledStudents.map((student) => {
                         const lastSeen = new Date(student.lastLoginAt);
                         const online = Date.now() - lastSeen.getTime() < 15 * 60 * 1000;
@@ -504,7 +518,7 @@ export function TeacherPortal() {
                                 if (window.confirm(`Xóa ${student.name} khỏi khóa học?`)) {
                                   void sendCourseRequest(`/api/teacher/courses?kind=enrollment&id=${student.id}`, "DELETE");
                                 }
-                              }} className="rounded-lg border border-rose-400/20 px-2.5 py-1.5 font-bold text-rose-200">Bỏ khỏi lớp</button>
+                              }} className="portal-danger-button rounded-lg px-2.5 py-1.5">Bỏ khỏi lớp</button>
                             </td>
                           </tr>
                         );
@@ -520,23 +534,27 @@ export function TeacherPortal() {
                   void sendCourseRequest("/api/teacher/courses", "POST", { ...data, courseId: course.id, kind: "enrollment" }).then((saved) => {
                     if (saved) form.reset();
                   });
-                }} className="mt-3 flex max-w-lg gap-2">
-                  <input name="email" required type="email" placeholder="Email tài khoản học sinh" className="h-10 min-w-0 flex-1 rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white" />
-                  <button disabled={busy} className="rounded-lg bg-white/10 px-3 py-2 text-xs font-bold text-white">Thêm học sinh</button>
+                }} className="mt-3 flex max-w-lg flex-col gap-2 sm:flex-row">
+                  <input name="email" required type="email" placeholder="Email tài khoản học sinh" className="portal-control h-10 min-w-0 flex-1 rounded-lg px-3 text-sm" />
+                  <button disabled={busy} className="portal-secondary-button">Thêm học sinh</button>
                 </form>
               </div>
             </section>
           ))}
-          {courses.length === 0 && <p className="rounded-2xl border border-dashed border-white/15 p-8 text-center text-sm text-slate-500">Bạn chưa tạo khóa học nào.</p>}
+          {courses.length === 0 && <p className="portal-empty-state">Bạn chưa tạo khóa học nào.</p>}
         </div>
       )}
+      </section>
 
       <section className="mt-10">
-        <h2 className="text-2xl font-black text-white">Bài học sinh đã nộp</h2>
+        <div className="mb-3">
+          <h2 className="text-2xl font-black text-white">Bài học sinh đã nộp</h2>
+          <p className="mt-1 text-xs text-slate-400">{loading ? "Đang tải dữ liệu" : `${submissions.length} bài đã nộp`}</p>
+        </div>
         <div className="mt-4 space-y-4">
           {submissions.map((submission) => {
             const grade = grades[submission.id] ?? { score: "", feedback: "" };
-            return <article key={submission.id} className="rounded-2xl border border-white/10 bg-white/[0.035] p-5">
+            return <article key={submission.id} className="portal-panel p-4 sm:p-5">
               <p className="text-xs font-bold text-cyan-200">{submission.courseTitle} · {submission.assignmentTitle}</p>
               <p className="mt-2 font-bold text-white">{submission.studentName} <span className="font-normal text-slate-500">· {submission.studentEmail}</span></p>
               {submission.submittedAt && <p className="mt-1 text-xs text-slate-500">Nộp lúc {new Date(submission.submittedAt).toLocaleString("vi-VN")}</p>}
@@ -561,13 +579,14 @@ export function TeacherPortal() {
                 </div>
               </details> : <p className="mt-3 whitespace-pre-wrap break-words rounded-xl bg-black/20 p-4 text-sm text-slate-300">{submission.content}</p>}
               <form onSubmit={(event) => void gradeSubmission(event, submission.id)} className="mt-3 flex flex-col gap-3 sm:flex-row">
-                <input required type="number" min={0} max={100} value={grade.score} onChange={(event) => setGrades((current) => ({ ...current, [submission.id]: { ...grade, score: event.target.value } }))} placeholder="Điểm 0–100" className="h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white sm:w-32" />
-                <input maxLength={2000} value={grade.feedback} onChange={(event) => setGrades((current) => ({ ...current, [submission.id]: { ...grade, feedback: event.target.value } }))} placeholder="Nhận xét" className="h-10 flex-1 rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white" />
-                <button disabled={busy} className="rounded-lg bg-cyan-300 px-4 py-2 text-xs font-black text-ink-950">Lưu điểm</button>
+                <input required type="number" min={0} max={100} value={grade.score} onChange={(event) => setGrades((current) => ({ ...current, [submission.id]: { ...grade, score: event.target.value } }))} placeholder="Điểm 0–100" className="portal-control h-10 w-full rounded-lg px-3 text-sm sm:w-32" />
+                <input maxLength={2000} value={grade.feedback} onChange={(event) => setGrades((current) => ({ ...current, [submission.id]: { ...grade, feedback: event.target.value } }))} placeholder="Nhận xét" className="portal-control h-10 flex-1 rounded-lg px-3 text-sm" />
+                <button disabled={busy} className="portal-primary-button">Lưu điểm</button>
               </form>
             </article>;
           })}
-          {!loading && submissions.length === 0 && <p className="rounded-2xl border border-dashed border-white/15 p-8 text-center text-sm text-slate-500">Chưa có bài nộp nào.</p>}
+          {loading && <div className="portal-panel p-5"><span className="portal-loading-line block max-w-48">Đang tải bài nộp...</span></div>}
+          {!loading && submissions.length === 0 && <p className="portal-empty-state">Chưa có bài nộp nào.</p>}
         </div>
       </section>
       {lessonEditor && <TeacherLessonEditor

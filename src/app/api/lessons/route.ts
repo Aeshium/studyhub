@@ -1,7 +1,7 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
-import { courseEnrollments, courses, lessonQuestions, lessons, questions, topics } from "@/db/schema";
+import { courseEnrollments, courses, lessonProgress, lessonQuestions, lessons, questions, topics } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -23,11 +23,14 @@ export async function GET(request: NextRequest) {
           title: lessons.title,
           description: lessons.description,
           questionCount: sql<number>`count(${lessonQuestions.questionId})::int`,
+          progressStatus: lessonProgress.status,
+          completedAt: lessonProgress.completedAt,
         })
         .from(lessons)
         .leftJoin(lessonQuestions, eq(lessonQuestions.lessonId, lessons.id))
+        .leftJoin(lessonProgress, and(eq(lessonProgress.lessonId, lessons.id), eq(lessonProgress.userId, user.id)))
         .where(eq(lessons.courseId, course.id))
-        .groupBy(lessons.id)
+        .groupBy(lessons.id, lessonProgress.status, lessonProgress.completedAt)
         .orderBy(asc(lessons.sortOrder), asc(lessons.id));
       return { ...course, lessons: summaries };
     }));
@@ -46,8 +49,18 @@ export async function GET(request: NextRequest) {
   if (!enrollment) return NextResponse.json({ error: "Bạn chưa được đăng ký khóa học này." }, { status: 403 });
 
   const courseLessons = await db
-    .select()
+    .select({
+      id: lessons.id,
+      courseId: lessons.courseId,
+      title: lessons.title,
+      description: lessons.description,
+      content: lessons.content,
+      sortOrder: lessons.sortOrder,
+      progressStatus: lessonProgress.status,
+      completedAt: lessonProgress.completedAt,
+    })
     .from(lessons)
+    .leftJoin(lessonProgress, and(eq(lessonProgress.lessonId, lessons.id), eq(lessonProgress.userId, user.id)))
     .where(eq(lessons.courseId, courseId))
     .orderBy(asc(lessons.sortOrder), asc(lessons.id));
   const lessonResults = await Promise.all(courseLessons.map(async (lesson) => {

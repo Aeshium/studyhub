@@ -3,11 +3,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   gradeAndStoreMockExam,
+  gradeAndStorePractice,
   gradeAnswers,
   InvalidAnswerError,
   listAttempts,
   MockExamSubmissionError,
-  updatePracticeAnswerStreak,
 } from "@/lib/queries";
 import { getCurrentUser } from "@/lib/auth";
 
@@ -26,6 +26,8 @@ export async function POST(req: NextRequest) {
     topicId?: string | null;
     mode?: string;
     examSessionToken?: string;
+    markedForReview?: unknown;
+    timeTakenSec?: unknown;
     answers?: IncomingAnswer[];
   };
 
@@ -37,6 +39,9 @@ export async function POST(req: NextRequest) {
 
   if (!body || typeof body !== "object") {
     return NextResponse.json({ error: "Body không hợp lệ" }, { status: 400 });
+  }
+  if (body.mode !== undefined && body.mode !== "practice" && body.mode !== "study" && body.mode !== "exam") {
+    return NextResponse.json({ error: "Chế độ làm bài không hợp lệ." }, { status: 400 });
   }
 
   if (!Array.isArray(body.answers) || body.answers.length === 0) {
@@ -61,6 +66,16 @@ export async function POST(req: NextRequest) {
   if (answers.length !== body.answers.length || new Set(answers.map((answer) => answer.questionId)).size !== answers.length) {
     return NextResponse.json({ error: "Câu trả lời không hợp lệ." }, { status: 400 });
   }
+  const markedForReview = body.markedForReview === undefined
+    ? Array(answers.length).fill(false) as boolean[]
+    : body.markedForReview;
+  if (!Array.isArray(markedForReview) || markedForReview.length !== answers.length ||
+      !markedForReview.every((marked) => typeof marked === "boolean")) {
+    return NextResponse.json({ error: "Danh sách câu đánh dấu không hợp lệ." }, { status: 400 });
+  }
+  const timeTakenSec = typeof body.timeTakenSec === "number" && Number.isFinite(body.timeTakenSec)
+    ? Math.max(0, Math.min(24 * 60 * 60, Math.floor(body.timeTakenSec)))
+    : 0;
 
   try {
     const userId = (await getCurrentUser())?.id ?? null;
@@ -69,7 +84,11 @@ export async function POST(req: NextRequest) {
         if (body.examSessionToken) {
           return NextResponse.json({ error: "Phiên thi thử không hợp lệ." }, { status: 400 });
         }
-        return NextResponse.json(await gradeAnswers(answers));
+        const graded = await gradeAnswers(answers);
+        return NextResponse.json({
+          ...graded,
+          results: graded.results.map((result, index) => ({ ...result, markedForReview: markedForReview[index] })),
+        });
       }
       if (typeof body.examSessionToken !== "string" || body.examSessionToken.length < 32) {
         return NextResponse.json({ error: "Phiên thi thử không hợp lệ." }, { status: 400 });
@@ -77,16 +96,28 @@ export async function POST(req: NextRequest) {
       const result = await gradeAndStoreMockExam({
         userId,
         token: body.examSessionToken,
+        markedForReview,
         answers,
       });
       return NextResponse.json(result);
     }
 
-    const result = await gradeAnswers(answers);
     if (userId !== null) {
-      await updatePracticeAnswerStreak(userId, result.results);
+      const saved = await gradeAndStorePractice({
+        userId,
+        topicId: typeof body.topicId === "string" ? body.topicId : null,
+        mode: body.mode === "study" ? "study" : "practice",
+        timeTakenSec,
+        markedForReview,
+        answers,
+      });
+      return NextResponse.json(saved);
     }
-    return NextResponse.json(result);
+    const result = await gradeAnswers(answers);
+    return NextResponse.json({
+      ...result,
+      results: result.results.map((answer, index) => ({ ...answer, markedForReview: markedForReview[index] })),
+    });
   } catch (err) {
     if (err instanceof MockExamSubmissionError || err instanceof InvalidAnswerError) {
       return NextResponse.json({ error: err.message }, { status: 400 });

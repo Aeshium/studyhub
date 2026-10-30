@@ -11,7 +11,16 @@ export const metadata: Metadata = {
     "Ôn luyện câu hỏi Tin học ngẫu nhiên từ tất cả chuyên đề, không giới hạn thời gian thi thử.",
 };
 
-export default async function StudyPage() {
+export default async function StudyPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    reviewAttemptId?: string;
+    reviewGroup?: string;
+    guestReviewId?: string;
+  }>;
+}) {
+  const params = await searchParams;
   const stats = await getSiteStats();
 
   return (
@@ -25,6 +34,9 @@ export default async function StudyPage() {
           colorTo: "#ed6846",
           totalAvailable: stats.questionCount,
         }}
+        reviewAttemptId={params.reviewAttemptId}
+        reviewGroup={params.reviewGroup === "marked" ? "marked" : "incorrect"}
+        guestReviewId={params.guestReviewId}
       />
     </AtelierPageFrame>
   );

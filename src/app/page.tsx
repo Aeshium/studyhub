@@ -7,6 +7,7 @@ import {
   getSiteStats,
   getTopicsWithCounts,
   getTopicPerformance,
+  getNextLesson,
   listAttempts,
   listPausedMockExams,
 } from "@/lib/queries";
@@ -33,13 +34,15 @@ export default async function HomePage({
   let stats: Awaited<ReturnType<typeof getSiteStats>>;
   let recentAttempts: AttemptSummary[];
   let pausedExams: PausedExamSummary[];
+  let nextLesson: Awaited<ReturnType<typeof getNextLesson>> = null;
 
   if (user) {
-    [topics, stats, recentAttempts, pausedExams] = await Promise.all([
+    [topics, stats, recentAttempts, pausedExams, nextLesson] = await Promise.all([
       getTopicPerformance(user.id),
       getSiteStats(user.id),
       listAttempts(4, user.id),
       listPausedMockExams(user.id),
+      user.role === "student" ? getNextLesson(user.id) : Promise.resolve(null),
     ]);
   } else {
     const [topicRows, guestStats] = await Promise.all([
@@ -49,7 +52,11 @@ export default async function HomePage({
     topics = topicRows.map((topic) => ({
       ...topic,
       attemptCount: 0,
+      practiceAttemptCount: 0,
+      examAttemptCount: 0,
       averagePercent: null,
+      trendPercent: null,
+      status: "insufficient_data" as const,
     }));
     stats = guestStats;
     recentAttempts = [];
@@ -63,6 +70,7 @@ export default async function HomePage({
       topics={topics}
       recentAttempts={recentAttempts}
       pausedExams={pausedExams}
+      nextLesson={nextLesson}
       userId={user?.id ?? null}
       stats={stats}
       userName={user?.name ?? null}

@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { Check, X, Lightbulb } from "lucide-react";
 
 export type ReviewItem = {
+  questionId: number;
   content: string;
   options: string[];
   correctIndex: number;
@@ -14,6 +15,8 @@ export type ReviewItem = {
   isCorrect: boolean;
   explanation: string;
   topicName?: string | null;
+  markedForReview?: boolean;
+  difficulty?: string;
 };
 
 const LETTERS = ["A", "B", "C", "D"];
@@ -120,6 +123,11 @@ export function ResultReview({ results }: { results: ReviewItem[] }) {
               {r.topicName && (
                 <span className="rounded-full border border-white/10 px-2.5 py-0.5 text-xs font-semibold text-slate-400">
                   {r.topicName}
+                </span>
+              )}
+              {r.markedForReview && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-violet-300/25 bg-violet-300/10 px-2.5 py-1 text-xs font-bold text-violet-200">
+                  Cần xem lại
                 </span>
               )}
               {r.isCorrect ? (

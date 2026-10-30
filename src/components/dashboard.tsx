@@ -18,6 +18,7 @@ import { TopicCard } from "@/components/topic-card";
 import { TopicsLink } from "@/components/topics-link";
 import { DashboardRecentAttempts } from "@/components/dashboard-recent-attempts";
 import { AtelierDashboardFrame } from "@/components/atelier-dashboard-frame";
+import { GuestDashboardInsights } from "@/components/guest-dashboard-insights";
 
 function scoreColor(percent: number) {
   if (percent >= 80) return "text-emerald-300";
@@ -29,6 +30,14 @@ type DashboardProps = {
   topics: TopicPerformance[];
   recentAttempts: AttemptSummary[];
   pausedExams: PausedExamSummary[];
+  nextLesson: {
+    courseId: number;
+    courseTitle: string;
+    lessonId: number;
+    lessonTitle: string;
+    completedLessons: number;
+    totalLessons: number;
+  } | null;
   userId: number | null;
   stats: {
     questionCount: number;
@@ -43,6 +52,7 @@ export function Dashboard({
   topics,
   recentAttempts,
   pausedExams,
+  nextLesson,
   userId,
   stats,
   userName,
@@ -54,6 +64,7 @@ export function Dashboard({
   const weakestTopic = [...attemptedTopics].sort(
     (a, b) => (a.averagePercent ?? 0) - (b.averagePercent ?? 0)
   )[0];
+  const reviewTopic = topics.find((topic) => topic.status === "needs_review") ?? weakestTopic;
 
   const metrics = [
     {
@@ -70,18 +81,20 @@ export function Dashboard({
     },
     {
       label: "Lượt thi thử",
-      value: stats.attemptCount.toLocaleString("vi-VN"),
-      detail: "Đã được lưu",
+      value: isGuest ? "—" : stats.attemptCount.toLocaleString("vi-VN"),
+      detail: isGuest ? "Kết quả tạm xem bên dưới" : stats.attemptCount > 0 ? "Đã được lưu" : "Chưa có lượt thi",
       icon: Activity,
     },
     {
       label: "Điểm trung bình",
       value:
-        stats.averagePercent === null
+        isGuest || stats.averagePercent === null
           ? "—"
           : `${(stats.averagePercent / 10).toFixed(1)}/10`,
       detail:
-        stats.averagePercent === null
+        isGuest
+          ? "Xem kết quả Guest bên dưới"
+          : stats.averagePercent === null
           ? "Hãy làm bài đầu tiên"
           : `${stats.averagePercent}% số câu đúng`,
       icon: Target,
@@ -142,9 +155,9 @@ export function Dashboard({
 
             <div className="mt-4 grid grid-cols-3 gap-2">
               <div className="atelier-dashboard-summary-stat">
-                <p>Lượt làm</p>
+                <p>{isGuest ? "Kết quả Guest" : "Lượt thi thử"}</p>
                 <p className="tabular-nums">
-                  {stats.attemptCount.toLocaleString("vi-VN")}
+                  {isGuest ? "Tạm thời" : stats.attemptCount.toLocaleString("vi-VN")}
                 </p>
               </div>
               <div className="atelier-dashboard-summary-stat">
@@ -229,21 +242,49 @@ export function Dashboard({
         })}
       </section>
 
+      {isGuest && <GuestDashboardInsights topics={topics} />}
+
+      <section className="glass mt-6 grid gap-4 rounded-3xl border border-cyan-300/20 p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-7">
+        <div>
+          <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-200">Học tiếp</p>
+          <h2 className="mt-2 text-xl font-black text-white">
+            {nextLesson ? nextLesson.lessonTitle : isGuest ? "Bắt đầu một buổi ôn tập" : "Chọn một việc để bắt đầu"}
+          </h2>
+          <p className="mt-1 text-sm text-slate-400">
+            {nextLesson
+              ? `${nextLesson.courseTitle} · ${nextLesson.completedLessons}/${nextLesson.totalLessons} bài hoàn thành`
+              : isGuest
+                ? "Bạn có thể luyện tập ngay; kết quả Guest chỉ được giữ trong tab hiện tại."
+                : "Bạn chưa có khóa học đang học. Hãy chọn một chuyên đề hoặc bắt đầu bài luyện."}
+          </p>
+        </div>
+        <Link
+          href={nextLesson
+            ? `/bai-hoc?courseId=${nextLesson.courseId}&lessonId=${nextLesson.lessonId}`
+            : "/on-luyen"}
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-cyan-300 px-5 py-3 text-sm font-black text-ink-950 transition hover:brightness-110"
+        >
+          {nextLesson ? "Tiếp tục bài học" : "Bắt đầu luyện tập"} <ArrowRight className="h-4 w-4" />
+        </Link>
+      </section>
+
       <div className="atelier-dashboard-note">
         <Activity aria-hidden="true" />
         <p>
           {userName
-            ? "Số lượt và điểm trung bình chỉ tính các đề thi thử bạn đã hoàn thành. Các buổi ôn không được lưu vào thống kê."
-            : "Đăng nhập để lưu kết quả thi thử và xuất hiện trên bảng xếp hạng. Các buổi ôn không được lưu vào thống kê."}
+            ? "Thống kê thi thử được tách riêng với các lượt luyện tập và ôn từng câu đã lưu trong lịch sử."
+            : "Guest chỉ lưu kết quả tạm trong tab. Đăng nhập để lưu tiến độ và lịch sử vào tài khoản riêng."}
         </p>
       </div>
 
       <section className="atelier-dashboard-lower">
-        <DashboardRecentAttempts
-          attempts={recentAttempts}
-          pausedExams={pausedExams}
-          userId={userId}
-        />
+        {!isGuest && (
+          <DashboardRecentAttempts
+            attempts={recentAttempts}
+            pausedExams={pausedExams}
+            userId={userId}
+          />
+        )}
         <aside className="atelier-dashboard-side lg:col-span-2">
           <section className="atelier-dashboard-panel">
             <p className="flex items-center gap-2 text-xs font-bold tracking-wider text-violet-300 uppercase">
@@ -297,9 +338,17 @@ export function Dashboard({
                       </div>
                       <p className="mt-1 text-[10px] text-slate-600">
                         {topic.attemptCount > 0
-                          ? `${topic.attemptCount} lượt làm`
+                          ? `${topic.attemptCount} lượt · ${topic.practiceAttemptCount} luyện · ${topic.examAttemptCount} thi thử · ${topic.trendPercent === null ? "chưa đủ dữ liệu xu hướng" : `${topic.trendPercent >= 0 ? "+" : ""}${topic.trendPercent}% gần đây`}`
                           : "Chưa có dữ liệu"}
                       </p>
+                      <p className="mt-1 text-[10px] font-bold text-slate-400">
+                        {topic.status === "needs_review" ? "Cần ôn" : topic.status === "progressing" ? "Đang tiến bộ" : topic.status === "mastered" ? "Đã vững" : "Chưa có dữ liệu"}
+                      </p>
+                      {percent !== null && (
+                        <Link href={`/luyen-thi/${topic.id}`} className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-cyan-200 hover:text-white">
+                          Ôn chủ đề <ArrowRight className="h-3 w-3" />
+                        </Link>
+                      )}
                     </div>
                   );
                 })}
@@ -312,21 +361,18 @@ export function Dashboard({
             <p className="atelier-dashboard-recommendation-kicker">
               Gợi ý ôn tập
             </p>
-            {weakestTopic ? (
+            {reviewTopic ? (
               <>
                 <h3 className="atelier-dashboard-recommendation-title">
-                  {weakestTopic.averagePercent}% đúng ở {weakestTopic.name}
+                  {reviewTopic.status === "needs_review" ? "Cần ôn: " : ""}{reviewTopic.name}
                 </h3>
                 <p className="atelier-dashboard-recommendation-copy">
-                  Đây là chuyên đề có điểm trung bình thấp nhất trong các
-                  chuyên đề đã làm. Ôn thêm một lượt để củng cố kiến thức nhé.
+                  {reviewTopic.averagePercent}% câu đúng qua {reviewTopic.attemptCount} lượt đã lưu.
+                  {reviewTopic.status === "insufficient_data" ? " Cần thêm lượt làm để kết luận chắc chắn." : " Hãy làm một lượt ôn chủ đề để củng cố kiến thức."}
                 </p>
-                <TopicsLink
-                  href={isGuest ? "/?guest=1#chuyen-de" : undefined}
-                  className="atelier-dashboard-recommendation-link"
-                >
-                  Xem chuyên đề <ArrowRight className="h-4 w-4" />
-                </TopicsLink>
+                <Link href={`/luyen-thi/${reviewTopic.id}`} className="atelier-dashboard-recommendation-link">
+                  Ôn chủ đề <ArrowRight className="h-4 w-4" />
+                </Link>
               </>
             ) : (
               <>

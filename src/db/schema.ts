@@ -133,6 +133,28 @@ export const lessons = pgTable(
   (table) => [index("lessons_course_order_idx").on(table.courseId, table.sortOrder)]
 );
 
+export const lessonProgress = pgTable(
+  "lesson_progress",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    lessonId: integer("lesson_id")
+      .notNull()
+      .references(() => lessons.id, { onDelete: "cascade" }),
+    status: text("status").$type<"in_progress" | "completed">().notNull().default("in_progress"),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("lesson_progress_user_lesson_idx").on(table.userId, table.lessonId),
+    index("lesson_progress_user_status_idx").on(table.userId, table.status),
+    check("lesson_progress_status_check", sql`${table.status} in ('in_progress', 'completed')`),
+  ]
+);
+
 export const lessonQuestions = pgTable(
   "lesson_questions",
   {
@@ -373,6 +395,7 @@ export const attemptAnswers = pgTable(
       .references(() => questions.id, { onDelete: "cascade" }),
     selectedIndex: integer("selected_index"), // null = bỏ trống
     isCorrect: boolean("is_correct").notNull().default(false),
+    markedForReview: boolean("marked_for_review").notNull().default(false),
   },
   (table) => [
     index("attempt_answers_attempt_idx").on(table.attemptId),
@@ -385,4 +408,5 @@ export type Topic = typeof topics.$inferSelect;
 export type Question = typeof questions.$inferSelect;
 export type Attempt = typeof attempts.$inferSelect;
 export type AttemptAnswer = typeof attemptAnswers.$inferSelect;
+export type LessonProgress = typeof lessonProgress.$inferSelect;
 export type User = typeof users.$inferSelect;

@@ -1,11 +1,19 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { CheckCircle2, Menu, X } from "lucide-react";
 import { LessonRichTextContent } from "@/components/lesson-rich-text";
 import { getLessonContentBlocks, getLessonHeadings } from "@/lib/lesson-content";
 
-type LessonSummary = { id: number; title: string; description: string; questionCount: number };
+type ProgressStatus = "in_progress" | "completed";
+type LessonSummary = {
+  id: number;
+  title: string;
+  description: string;
+  questionCount: number;
+  progressStatus: ProgressStatus | null;
+};
 type CourseSummary = { id: number; title: string; lessons: LessonSummary[] };
 type LessonQuestion = {
   id: number;
@@ -14,31 +22,16 @@ type LessonQuestion = {
   topicName: string;
 };
 type AnswerResult = { isCorrect: boolean; correctIndex: number; explanation: string };
-type LessonDetail = { id: number; title: string; description: string; content: string; questions: LessonQuestion[] };
+type LessonDetail = {
+  id: number;
+  title: string;
+  description: string;
+  content: string;
+  progressStatus: ProgressStatus | null;
+  completedAt: string | null;
+  questions: LessonQuestion[];
+};
 type CourseDetail = { courseTitle: string; lessons: LessonDetail[] };
-const COMPLETED_LESSONS_KEY = "ontin:completed-lessons:v1";
-type CompletionState = { completed: Record<number, boolean>; error: string };
-
-function readCompletionState(): CompletionState {
-  if (typeof window === "undefined") return { completed: {}, error: "" };
-  try {
-    const stored = sessionStorage.getItem(COMPLETED_LESSONS_KEY);
-    if (!stored) return { completed: {}, error: "" };
-    const parsed: unknown = JSON.parse(stored);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      throw new Error("Tiến độ bài học đã lưu không hợp lệ.");
-    }
-    return {
-      completed: Object.fromEntries(
-        Object.entries(parsed).filter(([id, value]) => /^\d+$/.test(id) && Number(id) > 0 && value === true)
-      ),
-      error: "",
-    };
-  } catch (caught) {
-    console.error("Không thể khôi phục tiến độ bài học:", caught);
-    return { completed: {}, error: "Không thể khôi phục tiến độ bài học đã lưu trong tab này." };
-  }
-}
 
 function InlineLessonQuestion({
   question,
@@ -95,39 +88,78 @@ export function StudentLessons() {
   const [answers, setAnswers] = useState<Record<number, Record<number, number>>>({});
   const [answerResults, setAnswerResults] = useState<Record<number, AnswerResult>>({});
   const [answering, setAnswering] = useState<Record<number, boolean>>({});
-  const [completionState, setCompletionState] = useState<CompletionState>(readCompletionState);
-  const completedLessons = completionState.completed;
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [progressSaving, setProgressSaving] = useState(false);
+  const [progressSaveError, setProgressSaveError] = useState("");
+  const [progressSaveRequest, setProgressSaveRequest] = useState<{ lessonId: number; status: ProgressStatus } | null>(null);
 
   useEffect(() => {
     let active = true;
-    fetch("/api/lessons", { cache: "no-store" })
-      .then(async (response) => {
-        const result = await response.json();
+    const load = async () => {
+      try {
+        const response = await fetch("/api/lessons", { cache: "no-store" });
+        const result: CourseSummary[] & { error?: string } = await response.json();
         if (!response.ok) throw new Error(result.error ?? "Không tải được danh sách bài học.");
-        if (active) setCourses(result);
-      })
-      .catch((caught: unknown) => {
+        if (!active) return;
+        setCourses(result);
+
+        const params = new URLSearchParams(window.location.search);
+        const courseId = Number(params.get("courseId"));
+        const lessonId = Number(params.get("lessonId"));
+        if (!Number.isInteger(courseId) || !result.some((item) => item.id === courseId)) return;
+        setBusy(true);
+        const courseResponse = await fetch(`/api/lessons?courseId=${courseId}`, { cache: "no-store" });
+        const courseResult: CourseDetail & { error?: string } = await courseResponse.json();
+        if (!courseResponse.ok) throw new Error(courseResult.error ?? "Không tải được nội dung khóa học.");
+        if (!active) return;
+        setCourse(courseResult);
+        setActiveCourseId(courseId);
+        setLessonMenuOpen(false);
+        const targetLesson = courseResult.lessons.find((lesson) => lesson.id === lessonId);
+        if (targetLesson) {
+          setActiveLessonId(targetLesson.id);
+          if (targetLesson.progressStatus === null) void saveLessonProgress(targetLesson.id, "in_progress");
+        }
+      } catch (caught) {
         if (active) setError(caught instanceof Error ? caught.message : "Không tải được danh sách bài học.");
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+      } finally {
+        if (active) {
+          setLoading(false);
+          setBusy(false);
+        }
+      }
+    };
+    void load();
     return () => {
       active = false;
     };
   }, []);
 
-  function toggleLessonCompletion(lessonId: number) {
-    const completed = { ...completedLessons, [lessonId]: !completedLessons[lessonId] };
+  async function saveLessonProgress(lessonId: number, status: ProgressStatus) {
+    setProgressSaving(true);
+    setProgressSaveError("");
+    setProgressSaveRequest({ lessonId, status });
     try {
-      sessionStorage.setItem(COMPLETED_LESSONS_KEY, JSON.stringify(completed));
-      setCompletionState({ completed, error: "" });
+      const response = await fetch("/api/lessons/progress", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lessonId, status }),
+      });
+      const result: { status?: ProgressStatus; completedAt?: string | null; error?: string } = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "Không thể lưu tiến độ bài học.");
+      setCourse((current) => current && ({
+        ...current,
+        lessons: current.lessons.map((lesson) => lesson.id === lessonId
+          ? { ...lesson, progressStatus: result.status ?? status, completedAt: result.completedAt ?? lesson.completedAt }
+          : lesson),
+      }));
+      setProgressSaveRequest(null);
     } catch (caught) {
-      console.error("Không thể lưu tiến độ bài học:", caught);
-      setCompletionState({ completed, error: "Không thể lưu tiến độ bài học trong tab này." });
+      setProgressSaveError(caught instanceof Error ? caught.message : "Không thể lưu tiến độ bài học.");
+    } finally {
+      setProgressSaving(false);
     }
   }
 
@@ -223,9 +255,11 @@ export function StudentLessons() {
     setActiveLessonId(lessonId);
     setQuestionIndex(0);
     setLessonMenuOpen(false);
+    const lesson = course?.lessons.find((item) => item.id === lessonId);
+    if (lesson?.progressStatus === null) void saveLessonProgress(lessonId, "in_progress");
   }
 
-  const completedLessonCount = course?.lessons.filter((lesson) => completedLessons[lesson.id]).length ?? 0;
+  const completedLessonCount = course?.lessons.filter((lesson) => lesson.progressStatus === "completed").length ?? 0;
   const activeLessonIndex = course?.lessons.findIndex((lesson) => lesson.id === activeLessonId) ?? -1;
 
   return (
@@ -233,8 +267,22 @@ export function StudentLessons() {
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-300">Học tập</p>
       <h1 className="mt-2 text-3xl font-black text-white">Học Bài</h1>
       <p className="mt-2 text-sm text-slate-400">Đọc theo từng phần và kiểm tra mức độ hiểu ngay trong bài học.</p>
-      {error && <p role="alert" className="mt-5 rounded-xl border border-rose-400/20 bg-rose-400/10 p-3 text-sm text-rose-200">{error}</p>}
-      {completionState.error && <p role="alert" className="mt-3 rounded-xl border border-amber-300/20 bg-amber-300/5 p-3 text-sm text-amber-100">{completionState.error}</p>}
+      {error && (
+        <div role="alert" className="mt-5 rounded-xl border border-rose-400/20 bg-rose-400/10 p-3 text-sm text-rose-200">
+          {error}
+          {(error.includes("đăng nhập") || error.includes("đăng ký")) && (
+            <Link href="/dang-nhap?next=%2Fbai-hoc" className="ml-2 font-black underline underline-offset-2">Đăng nhập / đăng ký</Link>
+          )}
+        </div>
+      )}
+      {progressSaveError && (
+        <p role="alert" className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-amber-300/20 bg-amber-300/5 p-3 text-sm text-amber-100">
+          {progressSaveError}
+          <button type="button" disabled={progressSaving || progressSaveRequest === null} onClick={() => progressSaveRequest && void saveLessonProgress(progressSaveRequest.lessonId, progressSaveRequest.status)} className="font-black underline underline-offset-2 disabled:opacity-50">
+            Thử lưu lại
+          </button>
+        </p>
+      )}
       {loading ? <p className="mt-8 text-sm text-slate-400">Đang tải bài học...</p> : (
         <>
         <button type="button" onClick={() => setLessonMenuOpen((open) => !open)} aria-expanded={lessonMenuOpen} className="mt-6 inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm font-bold text-slate-200 lg:hidden">
@@ -250,7 +298,7 @@ export function StudentLessons() {
                 <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10">
                   <div className="h-full rounded-full bg-cyan-300 transition-[width]" style={{ width: `${course.lessons.length ? completedLessonCount / course.lessons.length * 100 : 0}%` }} />
                 </div>
-                <p className="mt-1.5 text-[10px] text-slate-500">Tiến độ chỉ lưu trong tab này.</p>
+                <p className="mt-1.5 text-[10px] text-slate-500">Tiến độ được đồng bộ với tài khoản của bạn.</p>
               </section>
             )}
             {activeCourseId !== null && (
@@ -267,12 +315,13 @@ export function StudentLessons() {
                   {course?.lessons.map((lesson) => {
                     const summary = item.lessons.find((entry) => entry.id === lesson.id);
                     const completeCount = Object.keys(answers[lesson.id] ?? {}).length;
-                    const isComplete = completedLessons[lesson.id] === true;
+                    const lessonStatus = lesson.progressStatus ?? summary?.progressStatus ?? null;
+                    const isComplete = lessonStatus === "completed";
                     return (
                       <div key={lesson.id} className={`flex items-start gap-1.5 rounded-lg p-2 text-xs ${activeLessonId === lesson.id ? "bg-cyan-300/10 text-cyan-100" : "text-slate-300 hover:bg-white/5"}`}>
                         <button type="button" onClick={() => openLesson(lesson.id)} aria-current={activeLessonId === lesson.id ? "page" : undefined} className="min-w-0 flex-1 text-left">
                           <span className="block font-bold">{lesson.title}</span>
-                          <span className="mt-0.5 block text-[10px] text-slate-500">{isComplete ? "Đã hoàn thành" : `${completeCount}/${summary?.questionCount ?? lesson.questions.length} câu đã ôn`}</span>
+                          <span className="mt-0.5 block text-[10px] text-slate-500">{isComplete ? "Đã hoàn thành" : lessonStatus === "in_progress" ? "Đang học" : "Chưa học"} · {completeCount}/{summary?.questionCount ?? lesson.questions.length} câu đã ôn</span>
                         </button>
                         {isComplete && <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" aria-label="Bài học đã hoàn thành" />}
                       </div>
@@ -378,8 +427,8 @@ export function StudentLessons() {
                 ) : activeLesson.questions.length === 0 ? <p className="mt-5 rounded-xl bg-amber-300/5 p-4 text-sm text-amber-100">Bài học này chưa có câu hỏi ôn tập.</p> : null}
                 <footer className="mt-8 grid gap-2 border-t border-white/10 pt-5 sm:grid-cols-3">
                   <button type="button" disabled={activeLessonIndex <= 0} onClick={() => course?.lessons[activeLessonIndex - 1] && openLesson(course.lessons[activeLessonIndex - 1].id)} className="rounded-lg border border-white/10 px-4 py-3 text-sm font-bold text-slate-300 disabled:opacity-40">← Bài trước</button>
-                  <button type="button" onClick={() => toggleLessonCompletion(activeLesson.id)} className={`inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-3 text-sm font-bold ${completedLessons[activeLesson.id] ? "border-emerald-300/30 bg-emerald-300/10 text-emerald-100" : "border-cyan-300/25 text-cyan-100 hover:bg-cyan-300/10"}`}>
-                    <CheckCircle2 className="h-4 w-4" />{completedLessons[activeLesson.id] ? "Đã hoàn thành" : "Đánh dấu hoàn thành"}
+                  <button type="button" disabled={progressSaving || activeLesson.progressStatus === "completed"} onClick={() => void saveLessonProgress(activeLesson.id, "completed")} className={`inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60 ${activeLesson.progressStatus === "completed" ? "border-emerald-300/30 bg-emerald-300/10 text-emerald-100" : "border-cyan-300/25 text-cyan-100 hover:bg-cyan-300/10"}`}>
+                    <CheckCircle2 className="h-4 w-4" />{progressSaving ? "Đang lưu..." : activeLesson.progressStatus === "completed" ? "Đã hoàn thành" : "Đánh dấu hoàn thành"}
                   </button>
                   <button type="button" disabled={!course || activeLessonIndex < 0 || activeLessonIndex >= course.lessons.length - 1} onClick={() => course?.lessons[activeLessonIndex + 1] && openLesson(course.lessons[activeLessonIndex + 1].id)} className="rounded-lg bg-cyan-300 px-4 py-3 text-sm font-black text-ink-950 disabled:opacity-40">{activeLessonIndex === (course?.lessons.length ?? 0) - 1 ? "Đã hết bài" : "Bài tiếp theo →"}</button>
                 </footer>

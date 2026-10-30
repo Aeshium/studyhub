@@ -166,6 +166,16 @@ export function DashboardRecentAttempts({
                         Thi thử
                       </span>
                     )}
+                    {attempt.mode === "study" && (
+                      <span className="rounded-full bg-cyan-400/10 px-2 py-1 text-[10px] font-bold text-cyan-200">
+                        Ôn từng câu
+                      </span>
+                    )}
+                    {attempt.mode === "practice" && (
+                      <span className="rounded-full bg-emerald-400/10 px-2 py-1 text-[10px] font-bold text-emerald-200">
+                        Luyện tập
+                      </span>
+                    )}
                   </div>
                   <p className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500">
                     <Clock3 className="h-3.5 w-3.5" />
