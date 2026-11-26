@@ -9,7 +9,10 @@ type ManagedUser = {
   role: "student" | "teacher" | "admin";
   isActive: boolean;
   createdAt: string;
+  lastLoginAt: string | null;
 };
+
+const USERS_PER_PAGE = 10;
 
 export function AdminUsers() {
   const [users, setUsers] = useState<ManagedUser[]>([]);
@@ -17,6 +20,8 @@ export function AdminUsers() {
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [page, setPage] = useState(1);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [passwords, setPasswords] = useState<Record<number, string>>({});
   const [createMessage, setCreateMessage] = useState("");
@@ -59,9 +64,13 @@ export function AdminUsers() {
     const normalized = query.trim().toLowerCase();
     return users.filter((user) =>
       (roleFilter === "all" || user.role === roleFilter) &&
+      (statusFilter === "all" || user.isActive === (statusFilter === "active")) &&
       (!normalized || `${user.name} ${user.email}`.toLowerCase().includes(normalized))
     );
-  }, [users, query, roleFilter]);
+  }, [users, query, roleFilter, statusFilter]);
+  const pageCount = Math.max(1, Math.ceil(filteredUsers.length / USERS_PER_PAGE));
+  const currentPage = Math.min(page, pageCount);
+  const visibleUsers = filteredUsers.slice((currentPage - 1) * USERS_PER_PAGE, currentPage * USERS_PER_PAGE);
 
   async function updateUser(id: number, update: { role?: ManagedUser["role"]; isActive?: boolean; password?: string }) {
     setBusyId(id);
@@ -134,13 +143,18 @@ export function AdminUsers() {
             <p className="mt-1 text-xs text-slate-400">{loading ? "Đang tải dữ liệu" : `${filteredUsers.length} tài khoản phù hợp`}</p>
           </div>
         </div>
-        <div className="portal-panel flex flex-col gap-3 p-4 sm:flex-row">
-        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Tìm theo tên hoặc email" className="portal-control h-11 min-w-0 flex-1 rounded-xl px-4 text-sm" />
-        <select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)} className="portal-control h-11 rounded-xl px-3 text-sm sm:min-w-48">
+        <div className="portal-panel flex flex-col gap-3 p-4 sm:flex-row sm:flex-wrap">
+        <input value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder="Tìm theo tên hoặc email" className="portal-control h-11 min-w-0 flex-1 rounded-xl px-4 text-sm" />
+        <select aria-label="Lọc theo vai trò" value={roleFilter} onChange={(event) => { setRoleFilter(event.target.value); setPage(1); }} className="portal-control h-11 rounded-xl px-3 text-sm sm:min-w-44">
           <option value="all">Tất cả vai trò</option>
           <option value="student">Học sinh</option>
           <option value="teacher">Giáo viên</option>
           <option value="admin">Quản trị</option>
+        </select>
+        <select aria-label="Lọc theo trạng thái" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); }} className="portal-control h-11 rounded-xl px-3 text-sm sm:min-w-44">
+          <option value="all">Mọi trạng thái</option>
+          <option value="active">Đang hoạt động</option>
+          <option value="locked">Đã khóa</option>
         </select>
         </div>
         {error && <p role="alert" className="portal-message-error mt-3">{error}</p>}
@@ -152,9 +166,9 @@ export function AdminUsers() {
           </thead>
           <tbody>
             {loading ? <tr><td colSpan={4} className="p-6 text-center text-slate-400"><span className="portal-loading-line mx-auto block max-w-40">Đang tải...</span></td></tr> :
-              filteredUsers.map((user) => (
+              visibleUsers.map((user) => (
                 <tr key={user.id} className="transition-colors">
-                  <td className="p-4"><p className="font-bold text-white">{user.name}</p><p className="mt-1 text-xs text-slate-500">{user.email}</p></td>
+                  <td className="p-4"><p className="font-bold text-white">{user.name}</p><p className="mt-1 text-xs text-slate-500">{user.email}</p><p className="mt-1 text-[11px] text-slate-400">Tạo {new Date(user.createdAt).toLocaleDateString("vi-VN")} · Đăng nhập {user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleDateString("vi-VN") : "chưa có"}</p></td>
                   <td className="p-4"><select value={user.role} disabled={busyId === user.id} onChange={(event) => void updateUser(user.id, { role: event.target.value as ManagedUser["role"] })} className="portal-control rounded-lg px-2 py-2 text-xs">
                     <option value="student">Học sinh</option><option value="teacher">Giáo viên</option><option value="admin">Quản trị</option>
                   </select></td>
@@ -166,6 +180,13 @@ export function AdminUsers() {
           </tbody>
         </table>
         </div>
+        {!loading && filteredUsers.length > USERS_PER_PAGE && <nav aria-label="Phân trang tài khoản" className="mt-3 flex items-center justify-between gap-3">
+          <p className="text-xs text-slate-500">Trang {currentPage}/{pageCount}</p>
+          <div className="flex gap-2">
+            <button type="button" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)} className="portal-secondary-button">Trước</button>
+            <button type="button" disabled={currentPage >= pageCount} onClick={() => setPage(currentPage + 1)} className="portal-secondary-button">Sau</button>
+          </div>
+        </nav>}
       </section>
     </div>
   );

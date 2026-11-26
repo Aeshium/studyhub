@@ -13,6 +13,7 @@ const PORTAL_LINKS = {
     { href: "/admin", label: "Tổng quan", icon: LayoutDashboard },
     { href: "/admin/users", label: "Tài khoản", icon: Users },
     { href: "/admin/feedbacks", label: "Phản hồi", icon: MessageSquare },
+    { href: "/teacher", label: "Cổng giáo viên", icon: BookOpen },
   ],
   teacher: [
     { href: "/teacher", label: "Khóa học", icon: BookOpen },
@@ -63,7 +64,7 @@ export function PortalShell({
             {isAdminPortal ? "Quản trị hệ thống" : "Cổng giáo viên"}
           </p>
         </div>
-        <nav aria-label="Điều hướng quản trị" className="mt-5 space-y-1.5">
+        <nav aria-label={isAdminPortal ? "Điều hướng quản trị" : "Điều hướng giáo viên"} className="mt-5 space-y-1.5">
           {PORTAL_LINKS[type].map(({ href, label, icon: Icon }) => {
             const active = pathname === href;
             return (
@@ -95,7 +96,7 @@ export function PortalShell({
             <span>ÔnTin</span><span aria-hidden="true">/</span><span className="text-slate-300">{title}</span>
           </div>
         </div>
-        <nav aria-label="Điều hướng cổng" className="portal-mobile-nav mt-3 flex items-center gap-2 overflow-x-auto pb-0.5 lg:hidden">
+        <nav aria-label={isAdminPortal ? "Điều hướng quản trị" : "Điều hướng giáo viên"} className="portal-mobile-nav mt-3 flex items-center gap-2 overflow-x-auto pb-0.5 lg:hidden">
           {PORTAL_LINKS[type].map(({ href, label, icon: Icon }) => {
             const active = pathname === href;
             return (

@@ -28,6 +28,7 @@ export async function GET() {
       eq(courseEnrollments.courseId, courses.id),
       eq(courseEnrollments.userId, user.id)
     ))
+    .where(eq(assignments.isPublished, true))
     .orderBy(desc(assignments.createdAt));
   const questionRows = rows.length
     ? await db.select({

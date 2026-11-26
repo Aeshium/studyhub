@@ -136,7 +136,7 @@ export async function GET() {
     .where(user.role === "admin" ? undefined : eq(courses.teacherId, user.id))
     .orderBy(desc(courses.createdAt));
   const details = await Promise.all(owned.map(async (course) => {
-    const [courseLessons, courseAssignments, enrolledStudents, [studentCount], [assignmentCount], [submissionCount]] = await Promise.all([
+    const [courseLessons, courseAssignments, enrolledStudents, [studentCount], [assignmentCount], [submissionCount], assignmentsWithAttempts] = await Promise.all([
       db.select().from(lessons).where(eq(lessons.courseId, course.id)).orderBy(lessons.sortOrder),
       db.select().from(assignments).where(eq(assignments.courseId, course.id)).orderBy(desc(assignments.createdAt)),
       db.select({
@@ -158,10 +158,11 @@ export async function GET() {
         .orderBy(users.name),
       db.select({ count: sql<number>`count(*)::int` })
         .from(courseEnrollments)
-        .where(eq(courseEnrollments.courseId, course.id)),
+        .innerJoin(users, eq(courseEnrollments.userId, users.id))
+        .where(and(eq(courseEnrollments.courseId, course.id), eq(users.role, "student"))),
       db.select({ count: sql<number>`count(*)::int` })
         .from(assignments)
-        .where(eq(assignments.courseId, course.id)),
+        .where(and(eq(assignments.courseId, course.id), eq(assignments.isPublished, true))),
       db.select({ count: sql<number>`count(distinct (${assignmentSubmissions.assignmentId}, ${assignmentSubmissions.userId}))::int` })
         .from(assignmentSubmissions)
         .innerJoin(assignments, eq(assignmentSubmissions.assignmentId, assignments.id))
@@ -169,8 +170,19 @@ export async function GET() {
           eq(courseEnrollments.courseId, assignments.courseId),
           eq(courseEnrollments.userId, assignmentSubmissions.userId)
         ))
-        .where(and(eq(assignments.courseId, course.id), isNotNull(assignmentSubmissions.submittedAt))),
+        .innerJoin(users, eq(assignmentSubmissions.userId, users.id))
+        .where(and(
+          eq(assignments.courseId, course.id),
+          eq(users.role, "student"),
+          isNotNull(assignmentSubmissions.submittedAt)
+        )),
+      db.select({ assignmentId: assignmentSubmissions.assignmentId })
+        .from(assignmentSubmissions)
+        .innerJoin(assignments, eq(assignmentSubmissions.assignmentId, assignments.id))
+        .where(eq(assignments.courseId, course.id))
+        .groupBy(assignmentSubmissions.assignmentId),
     ]);
+    const assignmentIdsWithAttempts = new Set(assignmentsWithAttempts.map((item) => item.assignmentId));
     const lessonsWithQuestions = await Promise.all(courseLessons.map(async (lesson) => ({
       ...lesson,
       questionIds: (await db.select({ questionId: lessonQuestions.questionId })
@@ -220,6 +232,7 @@ export async function GET() {
         const attachedQuestions = assignmentQuestionsById.get(assignment.id) ?? [];
         return {
           ...assignment,
+          hasAttempts: assignmentIdsWithAttempts.has(assignment.id),
           questionIds: attachedQuestions.flatMap((question) => question.sourceQuestionId === null ? [] : [question.sourceQuestionId]),
           customQuestions: attachedQuestions.filter((question) => question.sourceQuestionId === null).map((question) => ({
             content: question.content,
@@ -265,6 +278,7 @@ export async function POST(request: NextRequest) {
     title?: unknown;
     description?: unknown;
     content?: unknown;
+    isPublished?: unknown;
     questionIds?: unknown;
     customQuestions?: unknown;
     durationSec?: unknown;
@@ -320,6 +334,10 @@ export async function POST(request: NextRequest) {
     const content = typeof body.content === "string" ? body.content.trim() : "";
     const lessonDescription = typeof body.description === "string" ? body.description.trim() : "";
     const questionIds = body.questionIds === undefined ? [] : parseQuestionIds(body.questionIds);
+    const isPublished = body.isPublished === undefined ? false : body.isPublished;
+    if (typeof isPublished !== "boolean") {
+      return NextResponse.json({ error: "Trạng thái xuất bản bài học không hợp lệ." }, { status: 400 });
+    }
     if (content.length < 1 || content.length > 250_000 || lessonDescription.length > 500) {
       return NextResponse.json({ error: "Nội dung lý thuyết tối đa 250.000 ký tự, mô tả ngắn tối đa 500 ký tự." }, { status: 400 });
     }
@@ -341,6 +359,7 @@ export async function POST(request: NextRequest) {
         title,
         description: lessonDescription,
         content,
+        isPublished,
       }).returning();
       if (questionIds.length) {
         await tx.insert(lessonQuestions).values(questionIds.map((questionId, sortOrder) => ({
@@ -366,6 +385,7 @@ export async function POST(request: NextRequest) {
     const durationSec = body.durationSec === undefined ? 1800 : Number(body.durationSec);
     const category = body.category === undefined ? "chapter" : body.category;
     const solutionDisplay = body.solutionDisplay === undefined ? "after_submit" : body.solutionDisplay;
+    const isPublished = body.isPublished === undefined ? false : body.isPublished;
     if (
       questionIds === null ||
       customQuestions === null ||
@@ -374,6 +394,7 @@ export async function POST(request: NextRequest) {
       !Number.isInteger(durationSec) ||
       durationSec < 60 ||
       durationSec > 7200 ||
+      typeof isPublished !== "boolean" ||
       !["chapter", "comprehensive"].includes(category as string) ||
       !["after_submit", "immediate"].includes(solutionDisplay as string)
     ) {
@@ -393,6 +414,7 @@ export async function POST(request: NextRequest) {
           durationSec,
           category: category as string,
           solutionDisplay: solutionDisplay as string,
+          isPublished,
         })
         .returning();
       const questionValues = [
@@ -437,6 +459,7 @@ export async function PATCH(request: NextRequest) {
     title?: unknown;
     description?: unknown;
     content?: unknown;
+    isPublished?: unknown;
     dueAt?: unknown;
     questionIds?: unknown;
     customQuestions?: unknown;
@@ -454,6 +477,10 @@ export async function PATCH(request: NextRequest) {
   if (!Number.isInteger(body?.id) || (body.id as number) <= 0 || title.length < 2 || title.length > 160 || description.length > 5000) {
     return NextResponse.json({ error: "Thông tin nội dung không hợp lệ." }, { status: 400 });
   }
+  if (body.isPublished !== undefined && typeof body.isPublished !== "boolean") {
+    return NextResponse.json({ error: "Trạng thái xuất bản không hợp lệ." }, { status: 400 });
+  }
+  const publishUpdate = typeof body.isPublished === "boolean" ? body.isPublished : undefined;
   const id = body.id as number;
   if (body.kind === "course") {
     const [updated] = await db.update(courses)
@@ -491,7 +518,12 @@ export async function PATCH(request: NextRequest) {
     if (questionIds && validQuestions.length !== questionIds.length) return NextResponse.json({ error: "Một số câu hỏi không tồn tại." }, { status: 400 });
     const updated = await db.transaction(async (tx) => {
       const [lesson] = await tx.update(lessons)
-        .set({ title, description, content })
+        .set({
+          title,
+          description,
+          content,
+          ...(publishUpdate === undefined ? {} : { isPublished: publishUpdate }),
+        })
         .where(eq(lessons.id, id))
         .returning();
       if (questionIds !== null) {
@@ -514,6 +546,15 @@ export async function PATCH(request: NextRequest) {
   if (dueAt === undefined) return NextResponse.json({ error: "Hạn nộp không hợp lệ." }, { status: 400 });
   const [currentAssignment] = await db.select().from(assignments).where(eq(assignments.id, id)).limit(1);
   if (!currentAssignment) return NextResponse.json({ error: "Không tìm thấy bài tập." }, { status: 404 });
+  if (body.isPublished === false && currentAssignment.isPublished) {
+    const [submitted] = await db.select({ id: assignmentSubmissions.id })
+      .from(assignmentSubmissions)
+      .where(eq(assignmentSubmissions.assignmentId, id))
+      .limit(1);
+    if (submitted) {
+      return NextResponse.json({ error: "Không thể chuyển bài tập về bản nháp sau khi đã có bài nộp." }, { status: 409 });
+    }
+  }
   const durationSec = body.durationSec === undefined ? currentAssignment.durationSec : Number(body.durationSec);
   const category = body.category === undefined ? currentAssignment.category : body.category;
   const solutionDisplay = body.solutionDisplay === undefined ? currentAssignment.solutionDisplay : body.solutionDisplay;
@@ -524,6 +565,15 @@ export async function PATCH(request: NextRequest) {
   ) return NextResponse.json({ error: "Cài đặt bài tập không hợp lệ." }, { status: 400 });
 
   const updatingQuestions = body.questionIds !== undefined || body.customQuestions !== undefined;
+  if (updatingQuestions) {
+    const [submitted] = await db.select({ id: assignmentSubmissions.id })
+      .from(assignmentSubmissions)
+      .where(eq(assignmentSubmissions.assignmentId, id))
+      .limit(1);
+    if (submitted) {
+      return NextResponse.json({ error: "Không thể thay đổi câu hỏi sau khi học sinh đã bắt đầu bài tập." }, { status: 409 });
+    }
+  }
   const questionIds = updatingQuestions ? parseQuestionIds(body.questionIds) : [];
   const customQuestions = updatingQuestions ? parseCustomQuestions(body.customQuestions) : [];
   if (
@@ -538,7 +588,15 @@ export async function PATCH(request: NextRequest) {
 
   const updated = await db.transaction(async (tx) => {
     const [assignment] = await tx.update(assignments)
-      .set({ title, description, dueAt, durationSec, category: category as string, solutionDisplay: solutionDisplay as string })
+      .set({
+        title,
+        description,
+        dueAt,
+        durationSec,
+        category: category as string,
+        solutionDisplay: solutionDisplay as string,
+        ...(publishUpdate === undefined ? {} : { isPublished: publishUpdate }),
+      })
       .where(eq(assignments.id, id))
       .returning();
     if (updatingQuestions) {

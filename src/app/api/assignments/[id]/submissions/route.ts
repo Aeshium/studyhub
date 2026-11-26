@@ -50,7 +50,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       eq(courseEnrollments.courseId, courses.id),
       eq(courseEnrollments.userId, user.id)
     ))
-    .where(eq(assignments.id, assignmentId))
+    .where(and(eq(assignments.id, assignmentId), eq(assignments.isPublished, true)))
     .limit(1);
   if (!assignment) return NextResponse.json({ error: "Không tìm thấy bài thi hoặc bạn chưa tham gia khóa học." }, { status: 404 });
   const questions = await db

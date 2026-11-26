@@ -16,7 +16,7 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
     .from(assignments)
     .innerJoin(courses, eq(assignments.courseId, courses.id))
     .innerJoin(courseEnrollments, and(eq(courseEnrollments.courseId, courses.id), eq(courseEnrollments.userId, user.id)))
-    .where(eq(assignments.id, assignmentId))
+    .where(and(eq(assignments.id, assignmentId), eq(assignments.isPublished, true)))
     .limit(1);
   if (!assignment) return NextResponse.json({ error: "Không tìm thấy bài thi hoặc bạn chưa tham gia khóa học." }, { status: 404 });
   const [question] = await db.select({ id: assignmentQuestions.id }).from(assignmentQuestions)
@@ -115,7 +115,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     .from(assignments)
     .innerJoin(courses, eq(assignments.courseId, courses.id))
     .innerJoin(courseEnrollments, and(eq(courseEnrollments.courseId, courses.id), eq(courseEnrollments.userId, user.id)))
-    .where(eq(assignments.id, assignmentId))
+    .where(and(eq(assignments.id, assignmentId), eq(assignments.isPublished, true)))
     .limit(1);
   if (!assignment) return NextResponse.json({ error: "Không tìm thấy bài tập hoặc bạn chưa tham gia khóa học." }, { status: 404 });
   const questions = await db.select({

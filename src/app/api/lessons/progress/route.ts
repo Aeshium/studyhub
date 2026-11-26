@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
     .select({ lessonId: lessons.id })
     .from(lessons)
     .innerJoin(courseEnrollments, eq(courseEnrollments.courseId, lessons.courseId))
-    .where(and(eq(lessons.id, lessonId), eq(courseEnrollments.userId, user.id)))
+    .where(and(eq(lessons.id, lessonId), eq(lessons.isPublished, true), eq(courseEnrollments.userId, user.id)))
     .limit(1);
 
   if (!enrollment) {

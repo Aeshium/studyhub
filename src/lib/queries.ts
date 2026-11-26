@@ -301,7 +301,7 @@ export async function getNextLesson(userId: number) {
     .innerJoin(courses, eq(courseEnrollments.courseId, courses.id))
     .innerJoin(lessons, eq(lessons.courseId, courses.id))
     .leftJoin(lessonProgress, and(eq(lessonProgress.lessonId, lessons.id), eq(lessonProgress.userId, userId)))
-    .where(eq(courseEnrollments.userId, userId))
+    .where(and(eq(courseEnrollments.userId, userId), eq(lessons.isPublished, true)))
     .orderBy(asc(courseEnrollments.enrolledAt), asc(lessons.sortOrder), asc(lessons.id));
 
   const byCourse = new Map<number, typeof rows>();

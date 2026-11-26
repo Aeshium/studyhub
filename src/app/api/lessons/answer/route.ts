@@ -47,7 +47,8 @@ export async function POST(request: NextRequest) {
     ))
     .where(and(
       eq(lessonQuestions.lessonId, lessonId),
-      eq(lessonQuestions.questionId, questionId)
+      eq(lessonQuestions.questionId, questionId),
+      eq(lessons.isPublished, true)
     ))
     .limit(1);
 

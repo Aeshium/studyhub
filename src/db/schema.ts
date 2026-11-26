@@ -125,6 +125,7 @@ export const lessons = pgTable(
     title: text("title").notNull(),
     description: text("description").notNull().default(""),
     content: text("content").notNull(),
+    isPublished: boolean("is_published").notNull().default(true),
     sortOrder: integer("sort_order").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
@@ -184,6 +185,7 @@ export const assignments = pgTable("assignments", {
   durationSec: integer("duration_sec").notNull().default(1800),
   category: text("category").notNull().default("chapter"),
   solutionDisplay: text("solution_display").notNull().default("after_submit"),
+  isPublished: boolean("is_published").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

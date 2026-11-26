@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
         .from(lessons)
         .leftJoin(lessonQuestions, eq(lessonQuestions.lessonId, lessons.id))
         .leftJoin(lessonProgress, and(eq(lessonProgress.lessonId, lessons.id), eq(lessonProgress.userId, user.id)))
-        .where(eq(lessons.courseId, course.id))
+        .where(and(eq(lessons.courseId, course.id), eq(lessons.isPublished, true)))
         .groupBy(lessons.id, lessonProgress.status, lessonProgress.completedAt)
         .orderBy(asc(lessons.sortOrder), asc(lessons.id));
       return { ...course, lessons: summaries };
@@ -61,7 +61,7 @@ export async function GET(request: NextRequest) {
     })
     .from(lessons)
     .leftJoin(lessonProgress, and(eq(lessonProgress.lessonId, lessons.id), eq(lessonProgress.userId, user.id)))
-    .where(eq(lessons.courseId, courseId))
+    .where(and(eq(lessons.courseId, courseId), eq(lessons.isPublished, true)))
     .orderBy(asc(lessons.sortOrder), asc(lessons.id));
   const lessonResults = await Promise.all(courseLessons.map(async (lesson) => {
     const attachedQuestions = await db

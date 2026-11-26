@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { QuestionBankPicker, type BankQuestion } from "@/components/question-bank-picker";
 import { TeacherLessonEditor, type TeacherLesson } from "@/components/teacher-lesson-editor";
 import { getLessonContentPreview } from "@/lib/lesson-content";
@@ -14,6 +14,8 @@ type Assignment = {
   durationSec: number;
   category: "chapter" | "comprehensive";
   solutionDisplay: "after_submit" | "immediate";
+  isPublished: boolean;
+  hasAttempts: boolean;
   questionIds: number[];
   customQuestions: CustomQuestionDraft[];
   bankQuestions: BankQuestion[];
@@ -96,6 +98,9 @@ export function TeacherPortal() {
   const [assignmentQuestionMode, setAssignmentQuestionMode] = useState<Record<number, "bank" | "custom">>({});
   const [customQuestions, setCustomQuestions] = useState<Record<number, CustomQuestionDraft[]>>({});
   const [editingAssignment, setEditingAssignment] = useState<{ courseId: number; assignment: Assignment } | null>(null);
+  const [courseQuery, setCourseQuery] = useState("");
+  const [submissionQuery, setSubmissionQuery] = useState("");
+  const [submissionFilter, setSubmissionFilter] = useState<"all" | "ungraded" | "graded">("all");
 
   async function load() {
     setError("");
@@ -155,6 +160,19 @@ export function TeacherPortal() {
     };
   }, []);
 
+  const filteredCourses = useMemo(() => {
+    const normalized = courseQuery.trim().toLowerCase();
+    return courses.filter((course) => !normalized || `${course.title} ${course.description}`.toLowerCase().includes(normalized));
+  }, [courses, courseQuery]);
+
+  const filteredSubmissions = useMemo(() => {
+    const normalized = submissionQuery.trim().toLowerCase();
+    return submissions.filter((submission) =>
+      (submissionFilter === "all" || (submissionFilter === "graded" ? submission.score !== null : submission.score === null)) &&
+      (!normalized || `${submission.studentName} ${submission.studentEmail} ${submission.courseTitle} ${submission.assignmentTitle}`.toLowerCase().includes(normalized))
+    );
+  }, [submissions, submissionFilter, submissionQuery]);
+
   async function sendCourseRequest(url: string, method: "POST" | "PATCH" | "DELETE", body?: object): Promise<boolean> {
     setBusy(true);
     setError("");
@@ -186,16 +204,18 @@ export function TeacherPortal() {
     const dueAt = typeof values.dueAt === "string" && values.dueAt ? new Date(values.dueAt).toISOString() : null;
     const questionMode = assignmentQuestionMode[courseId] ?? "bank";
     const editing = editingAssignment?.courseId === courseId ? editingAssignment.assignment : null;
+    const lockedQuestions = Boolean(editing?.hasAttempts);
     const payload = {
       ...values,
       courseId,
       kind: "assignment",
       dueAt,
       durationSec: durationMinutes * 60,
-      questionIds: editing
+      isPublished: values.isPublished === "published",
+      questionIds: lockedQuestions ? undefined : editing
         ? assignmentSelectedQuestions[courseId]?.map((question) => question.id) ?? []
         : questionMode === "bank" ? (assignmentSelectedQuestions[courseId] ?? []).map((question) => question.id) : [],
-      customQuestions: editing
+      customQuestions: lockedQuestions ? undefined : editing
         ? customQuestions[courseId] ?? []
         : questionMode === "custom" ? customQuestions[courseId] ?? [] : [],
     };
@@ -311,12 +331,16 @@ export function TeacherPortal() {
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <div>
           <h3 className="text-xl font-black text-white">Khóa học</h3>
-          <p className="mt-1 text-xs text-slate-400">{loading ? "Đang tải dữ liệu" : `${courses.length} khóa học`}</p>
+          <p className="mt-1 text-xs text-slate-400">{loading ? "Đang tải dữ liệu" : `${filteredCourses.length} / ${courses.length} khóa học`}</p>
         </div>
       </div>
+      <label className="portal-panel mb-4 block p-3">
+        <span className="sr-only">Tìm khóa học</span>
+        <input value={courseQuery} onChange={(event) => setCourseQuery(event.target.value)} placeholder="Tìm khóa học theo tên hoặc mô tả" className="portal-control h-11 w-full rounded-lg px-4 text-sm" />
+      </label>
       {loading ? <div className="portal-panel p-5"><span className="portal-loading-line block max-w-48">Đang tải khóa học...</span></div> : (
         <div className="mt-6 space-y-5">
-          {courses.map((course) => (
+          {filteredCourses.map((course) => (
             <section key={course.id} className="portal-panel p-4 sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div><h2 className="text-xl font-black text-white">{course.title}</h2><p className="mt-1 text-sm text-slate-400">{course.description || "Chưa có mô tả"}</p></div>
@@ -347,7 +371,7 @@ export function TeacherPortal() {
                   <h3 className="font-bold text-white">Bài học ({course.lessons.length})</h3>
                   <div className="mt-2 space-y-2">
                     {course.lessons.map((lesson) => <article key={lesson.id} className="portal-subpanel flex items-center justify-between gap-2 rounded-xl p-3">
-                      <div className="min-w-0"><p className="truncate text-sm font-semibold text-slate-200">{lesson.title}</p><p className="mt-1 line-clamp-2 text-xs text-slate-500">{lesson.description || getLessonContentPreview(lesson.content) || "Chưa có mô tả"}</p><p className="mt-1 text-[11px] text-slate-600">{lesson.questionIds.length} câu hỏi đính kèm</p></div>
+                      <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate text-sm font-semibold text-slate-200">{lesson.title}</p><span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${lesson.isPublished ? "border-emerald-500/30 text-emerald-700" : "border-amber-500/30 text-amber-800"}`}>{lesson.isPublished ? "Đã xuất bản" : "Bản nháp"}</span></div><p className="mt-1 line-clamp-2 text-xs text-slate-500">{lesson.description || getLessonContentPreview(lesson.content) || "Chưa có mô tả"}</p><p className="mt-1 text-[11px] text-slate-600">{lesson.questionIds.length} câu hỏi đính kèm</p></div>
                       <div className="flex shrink-0 gap-2">
                         <button type="button" onClick={() => setLessonEditor({ courseId: course.id, lesson })} className="portal-text-button text-xs text-cyan-200">Sửa</button>
                         <button type="button" onClick={() => {
@@ -362,7 +386,7 @@ export function TeacherPortal() {
                   <h3 className="font-bold text-white">Bài tập ({course.assignments.length})</h3>
                   <div className="mt-2 space-y-2">
                     {course.assignments.map((assignment) => <article key={assignment.id} className="portal-subpanel flex items-center justify-between gap-2 rounded-xl p-3">
-                      <div className="min-w-0"><p className="truncate text-sm font-semibold text-slate-200">{assignment.title}</p><p className="mt-1 line-clamp-2 text-xs text-slate-500">{assignment.description || "Chưa có mô tả"}</p></div>
+                      <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate text-sm font-semibold text-slate-200">{assignment.title}</p><span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${assignment.isPublished ? "border-emerald-500/30 text-emerald-700" : "border-amber-500/30 text-amber-800"}`}>{assignment.isPublished ? "Đã xuất bản" : "Bản nháp"}</span>{assignment.hasAttempts && <span className="text-[10px] font-semibold text-slate-500">Đã có lượt làm</span>}</div><p className="mt-1 line-clamp-2 text-xs text-slate-500">{assignment.description || "Chưa có mô tả"}</p></div>
                       <div className="flex shrink-0 gap-2">
                         <button type="button" onClick={() => startEditingAssignment(course.id, assignment)} className="portal-text-button text-xs text-cyan-200">Sửa</button>
                         <button type="button" onClick={() => {
@@ -390,17 +414,27 @@ export function TeacherPortal() {
                         <option value="immediate">Ngay sau khi trả lời (luyện tập)</option>
                       </select>
                     </label>
-                    <label className="block text-xs font-bold text-slate-300">Hạn nộp
-                      <input name="dueAt" required={!editingAssignment || editingAssignment.courseId !== course.id || editingAssignment.assignment.dueAt !== null} type="datetime-local" defaultValue={editingAssignment?.courseId === course.id ? toLocalDateTime(editingAssignment.assignment.dueAt) : ""} className="mt-1 h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white" />
+                    <label className="block text-xs font-bold text-slate-300">Trạng thái bài tập
+                      <select name="isPublished" defaultValue={editingAssignment?.courseId === course.id && editingAssignment.assignment.isPublished ? "published" : "draft"} className="mt-1 h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white">
+                        <option value="draft" disabled={editingAssignment?.courseId === course.id && editingAssignment.assignment.hasAttempts}>Lưu nháp</option>
+                        <option value="published">Xuất bản</option>
+                      </select>
+                    </label>
+                    <label className="block text-xs font-bold text-slate-300">Hạn nộp (không bắt buộc)
+                      <input name="dueAt" type="datetime-local" defaultValue={editingAssignment?.courseId === course.id ? toLocalDateTime(editingAssignment.assignment.dueAt) : ""} className="mt-1 h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white" />
                     </label>
                     <label className="block text-xs font-bold text-slate-300">Thời gian làm bài (phút)
                       <input name="durationMinutes" required type="number" min={1} max={120} defaultValue={editingAssignment?.courseId === course.id ? Math.round(editingAssignment.assignment.durationSec / 60) : 30} className="mt-1 h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white" />
                     </label>
-                    <div role="tablist" aria-label="Phương thức chọn câu hỏi" className="grid grid-cols-2 gap-2">
+                    {editingAssignment?.courseId === course.id && editingAssignment.assignment.hasAttempts ? <div className="rounded-xl border border-amber-500/30 bg-amber-100/40 p-3">
+                      <p className="text-xs font-bold text-amber-900">Câu hỏi được khóa vì đã có học sinh bắt đầu bài tập.</p>
+                      <p className="mt-1 text-xs text-amber-900/80">Bạn vẫn có thể sửa thông tin; không thể chuyển bài tập về nháp. Hãy tạo bài tập mới nếu cần đổi câu hỏi.</p>
+                    </div> : <div role="tablist" aria-label="Phương thức chọn câu hỏi" className="grid grid-cols-2 gap-2">
                       <button type="button" role="tab" aria-selected={(assignmentQuestionMode[course.id] ?? "bank") === "bank"} onClick={() => setAssignmentQuestionMode((current) => ({ ...current, [course.id]: "bank" }))} className={`rounded-lg px-3 py-2 text-xs font-bold ${(assignmentQuestionMode[course.id] ?? "bank") === "bank" ? "bg-cyan-300 text-ink-950" : "border border-white/10 text-slate-300"}`}>Tab 1 · Chọn từ kho</button>
                       <button type="button" role="tab" aria-selected={assignmentQuestionMode[course.id] === "custom"} onClick={() => setAssignmentQuestionMode((current) => ({ ...current, [course.id]: "custom" }))} className={`rounded-lg px-3 py-2 text-xs font-bold ${assignmentQuestionMode[course.id] === "custom" ? "bg-violet-300 text-ink-950" : "border border-white/10 text-slate-300"}`}>Tab 2 · Tự soạn</button>
                     </div>
-                    {(assignmentQuestionMode[course.id] ?? "bank") === "bank" ? (
+                    }
+                    {(editingAssignment?.courseId === course.id && editingAssignment.assignment.hasAttempts) ? null : (assignmentQuestionMode[course.id] ?? "bank") === "bank" ? (
                       <QuestionBankPicker
                         selectedQuestions={assignmentSelectedQuestions[course.id] ?? []}
                         selectedIds={assignmentQuestionIds[course.id] ?? []}
@@ -486,7 +520,7 @@ export function TeacherPortal() {
               <div className="mt-5 border-t border-white/8 pt-4">
                 <h3 className="font-bold text-white">Danh sách học sinh</h3>
                 <p className="mt-2 text-xs text-slate-500 sm:hidden">Cuộn ngang để xem đầy đủ thông tin học sinh.</p>
-                <div className="portal-table-scroll mt-2">
+                <div className="portal-table-scroll mt-2 hidden sm:block">
                   <table className="portal-table w-full min-w-[900px] text-left text-xs">
                     <thead className="bg-white/5 text-[10px] uppercase tracking-wide text-slate-400">
                       <tr>
@@ -527,6 +561,24 @@ export function TeacherPortal() {
                     </tbody>
                   </table>
                 </div>
+                <div className="mt-2 space-y-2 sm:hidden">
+                  {course.enrolledStudents.map((student) => {
+                    const lastSeen = new Date(student.lastLoginAt);
+                    const online = Date.now() - lastSeen.getTime() < 15 * 60 * 1000;
+                    return <article key={student.id} className="portal-subpanel rounded-xl p-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0"><p className="break-words text-sm font-bold text-white">{student.name}</p><p className="mt-1 break-all text-xs text-slate-500">{student.email}</p></div>
+                        <button type="button" aria-label={`Xóa ${student.email} khỏi khóa học`} onClick={() => {
+                          if (window.confirm(`Xóa ${student.name} khỏi khóa học?`)) void sendCourseRequest(`/api/teacher/courses?kind=enrollment&id=${student.id}`, "DELETE");
+                        }} className="portal-danger-button shrink-0 px-2.5 py-1.5 text-xs">Bỏ khỏi lớp</button>
+                      </div>
+                      <p className="mt-3 text-xs text-slate-500">{student.schoolName || "Chưa có trường"} · {student.className || "Chưa có lớp"}</p>
+                      <p className="mt-1 text-xs text-slate-500">Đăng nhập lần cuối: {lastSeen.toLocaleString("vi-VN")}</p>
+                      <p className={`mt-1 text-xs font-bold ${!student.isActive ? "text-rose-700" : online ? "text-emerald-700" : "text-slate-500"}`}>{!student.isActive ? "Đã khóa" : online ? "Đang hoạt động" : "Offline"} · {student.loginCount} lần đăng nhập</p>
+                    </article>;
+                  })}
+                  {course.enrolledStudents.length === 0 && <p className="portal-empty-state">Chưa có học sinh tham gia.</p>}
+                </div>
                 <form onSubmit={(event) => {
                   event.preventDefault();
                   const form = event.currentTarget;
@@ -541,7 +593,7 @@ export function TeacherPortal() {
               </div>
             </section>
           ))}
-          {courses.length === 0 && <p className="portal-empty-state">Bạn chưa tạo khóa học nào.</p>}
+          {filteredCourses.length === 0 && <p className="portal-empty-state">{courses.length === 0 ? "Bạn chưa tạo khóa học nào." : "Không tìm thấy khóa học phù hợp."}</p>}
         </div>
       )}
       </section>
@@ -549,10 +601,18 @@ export function TeacherPortal() {
       <section className="mt-10">
         <div className="mb-3">
           <h2 className="text-2xl font-black text-white">Bài học sinh đã nộp</h2>
-          <p className="mt-1 text-xs text-slate-400">{loading ? "Đang tải dữ liệu" : `${submissions.length} bài đã nộp`}</p>
+          <p className="mt-1 text-xs text-slate-400">{loading ? "Đang tải dữ liệu" : `${filteredSubmissions.length} / ${submissions.length} bài nộp`}</p>
+        </div>
+        <div className="portal-panel grid gap-3 p-3 sm:grid-cols-[1fr_auto]">
+          <input value={submissionQuery} onChange={(event) => setSubmissionQuery(event.target.value)} placeholder="Tìm học sinh, khóa học hoặc bài tập" aria-label="Tìm bài nộp" className="portal-control h-11 min-w-0 rounded-lg px-4 text-sm" />
+          <select aria-label="Lọc trạng thái chấm" value={submissionFilter} onChange={(event) => setSubmissionFilter(event.target.value as typeof submissionFilter)} className="portal-control h-11 rounded-lg px-3 text-sm">
+            <option value="all">Tất cả bài nộp</option>
+            <option value="ungraded">Chưa chấm</option>
+            <option value="graded">Đã chấm</option>
+          </select>
         </div>
         <div className="mt-4 space-y-4">
-          {submissions.map((submission) => {
+          {filteredSubmissions.map((submission) => {
             const grade = grades[submission.id] ?? { score: "", feedback: "" };
             return <article key={submission.id} className="portal-panel p-4 sm:p-5">
               <p className="text-xs font-bold text-cyan-200">{submission.courseTitle} · {submission.assignmentTitle}</p>
@@ -586,7 +646,7 @@ export function TeacherPortal() {
             </article>;
           })}
           {loading && <div className="portal-panel p-5"><span className="portal-loading-line block max-w-48">Đang tải bài nộp...</span></div>}
-          {!loading && submissions.length === 0 && <p className="portal-empty-state">Chưa có bài nộp nào.</p>}
+          {!loading && filteredSubmissions.length === 0 && <p className="portal-empty-state">{submissions.length === 0 ? "Chưa có bài nộp nào." : "Không có bài nộp phù hợp bộ lọc."}</p>}
         </div>
       </section>
       {lessonEditor && <TeacherLessonEditor

@@ -10,6 +10,7 @@ export type TeacherLesson = {
   title: string;
   description: string;
   content: string;
+  isPublished: boolean;
   sortOrder: number;
   questionIds: number[];
 };
@@ -28,6 +29,7 @@ export function TeacherLessonEditor({
   const [title, setTitle] = useState(lesson?.title ?? "");
   const [description, setDescription] = useState(lesson?.description ?? "");
   const [content, setContent] = useState(lesson?.content ?? "");
+  const [isPublished, setIsPublished] = useState(lesson?.isPublished ?? false);
   const [questionIds, setQuestionIds] = useState(lesson?.questionIds ?? []);
   const [selectedQuestions, setSelectedQuestions] = useState<BankQuestion[]>([]);
   const [busy, setBusy] = useState(false);
@@ -72,6 +74,7 @@ export function TeacherLessonEditor({
           title,
           description,
           content,
+          isPublished,
           questionIds,
         }),
       });
@@ -111,6 +114,12 @@ export function TeacherLessonEditor({
             </div>
             <label className="text-xs font-bold text-slate-300 sm:col-span-2">Mô tả ngắn
               <textarea maxLength={500} value={description} onChange={(event) => setDescription(event.target.value)} rows={2} placeholder="Giới thiệu ngắn về nội dung bài học" className="portal-control mt-1 w-full rounded-lg p-3 text-sm" />
+            </label>
+            <label className="text-xs font-bold text-slate-300 sm:col-span-2">Trạng thái nội dung
+              <select value={isPublished ? "published" : "draft"} onChange={(event) => setIsPublished(event.target.value === "published")} className="portal-control mt-1 h-10 w-full rounded-lg px-3 text-sm">
+                <option value="draft">Lưu nháp — chỉ giáo viên xem</option>
+                <option value="published">Xuất bản — học sinh trong khóa học có thể xem</option>
+              </select>
             </label>
           </div>
           </section>
