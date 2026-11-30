@@ -17,6 +17,9 @@ type PageTransition = {
   complete: boolean;
 };
 
+const MIN_PAGE_TRANSITION_MS = 80;
+const PAGE_TRANSITION_FADE_MS = 120;
+
 export function SiteChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const pathnameRef = useRef(pathname);
@@ -94,12 +97,18 @@ export function SiteChrome({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!transition) return;
     if (transition.complete) {
-      const hideTimeout = window.setTimeout(() => updateTransition(null), 260);
+      const hideTimeout = window.setTimeout(
+        () => updateTransition(null),
+        PAGE_TRANSITION_FADE_MS + 10
+      );
       return () => window.clearTimeout(hideTimeout);
     }
     if (!transition.routeReady || !transition.accessReady) return;
 
-    const remaining = Math.max(0, 240 - (performance.now() - transition.startedAt));
+    const remaining = Math.max(
+      0,
+      MIN_PAGE_TRANSITION_MS - (performance.now() - transition.startedAt)
+    );
     const completeTimeout = window.setTimeout(() => {
       const current = transitionRef.current;
       if (current) updateTransition({ ...current, complete: true });

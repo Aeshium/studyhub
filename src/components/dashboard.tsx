@@ -244,7 +244,7 @@ export function Dashboard({
 
       {isGuest && <GuestDashboardInsights topics={topics} />}
 
-      <section className="glass mt-6 grid gap-4 rounded-3xl border border-cyan-300/20 p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-7">
+      <section className="atelier-dashboard-panel mt-6 grid gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-7">
         <div>
           <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-200">Học tiếp</p>
           <h2 className="mt-2 text-xl font-black text-white">
@@ -262,7 +262,7 @@ export function Dashboard({
           href={nextLesson
             ? `/bai-hoc?courseId=${nextLesson.courseId}&lessonId=${nextLesson.lessonId}`
             : "/on-luyen"}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-cyan-300 px-5 py-3 text-sm font-black text-ink-950 transition hover:brightness-110"
+          className="atelier-dashboard-primary"
         >
           {nextLesson ? "Tiếp tục bài học" : "Bắt đầu luyện tập"} <ArrowRight className="h-4 w-4" />
         </Link>

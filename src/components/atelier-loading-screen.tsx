@@ -12,12 +12,17 @@ export function AtelierLoadingScreen({ isComplete = false }: { isComplete?: bool
     const screen = screenRef.current;
     if (!screen) return;
 
+    let lastAnnouncedMilestone = 0;
     const updateProgress = (value: number) => {
       screen.style.setProperty("--loading-progress", `${value}%`);
-      const label = `${String(Math.round(value)).padStart(2, "0")}%`;
+      const roundedValue = Math.round(value);
+      const label = `${String(roundedValue).padStart(2, "0")}%`;
       if (progressTextRef.current) progressTextRef.current.textContent = label;
-      if (accessibleProgressRef.current) {
-        accessibleProgressRef.current.textContent = `Đang tải trang: ${label}`;
+      const milestone = value === 100 ? 100 : Math.floor(roundedValue / 25) * 25;
+      if (milestone > lastAnnouncedMilestone && accessibleProgressRef.current) {
+        accessibleProgressRef.current.textContent =
+          `Đang tải trang: ${String(milestone).padStart(2, "0")}%`;
+        lastAnnouncedMilestone = milestone;
       }
     };
 
@@ -27,10 +32,14 @@ export function AtelierLoadingScreen({ isComplete = false }: { isComplete?: bool
     }
 
     const startedAt = performance.now();
+    let lastUpdateAt = startedAt;
     let frame = 0;
     const advance = (now: number) => {
       const nextProgress = Math.min(90, ((now - startedAt) / 450) * 90);
-      updateProgress(nextProgress);
+      if (now - lastUpdateAt >= 50 || nextProgress === 90) {
+        updateProgress(nextProgress);
+        lastUpdateAt = now;
+      }
       if (nextProgress < 90) frame = window.requestAnimationFrame(advance);
     };
     frame = window.requestAnimationFrame(advance);

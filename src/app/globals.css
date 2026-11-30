@@ -247,6 +247,11 @@ html[data-ontin-theme="dark"] body:has(.atelier-dashboard) {
   box-shadow: none;
   backdrop-filter: none;
 }
+.atelier-dashboard .quiz-setup-kicker {
+  color: var(--dash-blue);
+  border: 1px solid var(--dash-line-strong);
+  background: color-mix(in srgb, var(--dash-blue) 9%, var(--dash-panel));
+}
 .atelier-dashboard .border-white\/8,
 .atelier-dashboard .border-white\/10,
 .atelier-dashboard .border-white\/15,
@@ -1111,7 +1116,7 @@ html[data-ontin-theme="dark"] .atelier-page-heading {
   background: var(--transition-background);
   color: var(--transition-foreground);
   opacity: 1;
-  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 120ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 html[data-ontin-theme="dark"] .atelier-transition-screen {
   --transition-background: #10151c;

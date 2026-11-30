@@ -524,12 +524,7 @@ export function QuizExperience({
           className="glass relative rounded-[2rem] p-7 sm:p-10"
         >
           <span
-            className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold tracking-wider uppercase"
-            style={{
-              background: `linear-gradient(90deg, ${config.colorFrom}22, ${config.colorTo}22)`,
-              color: config.colorFrom,
-              border: `1px solid ${config.colorFrom}44`,
-            }}
+            className="quiz-setup-kicker inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold tracking-wider uppercase"
           >
             {isExam ? (
               <Timer className="h-3.5 w-3.5" />
@@ -655,11 +650,7 @@ export function QuizExperience({
           <button
             onClick={startQuiz}
             disabled={loading}
-            className="mt-7 flex w-full items-center justify-center gap-2.5 rounded-2xl px-6 py-4 text-base font-black text-ink-950 shadow-xl transition-all hover:brightness-110 disabled:opacity-60"
-            style={{
-              background: `linear-gradient(90deg, ${config.colorFrom}, ${config.colorTo})`,
-              boxShadow: `0 18px 44px -14px ${config.colorFrom}80`,
-            }}
+            className="mt-7 flex w-full items-center justify-center gap-2.5 rounded-2xl bg-cyan-300 px-6 py-4 text-base font-black text-ink-950 transition-all hover:brightness-110 disabled:opacity-60"
           >
             {loading ? (
               <>

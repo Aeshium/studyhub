@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getTopicsWithCounts } from "@/lib/queries";
 import { QuizExperience } from "@/components/quiz/quiz-experience";
+import { AtelierPageFrame } from "@/components/atelier-page-frame";
 
 export const dynamic = "force-dynamic";
 
@@ -24,15 +25,17 @@ export default async function TopicQuizPage({ params }: PageProps) {
   if (!t) notFound(); // URL bậy → trang 404
 
   return (
-    <QuizExperience
-      config={{
-        topicId: t.id,
-        topicName: t.name,
-        mode: "practice",
-        colorFrom: t.colorFrom,
-        colorTo: t.colorTo,
-        totalAvailable: t.questionCount,
-      }}
-    />
+    <AtelierPageFrame>
+      <QuizExperience
+        config={{
+          topicId: t.id,
+          topicName: t.name,
+          mode: "practice",
+          colorFrom: t.colorFrom,
+          colorTo: t.colorTo,
+          totalAvailable: t.questionCount,
+        }}
+      />
+    </AtelierPageFrame>
   );
 }
