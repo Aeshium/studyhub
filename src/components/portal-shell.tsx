@@ -54,7 +54,7 @@ export function PortalShell({
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-cyan-300 text-slate-950">
             <GraduationCap className="h-5 w-5" />
           </span>
-          <span className="text-xl font-black tracking-tight text-white">Ôn<span className="text-cyan-300">Tin</span></span>
+          <span className="text-xl font-black tracking-tight text-white">Study<span className="text-cyan-300">Hub</span></span>
         </Link>
         <div className="mt-8 border-b border-white/[0.08] px-3 pb-4">
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
@@ -93,7 +93,7 @@ export function PortalShell({
             <h1 className="mt-0.5 truncate text-base font-bold text-white sm:text-lg">{title}</h1>
           </div>
           <div className="hidden items-center gap-2 text-xs text-slate-500 lg:flex">
-            <span>ÔnTin</span><span aria-hidden="true">/</span><span className="text-slate-300">{title}</span>
+            <span>StudyHub</span><span aria-hidden="true">/</span><span className="text-slate-300">{title}</span>
           </div>
         </div>
         <nav aria-label={isAdminPortal ? "Điều hướng quản trị" : "Điều hướng giáo viên"} className="portal-mobile-nav mt-3 flex items-center gap-2 overflow-x-auto pb-0.5 lg:hidden">

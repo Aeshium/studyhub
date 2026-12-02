@@ -17,9 +17,9 @@ import { getCurrentUser } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "ÔnTin — Luyện thi Tin học trực tuyến",
+  title: "StudyHub — Học tập và khảo thí trực tuyến",
   description:
-    "Khám phá không gian học Tin học với tài liệu theo bài, luyện tập theo chuyên đề và thi thử có tính giờ trên ÔnTin.",
+    "StudyHub là hệ thống học tập và khảo thí trắc nghiệm trực tuyến dành cho sinh viên, với nội dung theo bài, luyện tập theo chuyên đề và thi thử có tính giờ.",
 };
 
 export default async function HomePage({

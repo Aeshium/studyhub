@@ -65,7 +65,7 @@ export default async function AdminPage() {
           ))}
         </div>
         <p className="mt-5 border-t border-white/[0.08] pt-4 text-xs leading-relaxed text-slate-500">
-          Quyền truy cập được kiểm tra trên máy chủ bằng session của ÔnTin. Bảng Supabase này không dùng Supabase Auth, vì vậy không thể dùng auth.uid() để viết RLS cho từng tài khoản ứng dụng.
+          Quyền truy cập được kiểm tra trên máy chủ bằng session của StudyHub. Bảng Supabase này không dùng Supabase Auth, vì vậy không thể dùng auth.uid() để viết RLS cho từng tài khoản ứng dụng.
         </p>
       </section>
     </div>

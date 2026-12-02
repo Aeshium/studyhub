@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
   const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
   if (!user) {
     return NextResponse.json({
-      message: "Nếu email thuộc tài khoản ÔnTin, hướng dẫn đặt lại mật khẩu sẽ được gửi.",
+      message: "Nếu email thuộc tài khoản StudyHub, hướng dẫn đặt lại mật khẩu sẽ được gửi.",
     });
   }
 
@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({
         from,
         to: [user.email],
-        subject: "Đặt lại mật khẩu ÔnTin",
+        subject: "Đặt lại mật khẩu StudyHub",
         html: `<p>Xin chào ${escapeHtml(user.name)},</p><p>Liên kết đặt lại mật khẩu có hiệu lực trong 1 giờ:</p><p><a href="${resetUrl.toString()}">Đặt lại mật khẩu</a></p><p>Nếu bạn không yêu cầu email này, hãy bỏ qua.</p>`,
       }),
     });
@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
   }
 
   return NextResponse.json({
-    message: "Nếu email thuộc tài khoản ÔnTin, hướng dẫn đặt lại mật khẩu sẽ được gửi.",
+    message: "Nếu email thuộc tài khoản StudyHub, hướng dẫn đặt lại mật khẩu sẽ được gửi.",
   });
 }
 

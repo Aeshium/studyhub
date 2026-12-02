@@ -1,8 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   BookOpen,
   Database,
-  GraduationCap,
   ListChecks,
   Search,
   ShieldCheck,
@@ -20,11 +20,16 @@ export function SiteFooter() {
         <div className="grid gap-10 pb-10 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <Link href="/" className="group inline-flex items-center gap-2.5">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-cyan-400 via-violet-400 to-pink-400 text-ink-950">
-                <GraduationCap className="h-5 w-5" strokeWidth={2.5} />
-              </span>
+              <Image
+                src="/icon.svg"
+                alt=""
+                width={36}
+                height={36}
+                unoptimized
+                className="h-9 w-9 shrink-0"
+              />
               <span className="text-lg font-black tracking-tight text-white">
-                Ôn<span className="text-gradient">Tin</span>
+                STUDYHUB<span className="text-[#ed6846]">.</span>
               </span>
             </Link>
             <p className="mt-4 text-sm leading-relaxed text-slate-400">
@@ -132,16 +137,16 @@ export function SiteFooter() {
             <h2 className="text-xs font-bold tracking-wider text-slate-200 uppercase">
               Thông tin hệ thống
             </h2>
-            <p className="mt-4 text-sm leading-relaxed text-slate-400">
-              Website hỗ trợ tự ôn tập và tham khảo. Nội dung không thay thế
-              giáo trình, quy chế thi hoặc thông tin từ đơn vị tổ chức khảo
-              thí.
-            </p>
+            <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-400">
+              <p>ĐỒ ÁN TỐT NGHIỆP - KHOA CNTT - TRƯỜNG CAO ĐẲNG VMU</p>
+              <p>Nhóm sinh viên thực hiện: WEB DEVELOPER | Khóa học 2025 - 2027</p>
+              <p>Liên hệ hỗ trợ / Bản quyền © 2026.</p>
+            </div>
           </div>
         </div>
 
         <div className="flex flex-col items-center justify-between gap-3 border-t border-white/8 pt-5 text-center text-xs text-slate-500 sm:flex-row sm:text-left">
-          <p>© {new Date().getFullYear()} ÔnTin. Công cụ ôn tập Tin học.</p>
+          <p>© {new Date().getFullYear()} StudyHub. Hệ thống học tập và khảo thí trực tuyến.</p>
           <p>
             Dữ liệu học tập được dùng để hiển thị lịch sử và thống kê trên hệ
             thống.

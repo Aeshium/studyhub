@@ -67,7 +67,7 @@ export function AtelierLoadingScreen({ isComplete = false }: { isComplete?: bool
       </div>
       <div className="atelier-transition-content">
         <header className="atelier-transition-header">
-          <span>ÔNTIN / KHÔNG GIAN HỌC TẬP</span>
+          <span>STUDYHUB / KHÔNG GIAN HỌC TẬP</span>
           <span>ĐANG CHUẨN BỊ</span>
         </header>
         <div className="atelier-transition-title">

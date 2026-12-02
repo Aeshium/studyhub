@@ -31,8 +31,8 @@ const ibmPlexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "ÔnTin — Luyện thi Tin học trực tuyến",
-    template: "%s · ÔnTin",
+    default: "StudyHub — Học tập và khảo thí trực tuyến",
+    template: "%s · StudyHub",
   },
   description:
     "Ôn thi Tin học với đề trắc nghiệm theo chuyên đề: phần cứng, hệ điều hành, mạng, Word, Excel, cơ sở dữ liệu. Chấm điểm tức thì, giải thích chi tiết.",

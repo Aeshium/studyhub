@@ -322,7 +322,7 @@ export function ProfileSettings({
         </button>
       </form>
       <div className="mt-6 rounded-3xl border border-white/10 bg-ink-900/70 p-6 sm:p-8">
-        <h2 className="text-xl font-black text-white">Góp ý cho ÔnTin</h2>
+        <h2 className="text-xl font-black text-white">Góp ý cho StudyHub</h2>
         <p className="mt-1 text-sm text-slate-400">Gửi báo lỗi hoặc đề xuất để giúp chúng tôi cải thiện hệ thống.</p>
         <FeedbackModal />
       </div>

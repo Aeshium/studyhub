@@ -85,7 +85,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const payload = {
-        username: "ÔnTin · Phản hồi",
+        username: "StudyHub · Phản hồi",
         allowed_mentions: { parse: [] },
         embeds: [{
           title: `Phản hồi mới · ${FEEDBACK_TYPES[type]}`,

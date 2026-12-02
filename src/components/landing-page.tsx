@@ -1,126 +1,125 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { ArrowDown, ArrowRight, BookOpen, GraduationCap, Menu, Timer, X } from "lucide-react";
+import { ArrowDown, ArrowRight, GraduationCap, Menu, X } from "lucide-react";
 import { PixelRevealImage, PixelTransition } from "@/components/landing-visuals";
 import { setLenisStopped } from "@/lib/lenis";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const pageSections = [
-  { id: "gioi-thieu", number: "01", label: "ABOUT" },
-  { id: "noi-dung", number: "02", label: "LEARNING" },
-  { id: "chuyen-de", number: "03", label: "TOPICS" },
-  { id: "it", number: "04", label: "IT SPACE" },
-  { id: "nguoi-sang-tao", number: "05", label: "MEMBERS" },
-  { id: "lien-he", number: "06", label: "GET STARTED" },
-];
-
-const learningAreas = [
-  {
-    number: "01",
-    title: "Luyện theo chuyên đề",
-    description:
-      "Chia kiến thức Tin học thành từng phần rõ ràng để bạn chọn đúng nội dung cần ôn.",
-    href: "/#chuyen-de",
-    label: "KHÁM PHÁ CHUYÊN ĐỀ",
-    icon: BookOpen,
-    color: "blue",
-  },
-  {
-    number: "02",
-    title: "Học bài theo lộ trình",
-    description:
-      "Đọc lý thuyết, xem ví dụ và làm câu hỏi nhanh ngay trong nội dung bài học.",
-    href: "/hoc-tap",
-    label: "MỞ KHÔNG GIAN HỌC",
-    icon: GraduationCap,
-    color: "orange",
-  },
-  {
-    number: "03",
-    title: "Thi thử có thời gian",
-    description:
-      "Làm bài với đồng hồ đếm ngược, lưu kết quả và xem lại tiến trình ôn tập.",
-    href: "/thi-thu",
-    label: "TÌM HIỂU THI THỬ",
-    icon: Timer,
-    color: "green",
-  },
-];
-
-const topicLinks = [
-  { title: "Phần cứng máy tính", href: "/luyen-thi/phan-cung", number: "01" },
-  { title: "Hệ điều hành", href: "/luyen-thi/he-dieu-hanh", number: "02" },
-  { title: "Mạng & Internet", href: "/luyen-thi/mang-internet", number: "03" },
-  { title: "Word & Soạn thảo", href: "/luyen-thi/word-soan-thao", number: "04" },
-  { title: "Excel & Bảng tính", href: "/luyen-thi/excel-bang-tinh", number: "05" },
-  { title: "Cơ sở dữ liệu & SQL", href: "/luyen-thi/co-so-du-lieu", number: "06" },
+  { id: "gioi-thieu", number: "01", label: "MỤC TIÊU" },
+  { id: "noi-dung", number: "02", label: "GIẢNG VIÊN" },
+  { id: "chuyen-de", number: "03", label: "ĐỀ TÀI" },
+  { id: "it", number: "04", label: "CHỨC NĂNG" },
+  { id: "nguoi-sang-tao", number: "05", label: "THÀNH VIÊN" },
+  { id: "lien-he", number: "06", label: "TRẢI NGHIỆM" },
 ];
 
 const itProjects = [
   {
     number: "01",
-    name: "Digital Network",
-    stack: "DATA / CONNECTIVITY",
-    description: "Dữ liệu di chuyển qua mạng lưới, kết nối các hệ thống và con người.",
-    src: "/images/landing/digital-network.jpg",
-    alt: "Những dải dữ liệu phát sáng trong không gian số",
-    aspectRatio: 736 / 1313,
+    name: "Tổng quan học tập",
+    stack: "BẢNG ĐIỀU KHIỂN",
+    description: "Theo dõi tiến độ ôn tập, chuyên đề và kết quả học tập.",
+    src: "/images/landing/dashboard-screenshot.png",
+    alt: "Ảnh chụp bảng điều khiển tổng quan học tập của StudyHub",
+    aspectRatio: 1375 / 768,
     sizes: "(max-width: 1199px) 76vw, 58vw",
   },
   {
     number: "02",
-    name: "Circuit Board",
-    stack: "CIRCUITS / COMPUTING",
-    description: "Những đường dẫn và linh kiện tạo nên nền tảng của máy tính hiện đại.",
-    src: "/images/landing/circuit-board.jpg",
-    alt: "Cận cảnh bảng mạch máy tính với các đường mạch điện tử",
-    aspectRatio: 736 / 1313,
-    sizes: "(max-width: 1199px) 66vw, 32vw",
+    name: "Thiết lập buổi luyện tập",
+    stack: "ÔN TẬP / LUYỆN TẬP",
+    description: "Chọn chế độ và số lượng câu hỏi phù hợp với mục tiêu ôn tập.",
+    src: "/images/landing/practice-screenshot.png",
+    alt: "Ảnh chụp màn hình thiết lập số lượng câu hỏi và chế độ luyện tập",
+    aspectRatio: 1404 / 768,
+    sizes: "(max-width: 1199px) 70vw, 42vw",
   },
   {
     number: "03",
-    name: "Developer Desk",
-    stack: "SOFTWARE / WORKSPACE",
-    description: "Không gian làm việc nơi ý tưởng, công cụ và những dòng mã gặp nhau.",
-    src: "/images/landing/developer-desk.jpg",
-    alt: "Bàn làm việc lập trình với màn hình hiển thị mã và biểu đồ",
-    aspectRatio: 736 / 1104,
+    name: "Làm bài trắc nghiệm",
+    stack: "CÂU HỎI / TIẾN ĐỘ",
+    description: "Làm bài, đánh dấu câu hỏi và theo dõi tiến độ trong buổi ôn.",
+    src: "/images/landing/practice-session-screenshot.png",
+    alt: "Ảnh chụp màn hình đang làm bài trắc nghiệm trên StudyHub",
+    aspectRatio: 1204 / 768,
     sizes: "(max-width: 1199px) 70vw, 42vw",
   },
   {
     number: "04",
-    name: "Hardware Layers",
-    stack: "HARDWARE / DEVICES",
-    description: "Khám phá các lớp phần cứng và cấu trúc bên trong thiết bị số.",
-    src: "/images/landing/hardware.jpg",
-    alt: "Các lớp linh kiện phần cứng của một thiết bị di động được tách rời",
-    aspectRatio: 736 / 1104,
-    sizes: "(max-width: 1199px) 78vw, 42vw",
+    name: "Bảng xếp hạng thi thử",
+    stack: "KHẢO THÍ / THÀNH TÍCH",
+    description: "Tổng hợp kết quả từ các bài thi thử có tính giờ.",
+    src: "/images/landing/leaderboard-screenshot.png",
+    alt: "Ảnh chụp giao diện bảng xếp hạng thi thử",
+    aspectRatio: 1282 / 768,
+    sizes: "(max-width: 1199px) 66vw, 50vw",
   },
   {
     number: "05",
-    name: "Server Room",
-    stack: "INFRASTRUCTURE / NETWORK",
-    description: "Hạ tầng số, trung tâm dữ liệu và những hệ thống vận hành phía sau.",
-    src: "/images/landing/server-room.jpg",
-    alt: "Hành lang trung tâm dữ liệu với phối cảnh đối xứng và ánh sáng xanh",
-    aspectRatio: 736 / 1313,
-    sizes: "(max-width: 1199px) 66vw, 64vw",
+    name: "Ngân hàng câu hỏi",
+    stack: "TRA CỨU / CHUYÊN ĐỀ",
+    description: "Tìm kiếm, lọc và xem câu hỏi theo các chuyên đề Tin học.",
+    src: "/images/landing/question-bank-screenshot.png",
+    alt: "Ảnh chụp giao diện tra cứu và lọc câu hỏi theo chuyên đề",
+    aspectRatio: 1018 / 768,
+    sizes: "(max-width: 1199px) 78vw, 50vw",
+  },
+  {
+    number: "06",
+    name: "Không gian học tập",
+    stack: "HỌC BÀI / BÀI TẬP",
+    description: "Lựa chọn học bài hoặc tiếp tục làm bài tập được giao.",
+    src: "/images/landing/learning-screenshot.png",
+    alt: "Ảnh chụp các lựa chọn Học Bài và Bài tập trong không gian học tập",
+    aspectRatio: 1273 / 530,
+    sizes: "(max-width: 1199px) 80vw, 50vw",
   },
 ];
 
 const teamMembers = [
-  { number: "01", name: "AIH", role: "SÁNG LẬP & PHÁT TRIỂN ÔNTIN" },
-  { number: "02", name: "THÀNH VIÊN 02", role: "THÔNG TIN SẼ ĐƯỢC CẬP NHẬT" },
-  { number: "03", name: "THÀNH VIÊN 03", role: "THÔNG TIN SẼ ĐƯỢC CẬP NHẬT" },
-  { number: "04", name: "THÀNH VIÊN 04", role: "THÔNG TIN SẼ ĐƯỢC CẬP NHẬT" },
-  { number: "05", name: "THÀNH VIÊN 05", role: "THÔNG TIN SẼ ĐƯỢC CẬP NHẬT" },
+  {
+    number: "01",
+    name: "Phạm Văn Hải",
+    studentId: "65490",
+    role: "TRƯỞNG NHÓM · PHỤ TRÁCH KỸ THUẬT CHÍNH",
+    responsibility: "Kiến trúc hệ thống, chức năng cốt lõi, tích hợp và hoàn thiện sản phẩm.",
+  },
+  {
+    number: "02",
+    name: "Ngô Hải Anh",
+    studentId: "65082",
+    role: "PHÂN TÍCH YÊU CẦU & TÀI LIỆU",
+    responsibility: "Tổng hợp yêu cầu và rà soát nội dung hướng dẫn sử dụng.",
+  },
+  {
+    number: "03",
+    name: "Ngô Quang Thành",
+    studentId: "65093",
+    role: "NỘI DUNG HỌC TẬP & NGÂN HÀNG CÂU HỎI",
+    responsibility: "Sắp xếp nội dung theo chuyên đề và rà soát câu hỏi.",
+  },
+  {
+    number: "04",
+    name: "Phan Anh Ngọc",
+    studentId: "65090",
+    role: "GIAO DIỆN & TRẢI NGHIỆM NGƯỜI DÙNG",
+    responsibility: "Hỗ trợ thiết kế giao diện và kiểm tra hiển thị trên thiết bị.",
+  },
+  {
+    number: "05",
+    name: "Nguyễn Tuấn Kiệt",
+    studentId: "65087",
+    role: "KIỂM THỬ & HƯỚNG DẪN SỬ DỤNG",
+    responsibility: "Kiểm tra các luồng sử dụng và hỗ trợ chuẩn bị tài liệu demo.",
+  },
 ];
 
 export function LandingPage() {
@@ -309,9 +308,9 @@ export function LandingPage() {
         className="landing-header"
         data-tone={["nguoi-sang-tao", "lien-he"].includes(activeSection) ? "dark" : "light"}
       >
-        <Link href="/" aria-label="ÔnTin - Trang chủ" className="landing-brand">
+        <Link href="/" aria-label="StudyHub - Trang chủ" className="landing-brand">
           <span className="landing-brand-mark"><GraduationCap aria-hidden="true" /></span>
-          <span>ÔNTIN<span className="landing-brand-period">.</span></span>
+          <span>STUDYHUB<span className="landing-brand-period">.</span></span>
         </Link>
         <button
           type="button"
@@ -335,7 +334,7 @@ export function LandingPage() {
         inert={!menuOpen}
       >
         <div className="landing-mobile-menu-top">
-          <span>ÔNTIN / MENU</span>
+          <span>STUDYHUB / MENU</span>
           <button type="button" onClick={() => setMenuOpen(false)} aria-label="Đóng menu">
             ĐÓNG <X aria-hidden="true" />
           </button>
@@ -389,29 +388,28 @@ export function LandingPage() {
           </div>
           <div className="landing-hero-orbit" aria-hidden="true" />
           <p data-landing-intro className="landing-eyebrow">
-            [ KHÔNG GIAN ÔN LUYỆN TIN HỌC ]
+            [ ĐỒ ÁN TỐT NGHIỆP · KHOA CNTT · KHÓA 65CĐ ]
           </p>
           <h1 id="landing-title" className="landing-wordmark">
-            ÔN TIN<span>.</span>
+            STUDYHUB<span>.</span>
           </h1>
           <div className="landing-hero-bottom">
             <div data-landing-intro className="landing-hero-copy">
-              <p className="landing-eyebrow">[ HỌC CÓ HỆ THỐNG · TIẾN BỘ TỪNG NGÀY ]</p>
+              <p className="landing-eyebrow">[ HỆ THỐNG HỌC TẬP & KHẢO THÍ TRỰC TUYẾN ]</p>
               <p className="landing-intro">
-                Một không gian để khám phá kiến thức Tin học, luyện tập theo
-                chuyên đề và theo dõi hành trình học tập của bạn.
+                Hệ thống học tập và khảo thí trắc nghiệm trực tuyến dành cho sinh viên.
               </p>
               <div className="landing-actions">
-                <Link href="/dang-nhap" className="landing-primary-action">
-                  BẮT ĐẦU HỌC <ArrowRight aria-hidden="true" />
-                </Link>
-                <a href="#gioi-thieu" className="landing-secondary-action">
-                  TÌM HIỂU ÔNTIN <ArrowDown aria-hidden="true" />
+                <a href="#it" className="landing-primary-action">
+                  KHÁM PHÁ CHỨC NĂNG <ArrowRight aria-hidden="true" />
+                </a>
+                <a href="#chuyen-de" className="landing-secondary-action">
+                  THÔNG TIN ĐỀ TÀI <ArrowDown aria-hidden="true" />
                 </a>
               </div>
             </div>
             <div data-landing-intro className="landing-index-card" aria-label="Mục lục landing page">
-              <div className="landing-index-top"><span>INDEX</span><span>[ 01 — 06 ]</span></div>
+              <div className="landing-index-top"><span>MỤC LỤC</span><span>[ 01 — 06 ]</span></div>
               {pageSections.map((section) => (
                 <a key={section.id} href={`#${section.id}`} aria-current={activeSection === section.id ? "location" : undefined}>
                   <span>{section.number}</span> {section.label} <ArrowRight aria-hidden="true" />
@@ -424,111 +422,126 @@ export function LandingPage() {
 
         <section id="gioi-thieu" className="landing-section landing-about">
           <div className="landing-section-kicker">
-            <span>[ WHAT IS ÔNTIN ]</span>
-            <span>MỘT CÁCH HỌC CHỦ ĐỘNG HƠN</span>
+            <span>[ MỤC TIÊU & Ý NGHĨA CỦA ĐỀ TÀI ]</span>
+            <span>HỌC TẬP CÓ HỆ THỐNG · KHẢO THÍ TRỰC TUYẾN</span>
           </div>
           <div className="landing-about-grid">
             <h3 className="landing-about-title" data-scroll-reveal>
-              <span>HỌC TIN HỌC<br />THEO CÁCH CỦA BẠN.</span>
+              <span>MỤC TIÊU<br />VÀ Ý NGHĨA.</span>
               <span className="landing-about-title-fill" aria-hidden="true">
-                HỌC TIN HỌC<br />THEO CÁCH CỦA BẠN.
+                MỤC TIÊU<br />VÀ Ý NGHĨA.
               </span>
             </h3>
             <div data-scroll-reveal className="landing-about-copy">
               <p>
-                ÔnTin tập hợp tài liệu học, câu hỏi luyện tập và bài thi thử
-                trong cùng một nơi. Bạn có thể bắt đầu từ chuyên đề mình quan
-                tâm, học theo bài hoặc tự kiểm tra kiến thức.
+                Đề tài hướng đến xây dựng một hệ thống học tập và khảo thí trắc
+                nghiệm trực tuyến, nơi sinh viên có thể học bài, ôn tập theo
+                chuyên đề và thực hiện các bài thi thử có tính giờ.
               </p>
               <p>
-                Nội dung được sắp xếp để việc ôn tập trở nên rõ ràng hơn — từ
-                tìm hiểu kiến thức đến xem lại kết quả sau mỗi lần luyện.
+                Việc tập trung học liệu, luyện tập và kết quả trên cùng một nền
+                tảng giúp người học chủ động củng cố kiến thức và theo dõi quá
+                trình ôn tập của mình.
               </p>
-              <Link href="/tra-cuu" className="landing-text-link">
-                KHÁM PHÁ NGÂN HÀNG CÂU HỎI <ArrowRight aria-hidden="true" />
-              </Link>
+              <a href="#it" className="landing-text-link">
+                KHÁM PHÁ CHỨC NĂNG <ArrowRight aria-hidden="true" />
+              </a>
+              <a href="#chuyen-de" className="landing-text-link landing-project-link">
+                THÔNG TIN ĐỀ TÀI <ArrowRight aria-hidden="true" />
+              </a>
             </div>
           </div>
           <div className="landing-about-stamp" aria-hidden="true">
-            <span>LEARN</span><span>PRACTICE</span><span>REPEAT</span>
+            <span>HỌC TẬP</span><span>LUYỆN TẬP</span><span>KHẢO THÍ</span>
           </div>
         </section>
 
-        <div className="landing-marquee" aria-label="Learn, practice, discover">
+        <div className="landing-marquee" aria-label="Học tập, luyện tập, tiến bộ và khảo thí">
           <div className="landing-marquee-track" aria-hidden="true">
-            <span>LEARN <i>✳</i> PRACTICE <i>✳</i> DISCOVER <i>✳</i> REPEAT <i>✳</i>&nbsp;</span>
-            <span>LEARN <i>✳</i> PRACTICE <i>✳</i> DISCOVER <i>✳</i> REPEAT <i>✳</i>&nbsp;</span>
+            <span>HỌC TẬP <i>✳</i> LUYỆN TẬP <i>✳</i> TIẾN BỘ <i>✳</i> KHẢO THÍ <i>✳</i>&nbsp;</span>
+            <span>HỌC TẬP <i>✳</i> LUYỆN TẬP <i>✳</i> TIẾN BỘ <i>✳</i> KHẢO THÍ <i>✳</i>&nbsp;</span>
           </div>
         </div>
 
         <section id="noi-dung" className="landing-section landing-learning">
-          <div className="landing-section-heading">
+          <div className="landing-section-heading" data-scroll-reveal>
             <div>
-              <p className="landing-eyebrow">[ LEARNING SPACE ]</p>
-              <h2>BA CÁCH ĐỂ<br />BẮT ĐẦU.</h2>
+              <p className="landing-eyebrow">[ GIẢNG VIÊN HƯỚNG DẪN ]</p>
+              <h2>NGƯỜI ĐỒNG HÀNH<br />CÙNG ĐỀ TÀI.</h2>
             </div>
             <p className="landing-section-description">
-              Chọn cách học phù hợp với mục tiêu và thời gian của bạn.
+              Định hướng chuyên môn và đồng hành cùng sinh viên lớp CNT65CĐ trong quá trình thực hiện đồ án.
             </p>
           </div>
-          <div className="landing-learning-grid">
-            {learningAreas.map((area) => {
-              const Icon = area.icon;
-              return (
-                <Link
-                  key={area.number}
-                  href={area.href}
-                  data-scroll-reveal
-                  className={`landing-feature-card landing-feature-${area.color}`}
-                >
-                  <div className="landing-feature-top"><span>({area.number})</span><Icon aria-hidden="true" /></div>
-                  <h3>{area.title}</h3>
-                  <p>{area.description}</p>
-                  <span className="landing-feature-link">{area.label}<ArrowRight aria-hidden="true" /></span>
-                </Link>
-              );
-            })}
+          <div className="landing-advisor-card" data-scroll-reveal>
+            <div className="landing-advisor-photo">
+              <Image
+                src="/images/landing/advisor.png"
+                alt="Giảng viên hướng dẫn đồ án tốt nghiệp"
+                fill
+                sizes="(max-width: 760px) 100vw, 34vw"
+                className="landing-advisor-image"
+              />
+            </div>
+            <div className="landing-advisor-copy">
+              <p className="landing-advisor-kicker">[ GIẢNG VIÊN HƯỚNG DẪN ]</p>
+              <h3>TRƯỞNG KHOA<br />KHOA CNTT</h3>
+              <span className="landing-advisor-rule" aria-hidden="true" />
+              <p className="landing-advisor-role">Giáo viên chủ nhiệm lớp CNT65CĐ</p>
+              <p className="landing-advisor-note">
+                Đồng hành và định hướng nhóm trong quá trình thực hiện đồ án tốt nghiệp.
+              </p>
+            </div>
           </div>
         </section>
 
         <section id="chuyen-de" className="landing-section landing-topics">
-          <div className="landing-section-heading" data-scroll-reveal>
-            <div>
-              <p className="landing-eyebrow">[ TOPICS ]</p>
-              <h2>CHỌN MỘT<br />CHUYÊN ĐỀ.</h2>
+          <div className="landing-project-card" data-scroll-reveal>
+            <div className="landing-project-logo">
+              <Image
+                src="/images/landing/vmu-logo-transparent.png"
+                alt="Logo Trường Cao đẳng VMU"
+                width={350}
+                height={350}
+                unoptimized
+                sizes="(max-width: 760px) 7rem, 11rem"
+              />
             </div>
-            <p className="landing-section-description">
-              Từ kiến thức máy tính nền tảng đến các công cụ học tập và làm việc.
-            </p>
+            <div className="landing-project-copy">
+              <p className="landing-project-kicker">[ THÔNG TIN ĐỀ TÀI TỐT NGHIỆP ]</p>
+              <p className="landing-project-school">TRƯỜNG CAO ĐẲNG VMU</p>
+              <h2 className="landing-project-title">
+                StudyHub — Học tập & khảo thí
+              </h2>
+              <p className="landing-project-description">
+                Hệ thống trực tuyến hỗ trợ sinh viên học bài, luyện tập theo chuyên đề, tra cứu ngân hàng
+                câu hỏi và làm bài thi thử có tính giờ. StudyHub tập trung học liệu và kết quả trên cùng
+                một không gian để người học chủ động ôn tập, theo dõi tiến độ và củng cố kiến thức.
+              </p>
+              <div className="landing-project-meta">
+                <span>KHOA CNTT</span>
+                <span>KHÓA 65CĐ · HỆ CAO ĐẲNG</span>
+              </div>
+            </div>
           </div>
-          <div className="landing-topic-list">
-            {topicLinks.map((topic) => (
-              <Link key={topic.number} href={topic.href} className="landing-topic-row" data-scroll-reveal>
-                <span>{topic.number}</span><span>{topic.title}</span><ArrowRight aria-hidden="true" />
-              </Link>
-            ))}
-          </div>
-          <Link href="/on-luyen" className="landing-text-link landing-all-topics">
-            XEM KHÔNG GIAN ÔN LUYỆN <ArrowRight aria-hidden="true" />
-          </Link>
         </section>
 
         <section id="it" className="landing-section landing-it-section">
           <div className="landing-it-stage">
             <div className="landing-it-heading">
               <div>
-                <p className="landing-dark-eyebrow">[ SELECTED WORKS / IT ]</p>
-                <h2>IT<span>.</span></h2>
+                <p className="landing-dark-eyebrow">[ STUDYHUB / SẢN PHẨM ]</p>
+                <h2>STUDYHUB<span>.</span></h2>
               </div>
               <p>
-                Một góc nhìn vào thế giới công nghệ — từ phần cứng và hạ tầng
-                đến những không gian số đang kết nối chúng ta.
+                Khám phá các giao diện và chức năng chính của hệ thống: học tập,
+                luyện tập trắc nghiệm, tra cứu câu hỏi và thi thử trực tuyến.
               </p>
             </div>
             <div className="landing-it-card-stack">
               {itProjects.map((project, index) => (
                 <article className="landing-it-card" key={project.number} style={{ zIndex: index + 1 }}>
-                  <span className="landing-it-card-index">({project.number}) / 05</span>
+                  <span className="landing-it-card-index">({project.number}) / 06</span>
                   <PixelRevealImage
                     src={project.src}
                     alt={project.alt}
@@ -548,7 +561,7 @@ export function LandingPage() {
               ))}
             </div>
             <div className="landing-it-progress" aria-hidden="true">
-              <span>SCROLL TO EXPLORE</span><span>01 — 05</span>
+              <span>GIAO DIỆN SẢN PHẨM</span><span>01 — 06</span>
             </div>
           </div>
         </section>
@@ -558,26 +571,34 @@ export function LandingPage() {
         <section id="nguoi-sang-tao" className="landing-team-section">
           <div className="landing-team-stage">
             <div className="landing-team-intro">
-              <p>[ MEMBERS ]</p>
+              <p>[ NHÓM THỰC HIỆN ]</p>
               <p>
-                Gặp gỡ những người đứng sau ÔnTin. Một đội ngũ cùng xây dựng
-                không gian học tập rõ ràng và hữu ích cho mọi người.
+                <strong>WEB DEVELOPER</strong> là nhóm sinh viên thực hiện đồ án StudyHub,
+                nền tảng học tập và khảo thí trực tuyến dành cho sinh viên.
               </p>
             </div>
-            <h2 className="landing-team-title">OUR TEAM</h2>
+            <h2 className="landing-team-title">THÀNH VIÊN</h2>
             <div className="landing-team-footer">
-              <span>[ MEMBERS ]</span>
+              <span>[ PHÂN CÔNG TRONG NHÓM ]</span>
               <span>05 — 01</span>
             </div>
           </div>
           <div className="landing-team-card-stack">
             {teamMembers.map((member) => (
               <article className="landing-team-card" key={member.number}>
-                <div className="landing-team-card-info">
-                  <p>{member.role}</p>
-                  <h3>{member.name}</h3>
+                <div className="landing-team-card-top">
+                  <span className="landing-team-card-role">{member.role}</span>
+                  <span className="landing-team-card-index">/{member.number}</span>
                 </div>
-                <span className="landing-team-card-index">/{member.number}</span>
+                <div className="landing-team-card-info">
+                  <h3>{member.name}</h3>
+                  <div className="landing-team-card-details">
+                    <p><span>NGÀNH</span><strong>CÔNG NGHỆ THÔNG TIN</strong></p>
+                    <p><span>KHÓA / HỆ</span><strong>65CĐ · CAO ĐẲNG</strong></p>
+                    <p><span>MÃ SINH VIÊN</span><strong>{member.studentId}</strong></p>
+                  </div>
+                  <p className="landing-team-card-responsibility">{member.responsibility}</p>
+                </div>
               </article>
             ))}
           </div>
@@ -586,10 +607,10 @@ export function LandingPage() {
         <PixelTransition variant="cta" />
 
         <section id="lien-he" className="landing-cta">
-          <p className="landing-eyebrow">[ YOUR NEXT STEP ]</p>
+          <p className="landing-eyebrow">[ TRẢI NGHIỆM STUDYHUB ]</p>
           <h2>SẴN SÀNG<br />BẮT ĐẦU CHƯA?</h2>
           <Link href="/dang-nhap" className="landing-primary-action">
-            ĐẾN VỚI ÔNTIN <ArrowRight aria-hidden="true" />
+            TRẢI NGHIỆM STUDYHUB <ArrowRight aria-hidden="true" />
           </Link>
         </section>
       </main>
@@ -597,10 +618,13 @@ export function LandingPage() {
       <footer className="landing-footer">
         <Link href="/" className="landing-brand">
           <span className="landing-brand-mark"><GraduationCap aria-hidden="true" /></span>
-          <span>ÔNTIN<span className="landing-brand-period">.</span></span>
+          <span>STUDYHUB<span className="landing-brand-period">.</span></span>
         </Link>
-        <p>KHÔNG GIAN ÔN LUYỆN TIN HỌC</p>
-        <Link href="/dang-nhap" className="landing-footer-login">ĐĂNG NHẬP <ArrowRight aria-hidden="true" /></Link>
+        <div className="landing-footer-details">
+          <p>ĐỒ ÁN TỐT NGHIỆP - KHOA CNTT - TRƯỜNG CAO ĐẲNG VMU</p>
+          <p>Nhóm sinh viên thực hiện: WEB DEVELOPER | Khóa học 2025 - 2027</p>
+          <p>Liên hệ hỗ trợ / Bản quyền © 2026.</p>
+        </div>
       </footer>
     </div>
   );

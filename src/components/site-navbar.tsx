@@ -284,7 +284,7 @@ export function SiteNavbar() {
               <GraduationCap className="h-5 w-5" strokeWidth={2.5} />
             </span>
             <span className="text-lg font-black tracking-tight text-white">
-              Ôn<span className="text-gradient">Tin</span>
+              Study<span className="text-gradient">Hub</span>
             </span>
           </Link>
 

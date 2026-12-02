@@ -24,7 +24,7 @@ const COPY: Record<AuthMode, { title: string; description: string; action: strin
     action: "Đăng nhập",
   },
   register: {
-    title: "Tạo tài khoản ÔnTin",
+    title: "Tạo tài khoản StudyHub",
     description: "Lưu lịch sử làm bài và cá nhân hóa kế hoạch ôn tập.",
     action: "Tạo tài khoản",
   },
@@ -173,9 +173,9 @@ export function AuthForm({
             <span className="auth-login-orbit auth-login-orbit-inner" />
             <span className="auth-login-orbit-dot" />
           </div>
-          <Link href="/" aria-label="ÔnTin - Trang chủ" className="auth-login-brand">
+          <Link href="/" aria-label="StudyHub - Trang chủ" className="auth-login-brand">
             <span className="auth-login-brand-mark"><GraduationCap aria-hidden="true" /></span>
-            <span>ÔNTIN<span>.</span></span>
+            <span>STUDYHUB<span>.</span></span>
           </Link>
 
           <div className="auth-login-story">
@@ -215,7 +215,7 @@ export function AuthForm({
             <Link href="/">TRANG CHỦ <ArrowRight aria-hidden="true" /></Link>
           </div>
         )}
-        {mode !== "login" && <p className="text-xs font-bold tracking-[0.2em] text-cyan-300 uppercase">ÔnTin · Tài khoản</p>}
+        {mode !== "login" && <p className="text-xs font-bold tracking-[0.2em] text-cyan-300 uppercase">StudyHub · Tài khoản</p>}
         <h1 className={mode === "login" ? "auth-login-title" : "mt-3 text-3xl font-black text-white"}>{copy.title}</h1>
         <p className={mode === "login" ? "auth-login-subtitle" : "mt-2 text-sm leading-6 text-slate-400"}>{copy.description}</p>
         {mode === "login" && (

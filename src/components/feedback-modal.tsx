@@ -66,7 +66,7 @@ export function FeedbackModal() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 id="feedback-title" className="text-xl font-black text-white">Gửi phản hồi</h2>
-                <p className="mt-1 text-sm text-slate-400">Ý kiến của bạn giúp ÔnTin tốt hơn.</p>
+                <p className="mt-1 text-sm text-slate-400">Ý kiến của bạn giúp StudyHub tốt hơn.</p>
               </div>
               <button type="button" onClick={() => setOpen(false)} disabled={busy} aria-label="Đóng" className="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white">
                 <X className="h-5 w-5" />
