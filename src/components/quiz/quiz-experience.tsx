@@ -504,8 +504,6 @@ export function QuizExperience({
     }
     return (
       <div className="relative mx-auto max-w-2xl px-4 pt-28 pb-24 sm:px-6 lg:pt-36">
-        <div className="pointer-events-none absolute top-10 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full blur-[110px]" style={{ background: `${config.colorFrom}26` }} />
-
         {onBackToCatalog && (
           <button
             type="button"
@@ -551,11 +549,7 @@ export function QuizExperience({
                   type="button"
                   onClick={() => setActiveMode("study")}
                   aria-pressed={isStudy}
-                  className={`rounded-2xl border p-4 text-left transition-colors ${
-                    isStudy
-                      ? "border-cyan-300/50 bg-cyan-300/10"
-                      : "border-white/10 bg-white/[0.03] hover:bg-white/[0.06]"
-                  }`}
+                  className="atelier-quiz-choice rounded-2xl border p-4 text-left transition-colors"
                 >
                   <span className="flex items-center gap-2 font-black text-white">
                     <BookOpenCheck className="h-4 w-4 text-cyan-300" />
@@ -569,11 +563,7 @@ export function QuizExperience({
                   type="button"
                   onClick={() => setActiveMode("practice")}
                   aria-pressed={!isStudy}
-                  className={`rounded-2xl border p-4 text-left transition-colors ${
-                    !isStudy
-                      ? "border-violet-300/50 bg-violet-300/10"
-                      : "border-white/10 bg-white/[0.03] hover:bg-white/[0.06]"
-                  }`}
+                  className="atelier-quiz-choice rounded-2xl border p-4 text-left transition-colors"
                 >
                   <span className="flex items-center gap-2 font-black text-white">
                     <ListChecks className="h-4 w-4 text-violet-300" />
@@ -591,7 +581,7 @@ export function QuizExperience({
             <ul className="mt-6 space-y-3 text-sm text-slate-300">
               <li className="flex items-center gap-3">
                 <ListChecks className="h-4.5 w-4.5 shrink-0 text-cyan-300" />
-                <span><b className="text-white">{examCount} câu</b> trộn ngẫu nhiên từ 6 chuyên đề, gồm cơ bản và nâng cao</span>
+                <span><b className="text-white">{examCount} câu</b> trộn ngẫu nhiên từ ngân hàng của môn học đã chọn</span>
               </li>
               <li className="flex items-center gap-3">
                 <AlarmClock className="h-4.5 w-4.5 shrink-0 text-violet-300" />
@@ -616,16 +606,9 @@ export function QuizExperience({
                     <button
                       key={n}
                       onClick={() => setSelectedCount(n)}
-                      className={`rounded-xl px-5 py-3 text-sm font-bold transition-all ${
-                        active
-                          ? "text-ink-950"
-                          : "border border-white/12 text-slate-300 hover:border-white/30"
-                      }`}
-                      style={
-                        active
-                          ? { background: `linear-gradient(90deg, ${config.colorFrom}, ${config.colorTo})` }
-                          : undefined
-                      }
+                      type="button"
+                      aria-pressed={active}
+                      className="atelier-topic-filter rounded-xl px-5 py-3 text-sm font-bold transition-all"
                     >
                       {isAll ? `Tất cả (${n})` : `${n} câu`}
                     </button>
@@ -650,7 +633,7 @@ export function QuizExperience({
           <button
             onClick={startQuiz}
             disabled={loading}
-            className="mt-7 flex w-full items-center justify-center gap-2.5 rounded-2xl bg-cyan-300 px-6 py-4 text-base font-black text-ink-950 transition-all hover:brightness-110 disabled:opacity-60"
+            className="atelier-page-primary mt-7 flex w-full items-center justify-center gap-2.5 rounded-2xl px-6 py-4 text-base transition-all disabled:opacity-60"
           >
             {loading ? (
               <>
@@ -685,8 +668,8 @@ export function QuizExperience({
             <span
               className="grid h-10 w-10 shrink-0 place-items-center rounded-xl"
               style={{
-                background: `linear-gradient(135deg, ${config.colorFrom}33, ${config.colorTo}22)`,
-                color: config.colorFrom,
+                background: "var(--dash-paper-deep)",
+                color: "var(--dash-blue)",
               }}
             >
               <ListChecks className="h-5 w-5" />
@@ -729,7 +712,7 @@ export function QuizExperience({
               onClick={() => setConfirmOpen(true)}
               disabled={submitting}
               className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-black text-ink-950 transition-all hover:brightness-110 disabled:opacity-60"
-              style={{ background: `linear-gradient(90deg, ${config.colorFrom}, ${config.colorTo})` }}
+              style={{ background: "var(--dash-blue)", color: "var(--dash-paper)" }}
             >
               {submitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" strokeWidth={2.6} />}
               {isExam ? "Nộp bài" : "Hoàn thành"}
@@ -752,7 +735,7 @@ export function QuizExperience({
               className="h-full rounded-full transition-all duration-300"
               style={{
                 width: `${(answeredCount / questions.length) * 100}%`,
-                background: `linear-gradient(90deg, ${config.colorFrom}, ${config.colorTo})`,
+                background: "var(--dash-orange)",
               }}
             />
           </div>
@@ -783,7 +766,7 @@ export function QuizExperience({
               <div className="flex items-center gap-3">
                 <span
                   className="grid h-10 w-10 place-items-center rounded-xl text-sm font-black text-ink-950"
-                  style={{ background: `linear-gradient(135deg, ${config.colorFrom}, ${config.colorTo})` }}
+                  style={{ background: "var(--dash-blue)", color: "var(--dash-paper)" }}
                 >
                   {String(current + 1).padStart(2, "0")}
                 </span>
@@ -802,7 +785,7 @@ export function QuizExperience({
                 aria-pressed={markedForReview[current]}
                 className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition-colors ${
                   markedForReview[current]
-                    ? "border-violet-400/40 bg-violet-400/15 text-violet-200"
+                    ? "atelier-status-neutral"
                     : "border-white/10 text-slate-400 hover:bg-white/5 hover:text-white"
                 }`}
               >
@@ -813,7 +796,7 @@ export function QuizExperience({
             <h2 className="mt-5 text-lg leading-relaxed font-extrabold text-white sm:text-xl">
               {q.content}
             </h2>
-            <span className={`mt-3 inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold ${q.difficulty === "advanced" ? "bg-violet-300/10 text-violet-200" : "bg-cyan-300/10 text-cyan-200"}`}>
+            <span className={`mt-3 inline-flex rounded-full border px-2.5 py-1 text-[11px] font-bold ${q.difficulty === "advanced" ? "atelier-status-warning" : "atelier-status-neutral"}`}>
               {q.difficulty === "advanced" ? "Nâng cao" : "Cơ bản"}
             </span>
 
@@ -830,19 +813,19 @@ export function QuizExperience({
                     disabled={revealed}
                     className={`group flex min-h-14 items-center gap-3.5 rounded-xl border px-4 py-3.5 text-left text-sm transition-all sm:text-base ${
                       correct
-                        ? "border-emerald-400/50 bg-emerald-400/10 font-semibold text-emerald-100"
+                        ? "atelier-status-success font-semibold"
                         : wrongSelection
-                          ? "border-rose-400/50 bg-rose-400/10 font-semibold text-rose-100"
+                            ? "atelier-status-danger font-semibold"
                           : active
-                            ? "font-semibold text-white"
+                              ? "atelier-answer-option font-semibold"
                             : "border-white/10 text-slate-300 hover:border-white/25 hover:bg-white/[0.03]"
                     }`}
                     style={
                       active && !revealed
                         ? {
-                            borderColor: `${config.colorFrom}99`,
-                            background: `linear-gradient(90deg, ${config.colorFrom}1f, ${config.colorTo}14)`,
-                            boxShadow: `0 0 0 1px ${config.colorFrom}55`,
+                              borderColor: "var(--dash-orange)",
+                              background: "var(--dash-paper-deep)",
+                              boxShadow: "0 0 0 1px var(--dash-orange)",
                           }
                         : undefined
                     }
@@ -853,7 +836,7 @@ export function QuizExperience({
                       }`}
                       style={
                         active && !revealed
-                          ? { background: `linear-gradient(135deg, ${config.colorFrom}, ${config.colorTo})`, borderColor: "transparent" }
+                          ? { background: "var(--dash-blue)", color: "var(--dash-paper)", borderColor: "var(--dash-blue)" }
                           : undefined
                       }
                     >
@@ -869,7 +852,7 @@ export function QuizExperience({
               answers[current] !== null &&
               q.correctIndex !== undefined &&
               q.explanation !== undefined && (
-              <div className="mt-5 rounded-2xl border border-cyan-300/20 bg-cyan-300/5 p-4 sm:p-5">
+              <div className="atelier-status-neutral mt-5 rounded-2xl border p-4 sm:p-5">
                 <p className="flex items-center gap-2 text-sm font-black text-cyan-200">
                   <Lightbulb className="h-4 w-4" />
                   Đáp án và giải thích
@@ -896,7 +879,7 @@ export function QuizExperience({
                 <button
                   onClick={() => setConfirmOpen(true)}
                   className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-black text-ink-950 transition-all hover:brightness-110"
-                  style={{ background: `linear-gradient(90deg, ${config.colorFrom}, ${config.colorTo})` }}
+                  style={{ background: "var(--dash-blue)", color: "var(--dash-paper)" }}
                 >
                   {isExam ? "Nộp bài" : "Hoàn thành"} <Send className="h-4 w-4" strokeWidth={2.6} />
                 </button>
@@ -904,7 +887,7 @@ export function QuizExperience({
                 <button
                   onClick={() => goTo(current + 1)}
                   className="inline-flex items-center gap-1.5 rounded-xl px-5 py-2.5 text-sm font-black text-ink-950 transition-all hover:brightness-110"
-                  style={{ background: `linear-gradient(90deg, ${config.colorFrom}, ${config.colorTo})` }}
+                  style={{ background: "var(--dash-blue)", color: "var(--dash-paper)" }}
                 >
                   Câu tiếp <ChevronRight className="h-4 w-4" strokeWidth={2.5} />
                 </button>
@@ -927,7 +910,7 @@ export function QuizExperience({
           </div>
           <div className="mb-3 flex flex-wrap gap-x-4 gap-y-2 px-1 text-[11px] font-semibold text-slate-500">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-sm" style={{ background: config.colorFrom }} />
+              <span className="h-2.5 w-2.5 rounded-sm" style={{ background: "var(--dash-blue)" }} />
               Đã trả lời
             </span>
             <span className="inline-flex items-center gap-1.5">
@@ -935,7 +918,7 @@ export function QuizExperience({
               Chưa làm
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Bookmark className="h-3 w-3 text-violet-300" />
+              <Bookmark className="h-3 w-3 text-slate-500" />
               Cần xem lại
             </span>
           </div>
@@ -952,12 +935,12 @@ export function QuizExperience({
                   aria-current={isCurrent ? "step" : undefined}
                   className={`relative grid h-11 place-items-center rounded-lg text-xs font-black transition-all ${
                     marked
-                      ? "bg-violet-400/20 text-violet-200 hover:bg-violet-400/30"
+                      ? "atelier-status-neutral"
                       : answered
                         ? "text-ink-950"
                         : "border border-white/10 text-slate-400 hover:border-white/30 hover:text-white"
-                  } ${isCurrent ? "ring-2 ring-white ring-offset-2 ring-offset-ink-950" : ""}`}
-                  style={answered && !marked ? { background: `linear-gradient(135deg, ${config.colorFrom}, ${config.colorTo})` } : undefined}
+                  } ${isCurrent ? "ring-2 ring-[var(--dash-orange)] ring-offset-2 ring-offset-[var(--dash-panel)]" : ""}`}
+                  style={answered && !marked ? { background: "var(--dash-blue)", color: "var(--dash-paper)" } : undefined}
                 >
                   {i + 1}
                   {marked && <Bookmark className="absolute -top-1 -right-1 h-3.5 w-3.5 rounded-full bg-ink-900 p-0.5 text-violet-300" fill="currentColor" />}
@@ -970,7 +953,7 @@ export function QuizExperience({
                 onClick={() => setConfirmOpen(true)}
                 disabled={submitting}
                 className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-black text-ink-950 transition hover:brightness-110 disabled:opacity-60"
-                style={{ background: `linear-gradient(90deg, ${config.colorFrom}, ${config.colorTo})` }}
+                style={{ background: "var(--dash-orange)", color: "var(--dash-paper)" }}
               >
                 <Send className="h-4 w-4" />
                 {isExam ? "Hoàn thành & nộp bài" : "Hoàn thành buổi ôn"}
@@ -1026,7 +1009,7 @@ export function QuizExperience({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4 backdrop-blur-sm"
+              className="atelier-review-backdrop fixed inset-0 z-50 grid place-items-center p-4 backdrop-blur-sm"
               onClick={() => setConfirmOpen(false)}
             >
               <motion.div
@@ -1035,7 +1018,7 @@ export function QuizExperience({
                 exit={{ scale: 0.95, opacity: 0 }}
                 transition={{ type: "spring", stiffness: 380, damping: 30 }}
                 onClick={(e) => e.stopPropagation()}
-                className="glass w-full max-w-md rounded-3xl bg-ink-900/90 p-7"
+                className="atelier-review-dialog glass w-full max-w-md rounded-3xl p-7"
               >
                 <h3 className="text-xl font-black text-white">
                   {isExam ? "Nộp bài ngay?" : "Hoàn thành buổi ôn?"}
@@ -1066,8 +1049,7 @@ export function QuizExperience({
                   <button
                     onClick={doSubmit}
                     disabled={submitting}
-                    className="flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-black text-ink-950 transition-all hover:brightness-110 disabled:opacity-60"
-                    style={{ background: `linear-gradient(90deg, ${config.colorFrom}, ${config.colorTo})` }}
+                    className="atelier-page-primary flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-black disabled:opacity-60"
                   >
                     {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" strokeWidth={2.6} />}
                     {isExam ? "Nộp bài" : "Hoàn thành"}
@@ -1084,7 +1066,7 @@ export function QuizExperience({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4 backdrop-blur-sm"
+              className="atelier-review-backdrop fixed inset-0 z-50 grid place-items-center p-4 backdrop-blur-sm"
               onClick={() => !pausing && setPauseConfirmOpen(false)}
             >
               <motion.div
@@ -1092,7 +1074,7 @@ export function QuizExperience({
                 animate={{ scale: 1, opacity: 1, y: 0 }}
                 exit={{ scale: 0.95, opacity: 0 }}
                 onClick={(event) => event.stopPropagation()}
-                className="glass w-full max-w-md rounded-3xl bg-ink-900/90 p-7"
+                className="atelier-review-dialog glass w-full max-w-md rounded-3xl p-7"
               >
                 <h3 className="text-xl font-black text-white">Tạm dừng bài thi?</h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-400">
@@ -1111,7 +1093,7 @@ export function QuizExperience({
                     type="button"
                     onClick={() => void pauseExam()}
                     disabled={pausing}
-                    className="flex items-center justify-center gap-2 rounded-xl bg-cyan-300 px-4 py-3 text-sm font-black text-ink-950 disabled:opacity-60"
+                    className="atelier-page-primary flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-black disabled:opacity-60"
                   >
                     {pausing && <Loader2 className="h-4 w-4 animate-spin" />}
                     {pausing ? "Đang lưu..." : "Tạm dừng"}
@@ -1171,14 +1153,9 @@ export function QuizExperience({
         transition={{ duration: 0.6 }}
         className="glass rounded-[2rem] p-7 text-center sm:p-10"
       >
-        {error && <p role="alert" className="mb-5 rounded-xl border border-amber-300/25 bg-amber-300/10 px-4 py-3 text-left text-sm text-amber-100">{error}</p>}
+        {error && <p role="alert" className="atelier-status-warning mb-5 rounded-xl border px-4 py-3 text-left text-sm">{error}</p>}
         <span
-          className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold tracking-wider uppercase"
-          style={{
-            background: `linear-gradient(90deg, ${config.colorFrom}22, ${config.colorTo}22)`,
-            color: config.colorFrom,
-            border: `1px solid ${config.colorFrom}44`,
-          }}
+          className="atelier-topic-tag inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold tracking-wider uppercase"
         >
           <Trophy className="h-3.5 w-3.5" />
           Kết quả · {config.topicName}
@@ -1187,7 +1164,7 @@ export function QuizExperience({
         {isExam ? (
           <>
             <div className="mt-7">
-              <ScoreRing percent={percent} colorFrom={config.colorFrom} colorTo={config.colorTo} />
+              <ScoreRing percent={percent} />
             </div>
             {wrongCount + unansweredCount === 0 && (
               <p className="mx-auto mt-4 max-w-xl text-sm text-emerald-200">
@@ -1240,17 +1217,17 @@ export function QuizExperience({
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           {reviewUrl && wrongCount + unansweredCount > 0 && (
-            <Link href={reviewUrl} className="inline-flex items-center gap-2 rounded-full bg-rose-300 px-6 py-3 text-sm font-black text-ink-950 transition hover:brightness-110">
+            <Link href={reviewUrl} className="atelier-status-danger inline-flex items-center gap-2 rounded-full border px-6 py-3 text-sm font-black transition">
               <RotateCcw className="h-4 w-4" /> Luyện câu sai
             </Link>
           )}
           {markedReviewUrl && result.results.some((item) => item.markedForReview) && (
-            <Link href={markedReviewUrl} className="inline-flex items-center gap-2 rounded-full border border-violet-300/30 bg-violet-300/10 px-6 py-3 text-sm font-black text-violet-100 transition hover:bg-violet-300/20">
+            <Link href={markedReviewUrl} className="atelier-status-neutral inline-flex items-center gap-2 rounded-full border px-6 py-3 text-sm font-black transition">
               <Bookmark className="h-4 w-4" /> Luyện câu đã đánh dấu
             </Link>
           )}
           {config.topicId && (
-            <Link href={`/luyen-thi/${config.topicId}`} className="inline-flex items-center gap-2 rounded-full border border-cyan-300/30 bg-cyan-300/10 px-6 py-3 text-sm font-bold text-cyan-100 transition hover:bg-cyan-300/20">
+            <Link href={`/luyen-thi/${config.topicId}`} className="atelier-status-neutral inline-flex items-center gap-2 rounded-full border px-6 py-3 text-sm font-bold transition">
               Ôn chủ đề liên quan
             </Link>
           )}
@@ -1259,11 +1236,7 @@ export function QuizExperience({
           </a>
           <button
             onClick={() => setPhase("setup")}
-            className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-black text-ink-950 transition-all hover:brightness-110"
-            style={{
-              background: `linear-gradient(90deg, ${config.colorFrom}, ${config.colorTo})`,
-              boxShadow: `0 14px 36px -12px ${config.colorFrom}80`,
-            }}
+            className="atelier-page-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-black transition-all"
           >
             <RotateCcw className="h-4 w-4" strokeWidth={2.6} />
             {isExam ? "Thi lại đề này" : "Làm lượt mới"}
@@ -1278,7 +1251,7 @@ export function QuizExperience({
             href="/lich-su"
             className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10"
           >
-            <History className="h-4 w-4 text-cyan-300" />
+            <History className="h-4 w-4" />
             Xem lịch sử thi thử
           </Link>}
           <Link
@@ -1291,7 +1264,7 @@ export function QuizExperience({
             }}
             className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10"
           >
-            <House className="h-4 w-4 text-cyan-300" />
+            <House className="h-4 w-4" />
             Về trang chủ
           </Link>
         </div>

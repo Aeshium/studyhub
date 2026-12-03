@@ -3,10 +3,18 @@ import { StudentAssignments } from "@/components/student-assignments";
 import { AtelierPageFrame } from "@/components/atelier-page-frame";
 
 export const metadata: Metadata = { title: "Bài tập" };
-export default function AssignmentsPage() {
+export default async function AssignmentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const params = await searchParams;
+  const subjectId = typeof params.subjectId === "string" ? params.subjectId : undefined;
+  const skillId = typeof params.skillId === "string" ? params.skillId : undefined;
+
   return (
     <AtelierPageFrame>
-      <StudentAssignments />
+      <StudentAssignments initialSubjectId={subjectId} initialSkillId={skillId} />
     </AtelierPageFrame>
   );
 }

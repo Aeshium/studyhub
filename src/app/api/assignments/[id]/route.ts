@@ -20,6 +20,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const [assignment] = await db
     .select({
       id: assignments.id,
+      subjectId: assignments.subjectId,
+      skillId: assignments.skillId,
       title: assignments.title,
       description: assignments.description,
       dueAt: assignments.dueAt,

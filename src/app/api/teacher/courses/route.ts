@@ -16,6 +16,7 @@ import {
 import { getCurrentUser } from "@/lib/auth";
 import { getLessonQuestionIds, hasNestedLessonQuestionBlocks } from "@/lib/lesson-content";
 import { ASSIGNMENT_QUESTION_TYPES } from "@/lib/assignment-questions";
+import { getAssignmentSkill, getSubject } from "@/lib/subjects";
 
 export const dynamic = "force-dynamic";
 
@@ -109,9 +110,11 @@ function parseCustomQuestions(value: unknown): CustomQuestionInput[] | null {
           ? normalizedOptions.length === 4 && resolvedCorrectAnswers.length >= 2 && acceptedAnswers.length === 0
           : type === "true_false"
             ? normalizedOptions.length === 2 && normalizedOptions[0] === "Đúng" && normalizedOptions[1] === "Sai" && resolvedCorrectAnswers.length === 1 && acceptedAnswers.length === 0
-            : normalizedOptions.length === 0 && acceptedAnswers.length >= 1 && acceptedAnswers.length <= 20 &&
-              acceptedAnswers.every((answer) => typeof answer === "string" && answer.trim().length > 0 && answer.length <= 200) &&
-              resolvedCorrectAnswers.length === 0;
+            : type === "short_answer"
+              ? normalizedOptions.length === 0 && acceptedAnswers.length >= 1 && acceptedAnswers.length <= 20 &&
+                  acceptedAnswers.every((answer) => typeof answer === "string" && answer.trim().length > 0 && answer.length <= 200) &&
+                  resolvedCorrectAnswers.length === 0
+              : normalizedOptions.length === 0 && acceptedAnswers.length === 0 && resolvedCorrectAnswers.length === 0;
     if (!validByType) return null;
     parsed.push({
       content: content.trim(),
@@ -283,6 +286,8 @@ export async function POST(request: NextRequest) {
     customQuestions?: unknown;
     durationSec?: unknown;
     dueAt?: unknown;
+    subjectId?: unknown;
+    skillId?: unknown;
     category?: unknown;
     solutionDisplay?: unknown;
   };
@@ -383,6 +388,9 @@ export async function POST(request: NextRequest) {
     const questionIds = parseQuestionIds(body.questionIds);
     const customQuestions = parseCustomQuestions(body.customQuestions);
     const durationSec = body.durationSec === undefined ? 1800 : Number(body.durationSec);
+    const subjectId = body.subjectId === undefined ? "tin-hoc" : typeof body.subjectId === "string" ? body.subjectId : null;
+    const skillId = body.skillId === undefined ? "" : typeof body.skillId === "string" ? body.skillId : null;
+    const skill = skillId ? getAssignmentSkill(skillId) : null;
     const category = body.category === undefined ? "chapter" : body.category;
     const solutionDisplay = body.solutionDisplay === undefined ? "after_submit" : body.solutionDisplay;
     const isPublished = body.isPublished === undefined ? false : body.isPublished;
@@ -392,13 +400,17 @@ export async function POST(request: NextRequest) {
       questionIds.length + customQuestions.length < 1 ||
       questionIds.length + customQuestions.length > 100 ||
       !Number.isInteger(durationSec) ||
-      durationSec < 60 ||
+      durationSec < 0 ||
       durationSec > 7200 ||
+      !subjectId ||
+      !getSubject(subjectId) ||
+      skillId === null ||
+      (skillId !== "" && (!skill || skill.subjectId !== subjectId)) ||
       typeof isPublished !== "boolean" ||
       !["chapter", "comprehensive"].includes(category as string) ||
       !["after_submit", "immediate"].includes(solutionDisplay as string)
     ) {
-      return NextResponse.json({ error: "Bài thi cần 1–100 câu hỏi và thời gian 1–120 phút." }, { status: 400 });
+      return NextResponse.json({ error: "Bài tập cần 1–100 câu hỏi và thời gian 1–120 phút hoặc không giới hạn." }, { status: 400 });
     }
     const bankQuestions = questionIds.length
       ? await db.select().from(questions).where(inArray(questions.id, questionIds))
@@ -408,6 +420,8 @@ export async function POST(request: NextRequest) {
       const [assignment] = await tx.insert(assignments)
         .values({
           courseId,
+          subjectId,
+          skillId,
           title,
           description,
           dueAt,
@@ -461,6 +475,8 @@ export async function PATCH(request: NextRequest) {
     content?: unknown;
     isPublished?: unknown;
     dueAt?: unknown;
+    subjectId?: unknown;
+    skillId?: unknown;
     questionIds?: unknown;
     customQuestions?: unknown;
     durationSec?: unknown;
@@ -556,13 +572,18 @@ export async function PATCH(request: NextRequest) {
     }
   }
   const durationSec = body.durationSec === undefined ? currentAssignment.durationSec : Number(body.durationSec);
+  const subjectId = body.subjectId === undefined ? currentAssignment.subjectId : typeof body.subjectId === "string" ? body.subjectId : null;
+  const skillId = body.skillId === undefined ? currentAssignment.skillId : typeof body.skillId === "string" ? body.skillId : null;
+  const skill = skillId ? getAssignmentSkill(skillId) : null;
   const category = body.category === undefined ? currentAssignment.category : body.category;
   const solutionDisplay = body.solutionDisplay === undefined ? currentAssignment.solutionDisplay : body.solutionDisplay;
   if (
-    !Number.isInteger(durationSec) || durationSec < 60 || durationSec > 7200 ||
+    !Number.isInteger(durationSec) || durationSec < 0 || durationSec > 7200 ||
+    !subjectId || !getSubject(subjectId) || skillId === null ||
+    (skillId !== "" && (!skill || skill.subjectId !== subjectId)) ||
     !["chapter", "comprehensive"].includes(category as string) ||
     !["after_submit", "immediate"].includes(solutionDisplay as string)
-  ) return NextResponse.json({ error: "Cài đặt bài tập không hợp lệ." }, { status: 400 });
+  ) return NextResponse.json({ error: "Cài đặt bài tập hoặc phân loại môn học không hợp lệ." }, { status: 400 });
 
   const updatingQuestions = body.questionIds !== undefined || body.customQuestions !== undefined;
   if (updatingQuestions) {
@@ -593,6 +614,8 @@ export async function PATCH(request: NextRequest) {
         description,
         dueAt,
         durationSec,
+        subjectId,
+        skillId,
         category: category as string,
         solutionDisplay: solutionDisplay as string,
         ...(publishUpdate === undefined ? {} : { isPublished: publishUpdate }),

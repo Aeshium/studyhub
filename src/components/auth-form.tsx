@@ -57,6 +57,7 @@ export function AuthForm({
   const [busy, setBusy] = useState(false);
   const [googleLoginError, setGoogleLoginError] = useState("");
   const copy = COPY[mode];
+  const usesLoginShell = true;
 
   async function signInWithGoogle() {
     setBusy(true);
@@ -162,11 +163,11 @@ export function AuthForm({
   }
 
   return (
-    <main className={mode === "login"
-      ? "auth-login-page"
+    <main className={usesLoginShell
+      ? `auth-login-page${mode === "register" ? " auth-register-page" : ""}`
       : "mx-auto flex min-h-[75vh] max-w-lg items-center px-4 pt-24 pb-16"
     }>
-      {mode === "login" && (
+      {usesLoginShell && (
         <aside className="auth-login-aside">
           <div className="auth-login-art" aria-hidden="true">
             <span className="auth-login-orbit auth-login-orbit-outer" />
@@ -179,15 +180,15 @@ export function AuthForm({
           </Link>
 
           <div className="auth-login-story">
-            <p className="auth-login-kicker">[ KHÔNG GIAN ÔN LUYỆN TIN HỌC ]</p>
+            <p className="auth-login-kicker">[ KHÔNG GIAN ÔN LUYỆN ĐA MÔN ]</p>
             <h2>
               HỌC VỮNG<br />
               HÔM NAY.<br />
               <span>TỰ TIN<br />NGÀY MAI.</span>
             </h2>
             <p className="auth-login-description">
-              Ôn tập theo chuyên đề, luyện đề có tính giờ và hiểu rõ từng đáp án
-              trên hành trình chinh phục môn Tin học.
+              Ôn tập theo chuyên đề, luyện đề có tính giờ và theo dõi tiến trình
+              học tập ở từng môn.
             </p>
 
             <div className="auth-login-steps">
@@ -201,23 +202,23 @@ export function AuthForm({
         </aside>
       )}
 
-      <div className={mode === "login"
+      <div className={usesLoginShell
         ? "auth-login-main"
         : "w-full"
       }>
-      <section className={mode === "login"
+      <section className={usesLoginShell
         ? "auth-login-card"
         : "w-full rounded-3xl border border-white/10 bg-ink-900/80 p-6 shadow-2xl shadow-black/20 sm:p-9"
       }>
-        {mode === "login" && (
+        {usesLoginShell && (
           <div className="auth-login-card-top">
             <span>[ KHU VỰC THÀNH VIÊN ]</span>
             <Link href="/">TRANG CHỦ <ArrowRight aria-hidden="true" /></Link>
           </div>
         )}
-        {mode !== "login" && <p className="text-xs font-bold tracking-[0.2em] text-cyan-300 uppercase">StudyHub · Tài khoản</p>}
-        <h1 className={mode === "login" ? "auth-login-title" : "mt-3 text-3xl font-black text-white"}>{copy.title}</h1>
-        <p className={mode === "login" ? "auth-login-subtitle" : "mt-2 text-sm leading-6 text-slate-400"}>{copy.description}</p>
+        {!usesLoginShell && <p className="text-xs font-bold tracking-[0.2em] text-cyan-300 uppercase">StudyHub · Tài khoản</p>}
+        <h1 className={usesLoginShell ? "auth-login-title" : "mt-3 text-3xl font-black text-white"}>{copy.title}</h1>
+        <p className={usesLoginShell ? "auth-login-subtitle" : "mt-2 text-sm leading-6 text-slate-400"}>{copy.description}</p>
         {mode === "login" && (
           <div className="auth-login-options">
             <button
@@ -253,12 +254,12 @@ export function AuthForm({
             </div>
           </div>
         )}
-        <form className={mode === "login" ? "auth-login-form" : "mt-7 space-y-4"} onSubmit={submit}>
+        <form className={usesLoginShell ? "auth-login-form" : "mt-7 space-y-4"} onSubmit={submit}>
           {mode === "register" && (
             <Field label="Tên hiển thị" name="name" autoComplete="name" required minLength={2} maxLength={80} />
           )}
           {mode !== "reset" && (
-            <Field label="Email" name="email" type="email" autoComplete="email" required loginStyle={mode === "login"} />
+            <Field label="Email" name="email" type="email" autoComplete="email" required loginStyle={usesLoginShell} />
           )}
           {(mode === "login" || mode === "register" || mode === "reset") && (
             <PasswordField
@@ -268,7 +269,7 @@ export function AuthForm({
               required
               minLength={mode === "login" ? undefined : 5}
               maxLength={mode === "login" ? undefined : 20}
-              loginStyle={mode === "login"}
+              loginStyle={usesLoginShell}
             />
           )}
           {(mode === "register" || mode === "reset") && (
@@ -279,6 +280,7 @@ export function AuthForm({
               required
               minLength={5}
               maxLength={20}
+              loginStyle={usesLoginShell}
             />
           )}
           {(mode === "register" || mode === "reset") && (
@@ -286,16 +288,16 @@ export function AuthForm({
               Mật khẩu gồm 5–20 ký tự, có ít nhất một chữ hoa, một số và một ký tự đặc biệt.
             </p>
           )}
-          {error && <p role="alert" className={mode === "login" ? "auth-login-error" : "rounded-xl border border-rose-400/20 bg-rose-400/10 p-3 text-sm text-rose-200"}>{error}</p>}
-          {notice && <p role="status" className="rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-3 text-sm text-emerald-200">{notice}</p>}
+          {error && <p role="alert" className={usesLoginShell ? "auth-login-error" : "rounded-xl border border-rose-400/20 bg-rose-400/10 p-3 text-sm text-rose-200"}>{error}</p>}
+          {notice && <p role="status" className="auth-login-notice">{notice}</p>}
           <button
             disabled={busy}
-            className={mode === "login" ? "auth-login-submit" : "w-full rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 px-5 py-3 font-bold text-ink-950 transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60"}
+            className="auth-login-submit"
           >
             {busy ? "Đang xử lý..." : copy.action}
           </button>
         </form>
-        <div className={mode === "login" ? "auth-login-links" : "mt-6 flex flex-wrap justify-between gap-3 text-sm text-slate-400"}>
+        <div className={usesLoginShell ? "auth-login-links" : "mt-6 flex flex-wrap justify-between gap-3 text-sm text-slate-400"}>
           {mode === "login" && (
             <>
               <Link href="/quen-mat-khau">Quên mật khẩu?</Link>

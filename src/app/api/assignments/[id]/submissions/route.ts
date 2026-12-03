@@ -7,6 +7,7 @@ import {
   assignments,
   courseEnrollments,
   courses,
+  notifications,
 } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { gradeAssignment, isValidAssignmentAnswer } from "@/lib/assignment-questions";
@@ -40,9 +41,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const [assignment] = await db
     .select({
       id: assignments.id,
+      title: assignments.title,
       dueAt: assignments.dueAt,
       durationSec: assignments.durationSec,
       solutionDisplay: assignments.solutionDisplay,
+      teacherId: courses.teacherId,
     })
     .from(assignments)
     .innerJoin(courses, eq(assignments.courseId, courses.id))
@@ -77,6 +80,12 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   ) {
     return NextResponse.json({ error: "Danh sách câu hỏi đã thay đổi. Tải lại bài thi rồi thử lại." }, { status: 409 });
   }
+  if (questions.some((question, index) =>
+    question.questionType === "essay" &&
+    (typeof answers[index] !== "string" || !answers[index].trim())
+  )) {
+    return NextResponse.json({ error: "Hãy nhập câu trả lời cho tất cả câu tự luận trước khi nộp." }, { status: 400 });
+  }
 
   const submittedAt = new Date();
   const result = await db.transaction(async (tx) => {
@@ -95,7 +104,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       .for("update");
     if (!session?.startedAt) return { error: "Không tìm thấy phiên làm bài đang mở." as const };
 
-    const timeLimit = session.startedAt.getTime() + assignment.durationSec * 1000;
+    const timeLimit = assignment.durationSec > 0
+      ? session.startedAt.getTime() + assignment.durationSec * 1000
+      : Number.POSITIVE_INFINITY;
     const deadline = assignment.dueAt?.getTime() ?? Number.POSITIVE_INFINITY;
     const expiresAt = Math.min(timeLimit, deadline);
     if (submittedAt.getTime() > expiresAt + 15_000) {
@@ -110,7 +121,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         content: JSON.stringify(answers),
         score: grading.score,
         submittedAt,
-        gradedAt: submittedAt,
+        gradedAt: grading.requiresManualGrading ? null : submittedAt,
       })
       .where(and(
         eq(assignmentSubmissions.id, session.id),
@@ -121,6 +132,13 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         score: assignmentSubmissions.score,
         submittedAt: assignmentSubmissions.submittedAt,
       });
+    if (grading.requiresManualGrading) {
+      await tx.insert(notifications).values({
+        userId: assignment.teacherId,
+        title: "Bài tự luận mới cần chấm",
+        message: `${user.name} đã nộp bài “${assignment.title}”. Mở trang quản lý giáo viên để xem bài và chấm điểm.`,
+      });
+    }
     return { submission, correctCount, totalQuestions: questions.length };
   });
   if ("error" in result) {
@@ -131,5 +149,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     submittedAt: result.submission?.submittedAt?.toISOString() ?? null,
     correctCount: result.correctCount,
     totalQuestions: result.totalQuestions,
+    awaitingGrade: result.submission?.score === null,
   }, { status: 201 });
 }

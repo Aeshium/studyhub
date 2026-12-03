@@ -4,16 +4,6 @@ import { db } from "@/db";
 import { notifications, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 
-const BACKGROUNDS = new Set([
-  "aurora",
-  "ocean",
-  "sunset",
-  "forest",
-  "rose",
-  "lavender",
-  "midnight",
-]);
-
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Vui lòng đăng nhập." }, { status: 401 });
@@ -28,7 +18,6 @@ export async function PATCH(request: NextRequest) {
     name?: unknown;
     schoolName?: unknown;
     className?: unknown;
-    background?: unknown;
     examDate?: unknown;
   };
   try {
@@ -40,16 +29,12 @@ export async function PATCH(request: NextRequest) {
   const name = typeof body.name === "string" ? body.name.trim() : "";
   const schoolName = typeof body.schoolName === "string" ? body.schoolName.trim() : "";
   const className = typeof body.className === "string" ? body.className.trim() : "";
-  const background = typeof body.background === "string" ? body.background : "";
   const examDateValue = body.examDate;
   if (name.length < 2 || name.length > 80) {
     return NextResponse.json({ error: "Tên cần có từ 2 đến 80 ký tự." }, { status: 400 });
   }
   if (schoolName.length > 120 || className.length > 80) {
     return NextResponse.json({ error: "Tên trường tối đa 120 ký tự, tên lớp tối đa 80 ký tự." }, { status: 400 });
-  }
-  if (!BACKGROUNDS.has(background)) {
-    return NextResponse.json({ error: "Mẫu hình nền không hợp lệ." }, { status: 400 });
   }
   let examDate: Date | null = null;
   if (examDateValue !== null && examDateValue !== "") {
@@ -71,7 +56,6 @@ export async function PATCH(request: NextRequest) {
       name,
       schoolName: schoolName || null,
       className: className || null,
-      background,
       examDate,
     }).where(eq(users.id, user.id));
     if (dateChanged && examDate) {

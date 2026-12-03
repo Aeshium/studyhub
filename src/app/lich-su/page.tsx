@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { listAllAttempts } from "@/lib/queries";
 import { HistoryClient } from "@/components/history-client";
 import { getCurrentUser } from "@/lib/auth";
+import { AtelierPageFrame } from "@/components/atelier-page-frame";
 
 export const dynamic = "force-dynamic";
 
@@ -13,5 +14,9 @@ export const metadata: Metadata = {
 export default async function HistoryPage() {
   const user = await getCurrentUser();
   const attempts = await listAllAttempts(user?.id);
-  return <HistoryClient attempts={attempts} isGuest={!user} userId={user?.id ?? null} />;
+  return (
+    <AtelierPageFrame>
+      <HistoryClient attempts={attempts} isGuest={!user} userId={user?.id ?? null} />
+    </AtelierPageFrame>
+  );
 }

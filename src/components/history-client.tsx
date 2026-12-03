@@ -145,7 +145,7 @@ export function HistoryClient({
         <button
           type="button"
           onClick={clearHistory}
-          className="mt-4 inline-flex items-center gap-2 rounded-xl border border-rose-400/25 bg-rose-400/10 px-4 py-2.5 text-sm font-bold text-rose-200 transition hover:border-rose-300/50 hover:bg-rose-400/15 active:scale-[0.98]"
+          className="atelier-status-danger mt-4 inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold transition active:scale-[0.98]"
         >
           <Trash2 className="h-4 w-4" />
           Xóa sạch lịch sử
@@ -169,7 +169,7 @@ export function HistoryClient({
           </p>
           <Link
             href="/thi-thu"
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-400 to-violet-500 px-6 py-3 text-sm font-black text-ink-950"
+            className="atelier-page-primary mt-6 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-black"
           >
             <Play className="h-4 w-4" strokeWidth={2.6} />
             Thi thử ngay
@@ -180,13 +180,13 @@ export function HistoryClient({
           {guestPausedExam && (
             <div className="glass flex flex-col gap-4 rounded-2xl border border-amber-300/20 p-5 sm:flex-row sm:items-center">
               <div className="min-w-0 flex-1">
-                <span className="rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1 text-xs font-bold text-amber-200">Đang tạm dừng · Guest</span>
+                <span className="atelier-status-warning rounded-full border px-3 py-1 text-xs font-bold">Đang tạm dừng · Guest</span>
                 <h2 className="mt-2 font-black text-white">{getMockExamName(guestPausedExam.examId)}</h2>
                 <p className="mt-1 text-xs text-slate-400">
                   {formatDate(guestPausedExam.pausedAt)} · Đã làm {guestPausedExam.answers.filter((answer) => answer !== null).length}/{guestPausedExam.questions.length} câu · Đã dùng {formatTime(guestPausedExam.elapsedSec)}
                 </p>
               </div>
-              <Link href="/thi-thu?resumeGuest=1" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-300 px-4 py-2.5 text-xs font-black text-ink-950 hover:brightness-110">
+              <Link href="/thi-thu?resumeGuest=1" className="atelier-status-warning inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-black">
                 <Play className="h-4 w-4" /> Tiếp tục làm bài
               </Link>
             </div>
@@ -194,7 +194,7 @@ export function HistoryClient({
           {pausedExams.map((exam) => (
             <div key={exam.id} className="glass flex flex-col gap-4 rounded-2xl border border-amber-300/20 p-5 sm:flex-row sm:items-center">
               <div className="min-w-0 flex-1">
-                <span className="rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1 text-xs font-bold text-amber-200">Đang tạm dừng</span>
+                <span className="atelier-status-warning rounded-full border px-3 py-1 text-xs font-bold">Đang tạm dừng</span>
                 <h2 className="mt-2 font-black text-white">{getMockExamName(exam.examId)}</h2>
                 <p className="mt-1 text-xs text-slate-400">
                   {formatDate(exam.pausedAt)} · Đã làm {exam.answeredCount}/{exam.questionCount} câu · Đã dùng {formatTime(exam.elapsedSec)}
@@ -202,7 +202,7 @@ export function HistoryClient({
               </div>
               <Link
                 href={`/thi-thu?resumeSessionId=${exam.id}`}
-                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-300 px-4 py-2.5 text-xs font-black text-ink-950 hover:brightness-110"
+                className="atelier-status-warning inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-black"
               >
                 <Play className="h-4 w-4" /> Tiếp tục làm bài
               </Link>
@@ -227,43 +227,39 @@ export function HistoryClient({
             : visibleAttempts.map((item) => ({ ...item, reviewItems: undefined, isGuestResult: false as const }))
           ).map((a, i) => {
             const percent = Math.round((a.correctCount / a.totalQuestions) * 100);
-            const c1 = a.topicColorFrom ?? "#22d3ee";
-            const c2 = a.topicColorTo ?? "#a78bfa";
             return (
               <motion.div
                 key={a.id}
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: i * 0.04 }}
-                className="glass flex flex-col gap-4 rounded-2xl p-5 sm:flex-row sm:items-center"
+                className="glass flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:gap-4"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className="rounded-full px-3 py-1 text-xs font-bold"
-                      style={{ background: `${c1}1f`, color: c1, border: `1px solid ${c1}40` }}
+                      className="atelier-topic-tag rounded-full px-3 py-1 text-xs font-bold"
                     >
                       {a.topicName ?? getMockExamName(a.examId)}
                     </span>
                     {a.mode === "exam" ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-violet-400/30 bg-violet-400/10 px-2.5 py-1 text-xs font-bold text-violet-300">
+                      <span className="atelier-status-neutral inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold">
                         <Timer className="h-3 w-3" /> Thi thử
                       </span>
                     ) : a.mode === "study" ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-xs font-bold text-cyan-300">
+                      <span className="atelier-status-neutral inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold">
                         Ôn tập từng câu
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 text-xs font-bold text-emerald-300">
+                      <span className="atelier-status-success inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold">
                         Luyện tập
                       </span>
                     )}
                   </div>
-                  <p className="mt-2 text-xs text-slate-500">{formatDate(a.createdAt)} · {formatTime(a.timeTakenSec)}</p>
+                  <p className="mt-1 text-xs text-slate-500">{formatDate(a.createdAt)} · {formatTime(a.timeTakenSec)}</p>
                 </div>
 
-                {/* Mini progress */}
-                <div className="w-full sm:w-40">
+                <div className="w-full sm:w-36">
                   <div className="flex items-center justify-between text-xs font-bold">
                     <span className="text-slate-400">
                       {a.correctCount}/{a.totalQuestions} câu đúng
@@ -275,7 +271,7 @@ export function HistoryClient({
                   <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/8">
                     <div
                       className="h-full rounded-full"
-                      style={{ width: `${percent}%`, background: `linear-gradient(90deg, ${c1}, ${c2})` }}
+                      style={{ width: `${percent}%`, background: "var(--dash-orange)" }}
                     />
                   </div>
                 </div>
@@ -296,24 +292,18 @@ export function HistoryClient({
                     Xem lại
                   </button>
                 )}
-                {(a.isGuestResult
-                  ? a.reviewItems?.some((result) => !result.isCorrect) === true
-                  : a.totalQuestions > a.correctCount) && (
+                {a.isGuestResult && a.reviewItems?.some((result) => !result.isCorrect) === true && (
                   <Link
-                    href={a.isGuestResult
-                      ? `/on-luyen?guestReviewId=${encodeURIComponent(a.id)}&reviewGroup=incorrect`
-                      : `/on-luyen?reviewAttemptId=${a.id}&reviewGroup=incorrect`}
-                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-rose-300/25 bg-rose-300/10 px-4 py-2.5 text-xs font-black text-rose-100 transition hover:bg-rose-300/20"
+                    href={`/on-luyen?guestReviewId=${encodeURIComponent(a.id)}&reviewGroup=incorrect`}
+                    className="atelier-status-danger inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-black transition"
                   >
                     <RotateCcw className="h-4 w-4" /> Luyện câu sai
                   </Link>
                 )}
-                {a.markedCount > 0 && (
+                {a.isGuestResult && a.markedCount > 0 && (
                   <Link
-                    href={a.isGuestResult
-                      ? `/on-luyen?guestReviewId=${encodeURIComponent(a.id)}&reviewGroup=marked`
-                      : `/on-luyen?reviewAttemptId=${a.id}&reviewGroup=marked`}
-                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-violet-300/25 bg-violet-300/10 px-4 py-2.5 text-xs font-black text-violet-100 transition hover:bg-violet-300/20"
+                    href={`/on-luyen?guestReviewId=${encodeURIComponent(a.id)}&reviewGroup=marked`}
+                    className="atelier-status-neutral inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-black transition"
                   >
                     <Bookmark className="h-4 w-4" /> Câu đã đánh dấu
                   </Link>
@@ -331,7 +321,7 @@ export function HistoryClient({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-sm sm:py-10"
+            className="atelier-review-backdrop fixed inset-0 z-50 grid place-items-center overflow-hidden p-4 backdrop-blur-sm"
             onClick={() => setDetail(null)}
           >
             <motion.div
@@ -340,28 +330,56 @@ export function HistoryClient({
               exit={{ scale: 0.96, opacity: 0 }}
               transition={{ type: "spring", stiffness: 320, damping: 28 }}
               onClick={(e) => e.stopPropagation()}
-              className="glass relative w-full max-w-3xl rounded-[2rem] bg-ink-900/95 p-6 sm:p-9"
+              className="atelier-review-dialog glass relative flex w-full max-w-3xl flex-col rounded-[2rem]"
             >
               <button
                 onClick={() => setDetail(null)}
-                className="absolute top-5 right-5 grid h-10 w-10 place-items-center rounded-xl border border-white/12 text-slate-300 transition-colors hover:bg-white/8"
+                className="absolute top-4 right-4 z-10 grid h-10 w-10 place-items-center rounded-xl border border-white/12 bg-white/5 text-slate-300 transition-colors hover:bg-white/10"
                 aria-label="Đóng"
               >
                 <X className="h-5 w-5" />
               </button>
 
-              <p className="text-xs font-bold tracking-widest text-slate-500 uppercase">
-                {detail.topicName ?? getMockExamName(detail.examId)} · {formatDate(detail.createdAt)}
-              </p>
-              <div className="mt-4">
-                <ScoreRing percent={Math.round((detail.correctCount / detail.totalQuestions) * 100)} />
-              </div>
-              <p className="mt-4 text-center text-2xl font-black text-white">
-                {detail.correctCount}/{detail.totalQuestions} câu đúng
-                <span className="ml-2 text-sm font-bold text-slate-500">· {formatTime(detail.timeTakenSec)}</span>
-              </p>
+              <div
+                className="atelier-review-dialog-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-16 pb-6 sm:px-9 sm:pb-9"
+                data-lenis-prevent
+                tabIndex={0}
+                aria-label="Nội dung chi tiết lượt làm"
+              >
+                <p className="text-xs font-bold tracking-widest text-slate-500 uppercase">
+                  Chi tiết lượt làm · {detail.topicName ?? getMockExamName(detail.examId)}
+                </p>
+                <div className="mt-4">
+                  <ScoreRing percent={Math.round((detail.correctCount / detail.totalQuestions) * 100)} />
+                </div>
+                <p className="mt-4 text-center text-2xl font-black text-white">
+                  {detail.correctCount}/{detail.totalQuestions} câu đúng
+                  <span className="ml-2 text-sm font-bold text-slate-500">· {formatTime(detail.timeTakenSec)}</span>
+                </p>
+                <p className="mt-2 text-center text-xs text-slate-500">{formatDate(detail.createdAt)}</p>
 
-              <ResultReview results={detail.results} />
+                <ResultReview results={detail.results} />
+                <div className="mt-6 flex flex-wrap justify-center gap-2">
+                  {detail.correctCount < detail.totalQuestions && (
+                    <Link
+                      href={`/on-luyen?reviewAttemptId=${detail.id}&reviewGroup=incorrect`}
+                      onClick={() => setDetail(null)}
+                      className="atelier-status-danger inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-black"
+                    >
+                      <RotateCcw className="h-4 w-4" /> Luyện câu sai
+                    </Link>
+                  )}
+                  {detail.results.some((item) => item.markedForReview) && (
+                    <Link
+                      href={`/on-luyen?reviewAttemptId=${detail.id}&reviewGroup=marked`}
+                      onClick={() => setDetail(null)}
+                      className="atelier-status-neutral inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-black"
+                    >
+                      <Bookmark className="h-4 w-4" /> Câu đã đánh dấu
+                    </Link>
+                  )}
+                </div>
+              </div>
             </motion.div>
           </motion.div>
         )}

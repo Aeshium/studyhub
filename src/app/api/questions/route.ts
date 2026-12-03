@@ -29,26 +29,29 @@ export async function GET(req: NextRequest) {
     if (examId && !selectedExam) {
       return NextResponse.json({ error: "Đề thi không tồn tại." }, { status: 404 });
     }
-    const [basic, advanced] = selectedExam
+    const subjectId = selectedExam?.subjectId ?? "tin-hoc";
+    const count = Math.min(targetCount, selectedExam?.questionCount ?? 40);
+    const [basic, advanced] = selectedExam?.level === "mixed" || !selectedExam
       ? await Promise.all([
-          getRandomQuestions(null, selectedExam.level === "basic" ? targetCount : 0, "basic"),
-          getRandomQuestions(null, selectedExam.level === "advanced" ? targetCount : 0, "advanced"),
+          getRandomQuestions(null, Math.ceil(count / 2), "basic", subjectId),
+          getRandomQuestions(null, Math.floor(count / 2), "advanced", subjectId),
         ])
       : await Promise.all([
-          getRandomQuestions(null, Math.ceil(targetCount / 2), "basic"),
-          getRandomQuestions(null, Math.floor(targetCount / 2), "advanced"),
+          getRandomQuestions(null, selectedExam.level === "basic" ? count : 0, "basic", subjectId),
+          getRandomQuestions(null, selectedExam.level === "advanced" ? count : 0, "advanced", subjectId),
         ]);
     const selected = [...basic, ...advanced];
-    if (selected.length < targetCount) {
+    if (selected.length < count) {
       const selectedIds = new Set(selected.map((question) => question.id));
       const additional = await getRandomQuestions(
         null,
-        targetCount - selected.length,
-        selectedExam?.level
+        count - selected.length,
+        selectedExam?.level === "mixed" ? undefined : selectedExam?.level,
+        subjectId
       );
       selected.push(...additional.filter((question) => !selectedIds.has(question.id)));
     }
-    if (selected.length < targetCount) {
+    if (selected.length < count) {
       return NextResponse.json({ error: "Chưa đủ câu hỏi cho đề đã chọn." }, { status: 409 });
     }
     for (let index = selected.length - 1; index > 0; index -= 1) {
@@ -67,7 +70,7 @@ export async function GET(req: NextRequest) {
         userId: user.id,
         token,
         questionIds: questions.map((question) => question.id),
-        durationSec: 30 * 60,
+        durationSec: selectedExam?.durationSec ?? 30 * 60,
         examId,
       });
       response.headers.set("X-Ontin-Exam-Session", token);

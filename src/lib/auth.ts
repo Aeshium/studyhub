@@ -29,7 +29,6 @@ export type PublicUser = Pick<
   | "schoolName"
   | "className"
   | "email"
-  | "background"
   | "avatarUrl"
   | "examDate"
   | "lastLoginAt"
@@ -82,7 +81,6 @@ export async function getCurrentUser(): Promise<PublicUser | null> {
       schoolName: users.schoolName,
       className: users.className,
       email: users.email,
-      background: users.background,
       avatarUrl: sql<string | null>`
         case
           when ${users.avatarUrl} like 'data:image/%' then '/api/profile/avatar'

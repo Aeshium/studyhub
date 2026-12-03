@@ -8,6 +8,12 @@ import {
   FileText,
   Sheet,
   Database,
+  Landmark,
+  BookOpen,
+  UsersRound,
+  Lightbulb,
+  Flag,
+  Languages,
   ArrowRight,
   type LucideIcon,
 } from "lucide-react";
@@ -21,6 +27,12 @@ const ICONS: Record<string, LucideIcon> = {
   FileText,
   Sheet,
   Database,
+  Landmark,
+  BookOpen,
+  UsersRound,
+  Lightbulb,
+  Flag,
+  Languages,
 };
 
 export function TopicCard({ topic }: { topic: TopicWithCount }) {
@@ -30,15 +42,10 @@ export function TopicCard({ topic }: { topic: TopicWithCount }) {
     <Link
       href={`/luyen-thi/${topic.id}`}
       className="atelier-dashboard-topic-card group relative flex flex-col rounded-3xl p-6"
-      style={{ ["--c1" as string]: topic.colorFrom }}
     >
       <div className="flex items-start justify-between">
         <span
-          className="grid h-13 w-13 shrink-0 place-items-center rounded-2xl text-ink-950 shadow-lg"
-          style={{
-            background: `linear-gradient(135deg, ${topic.colorFrom}, ${topic.colorTo})`,
-            boxShadow: `0 12px 32px -10px ${topic.colorFrom}66`,
-          }}
+          className="atelier-dashboard-topic-icon grid h-13 w-13 shrink-0 place-items-center rounded-2xl"
         >
           <Icon className="h-6 w-6" strokeWidth={2.4} />
         </span>
@@ -56,7 +63,6 @@ export function TopicCard({ topic }: { topic: TopicWithCount }) {
         Vào ôn luyện
         <ArrowRight
           className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
-          style={{ color: topic.colorFrom }}
           strokeWidth={2.5}
         />
       </span>

@@ -19,6 +19,7 @@ import { TopicsLink } from "@/components/topics-link";
 import { DashboardRecentAttempts } from "@/components/dashboard-recent-attempts";
 import { AtelierDashboardFrame } from "@/components/atelier-dashboard-frame";
 import { GuestDashboardInsights } from "@/components/guest-dashboard-insights";
+import { SUBJECTS } from "@/lib/subjects";
 
 function scoreColor(percent: number) {
   if (percent >= 80) return "text-emerald-300";
@@ -65,6 +66,10 @@ export function Dashboard({
     (a, b) => (a.averagePercent ?? 0) - (b.averagePercent ?? 0)
   )[0];
   const reviewTopic = topics.find((topic) => topic.status === "needs_review") ?? weakestTopic;
+  const groupedTopics = SUBJECTS.map((subject) => ({
+    subject,
+    topics: topics.filter((topic) => topic.subjectId === subject.id),
+  }));
 
   const metrics = [
     {
@@ -116,7 +121,7 @@ export function Dashboard({
             </h1>
             <p className="atelier-dashboard-intro">
               Theo dõi kết quả, xem lại các bài đã làm và chọn chuyên đề tiếp
-              theo để củng cố kiến thức Tin học.
+              theo để củng cố kiến thức ở từng môn học.
             </p>
             <div className="atelier-dashboard-actions">
               <Link
@@ -300,11 +305,21 @@ export function Dashboard({
 
             {attemptedTopics.length === 0 ? (
               <div className="mt-5 rounded-2xl bg-white/[0.03] p-4 text-sm leading-relaxed text-slate-400">
-                Chưa có dữ liệu theo chuyên đề. Hãy làm một bài luyện theo chủ
-                đề để bắt đầu theo dõi kết quả.
+                Chưa có dữ liệu theo chuyên đề. Hãy làm một bài luyện để bắt
+                đầu theo dõi kết quả.
               </div>
             ) : (
-              <div className="mt-5 space-y-4">
+              <p className="mt-4 rounded-xl bg-white/[0.03] px-4 py-3 text-xs text-slate-400">
+                Đã có kết quả ở {attemptedTopics.length}/{topics.length} chuyên đề.
+                Mở phần chi tiết để xem điểm và xu hướng.
+              </p>
+            )}
+            {topics.length > 0 && (
+              <details className="mt-3 rounded-xl border border-white/8 bg-white/[0.02]">
+                <summary className="cursor-pointer px-4 py-3 text-xs font-bold text-cyan-100">
+                  Xem chi tiết năng lực theo chuyên đề
+                </summary>
+                <div className="space-y-4 border-t border-white/8 p-4">
                 {topics.map((topic) => {
                   const percent = topic.averagePercent;
                   return (
@@ -331,7 +346,7 @@ export function Dashboard({
                             className="h-full rounded-full transition-all"
                             style={{
                               width: `${percent}%`,
-                              background: `linear-gradient(90deg, ${topic.colorFrom}, ${topic.colorTo})`,
+                              background: "var(--dash-orange)",
                             }}
                           />
                         )}
@@ -352,7 +367,8 @@ export function Dashboard({
                     </div>
                   );
                 })}
-              </div>
+                </div>
+              </details>
             )}
           </section>
 
@@ -402,10 +418,10 @@ export function Dashboard({
               [ LỘ TRÌNH ÔN TẬP ]
             </p>
             <h2 className="atelier-dashboard-topics-title">
-              Chuyên đề Tin học
+              Chuyên đề ôn tập
             </h2>
             <p className="atelier-dashboard-topics-description">
-              Chọn phần kiến thức muốn luyện tiếp theo.
+              Chọn môn học để xem các phần kiến thức và bài luyện tương ứng.
             </p>
           </div>
           <Link
@@ -421,9 +437,40 @@ export function Dashboard({
             Chưa có chuyên đề nào trong database.
           </p>
         ) : (
-          <div className="atelier-dashboard-topic-grid">
-            {topics.map((topic) => (
-              <TopicCard key={topic.id} topic={topic} />
+          <div className="space-y-4">
+            {groupedTopics.map(({ subject, topics: subjectTopics }) => (
+              <details
+                key={subject.id}
+                id={`subject-${subject.id}`}
+                open={subject.id === "tin-hoc"}
+                className="scroll-mt-24 rounded-3xl border border-white/10 bg-white/[0.025] p-4 sm:p-5"
+              >
+                <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3">
+                  <span className="flex items-center gap-3">
+                    <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white/5 text-xl" aria-hidden="true">
+                      {subject.icon}
+                    </span>
+                    <span>
+                      <span className="block text-base font-black text-white">{subject.label}</span>
+                      <span className="mt-1 block text-xs text-slate-400">{subject.description}</span>
+                    </span>
+                  </span>
+                  <span className="rounded-full border border-white/10 px-3 py-1 text-xs font-bold text-slate-300">
+                    {subjectTopics.length} chuyên đề
+                  </span>
+                </summary>
+                {subjectTopics.length > 0 ? (
+                  <div className="atelier-dashboard-topic-grid mt-5 border-t border-white/8 pt-5">
+                    {subjectTopics.map((topic) => (
+                      <TopicCard key={topic.id} topic={topic} />
+                    ))}
+                  </div>
+                ) : (
+                  <p className="mt-4 text-sm text-slate-400">
+                    Chưa có chuyên đề trong môn học này.
+                  </p>
+                )}
+              </details>
             ))}
           </div>
         )}

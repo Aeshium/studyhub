@@ -8,16 +8,6 @@ import { ACHIEVEMENTS } from "@/lib/achievements";
 import { validatePassword } from "@/lib/password-policy";
 import { FeedbackModal } from "@/components/feedback-modal";
 
-const PRESETS = [
-  { id: "aurora", name: "Cực quang", style: "from-cyan-500/60 via-violet-500/50 to-pink-500/40" },
-  { id: "ocean", name: "Đại dương", style: "from-blue-600/70 via-cyan-500/50 to-teal-400/40" },
-  { id: "sunset", name: "Hoàng hôn", style: "from-orange-500/60 via-rose-500/50 to-violet-500/40" },
-  { id: "forest", name: "Rừng xanh", style: "from-emerald-600/60 via-teal-500/50 to-lime-400/30" },
-  { id: "rose", name: "Hồng đào", style: "from-rose-500/70 via-pink-500/50 to-orange-400/40" },
-  { id: "lavender", name: "Tím lavender", style: "from-violet-600/70 via-purple-500/50 to-fuchsia-400/40" },
-  { id: "midnight", name: "Xanh đêm", style: "from-slate-700/80 via-blue-900/70 to-cyan-700/50" },
-];
-
 export function ProfileSettings({
   user,
   achievements,
@@ -31,7 +21,6 @@ export function ProfileSettings({
   const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl);
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [avatarError, setAvatarError] = useState("");
-  const [background, setBackground] = useState(user.background);
   const [examDate, setExamDate] = useState(user.examDate?.toISOString().slice(0, 10) ?? "");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -56,7 +45,6 @@ export function ProfileSettings({
           name,
           schoolName,
           className,
-          background,
           examDate: examDate || null,
         }),
       });
@@ -168,7 +156,7 @@ export function ProfileSettings({
 
   return (
     <main className="mx-auto max-w-3xl px-4 pt-24 pb-16 sm:px-6">
-      <div className={`atelier-profile-banner rounded-3xl bg-gradient-to-br ${PRESETS.find((item) => item.id === background)?.style ?? PRESETS[0].style} p-8`}>
+      <div className="atelier-profile-banner rounded-3xl p-8">
         <div className="rounded-2xl border border-white/15 bg-ink-950/60 p-5 backdrop-blur">
           <div className="flex items-center gap-4">
             {avatarUrl ? (
@@ -185,7 +173,7 @@ export function ProfileSettings({
               <h1 className="mt-1 text-3xl font-black text-white">{name}</h1>
               <p className="mt-2 text-sm text-slate-300">{user.email}</p>
               {equippedKey && (
-                <p className="mt-3 inline-flex rounded-full border border-amber-200/20 bg-amber-200/10 px-3 py-1 text-xs font-bold text-amber-100">
+                <p className="atelier-status-warning mt-3 inline-flex rounded-full border px-3 py-1 text-xs font-bold">
                   {ACHIEVEMENTS.find((item) => item.key === equippedKey)?.name}
                 </p>
               )}
@@ -225,23 +213,6 @@ export function ProfileSettings({
           <span>Tên lớp</span>
           <input value={className} onChange={(event) => setClassName(event.target.value)} maxLength={80} className="h-12 w-full rounded-xl border border-white/10 bg-white/5 px-4 text-white outline-none focus:border-cyan-300/50" />
         </label>
-        <fieldset>
-          <legend className="text-sm font-semibold text-slate-200">Hình nền tài khoản</legend>
-          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => setBackground(preset.id)}
-                aria-pressed={background === preset.id}
-                className={`rounded-xl border p-2 text-left transition ${background === preset.id ? "border-cyan-300 ring-2 ring-cyan-300/30" : "border-white/10"}`}
-              >
-                <span className={`atelier-profile-preset block h-16 rounded-lg bg-gradient-to-br ${preset.style}`} />
-                <span className="mt-2 block text-xs font-bold text-white">{preset.name}</span>
-              </button>
-            ))}
-          </div>
-        </fieldset>
         <label className="block space-y-2 text-sm font-semibold text-slate-200">
           <span>Ngày thi dự kiến</span>
           <input type="date" value={examDate} onChange={(event) => setExamDate(event.target.value)} className="h-12 w-full rounded-xl border border-white/10 bg-white/5 px-4 text-white outline-none focus:border-cyan-300/50" />
@@ -250,32 +221,37 @@ export function ProfileSettings({
         <section aria-labelledby="achievements-title">
           <h2 id="achievements-title" className="text-lg font-black text-white">Danh hiệu</h2>
           <p className="mt-1 text-sm text-slate-400">Hoàn thành mục tiêu để mở khóa và chọn danh hiệu muốn đeo.</p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            {ACHIEVEMENTS.map((achievement) => {
-              const earned = achievements.earnedKeys.includes(achievement.key);
-              const equipped = equippedKey === achievement.key;
-              return (
-                <div key={achievement.key} className={`rounded-2xl border p-4 ${earned ? "border-amber-200/20 bg-amber-200/5" : "border-white/8 bg-white/[0.02]"}`}>
-                  <p className={`font-bold ${earned ? "text-amber-100" : "text-slate-400"}`}>{achievement.name}</p>
-                  <p className="mt-1 min-h-10 text-xs leading-relaxed text-slate-400">{achievement.description}</p>
-                  <button
-                    type="button"
-                    disabled={!earned}
-                    onClick={() => void equipAchievement(equipped ? null : achievement.key)}
-                    className="mt-3 rounded-lg border border-white/10 px-3 py-1.5 text-xs font-bold text-white disabled:cursor-not-allowed disabled:text-slate-600"
-                  >
-                    {!earned ? "Chưa đạt" : equipped ? "Đang đeo · Bỏ đeo" : "Đeo danh hiệu"}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
+          <details className="mt-4">
+            <summary className="cursor-pointer rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-bold text-white">
+              Xem danh hiệu ({achievements.earnedKeys.length}/{ACHIEVEMENTS.length} đã đạt)
+            </summary>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              {ACHIEVEMENTS.map((achievement) => {
+                const earned = achievements.earnedKeys.includes(achievement.key);
+                const equipped = equippedKey === achievement.key;
+                return (
+                  <div key={achievement.key} className={`${earned ? "atelier-status-warning" : "atelier-status-neutral"} rounded-2xl border p-4`}>
+                    <p className="font-bold">{achievement.name}</p>
+                    <p className="mt-1 min-h-10 text-xs leading-relaxed text-slate-400">{achievement.description}</p>
+                    <button
+                      type="button"
+                      disabled={!earned}
+                      onClick={() => void equipAchievement(equipped ? null : achievement.key)}
+                      className="mt-3 rounded-lg border border-white/10 px-3 py-1.5 text-xs font-bold text-white disabled:cursor-not-allowed disabled:text-slate-600"
+                    >
+                      {!earned ? "Chưa đạt" : equipped ? "Đang đeo · Bỏ đeo" : "Đeo danh hiệu"}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </details>
           {badgeError && <p role="alert" className="mt-3 text-sm text-rose-300">{badgeError}</p>}
           {badgeMessage && <p role="status" className="mt-3 text-sm text-emerald-300">{badgeMessage}</p>}
         </section>
         {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
         {message && <p role="status" className="text-sm text-emerald-300">{message}</p>}
-        <button disabled={busy} className="rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 px-5 py-3 font-bold text-ink-950 disabled:opacity-60">
+        <button disabled={busy} className="atelier-page-primary disabled:opacity-60">
           {busy ? "Đang lưu..." : "Lưu thay đổi"}
         </button>
       </form>
@@ -316,7 +292,7 @@ export function ProfileSettings({
         {passwordMessage && <p role="status" className="text-sm text-emerald-300">{passwordMessage}</p>}
         <button
           disabled={passwordBusy}
-          className="rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 px-5 py-3 font-bold text-ink-950 disabled:opacity-60"
+          className="atelier-page-primary disabled:opacity-60"
         >
           {passwordBusy ? "Đang cập nhật..." : "Cập nhật mật khẩu"}
         </button>

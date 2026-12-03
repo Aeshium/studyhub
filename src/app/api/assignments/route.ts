@@ -13,6 +13,8 @@ export async function GET() {
   const rows = await db
     .select({
       id: assignments.id,
+      subjectId: assignments.subjectId,
+      skillId: assignments.skillId,
       title: assignments.title,
       description: assignments.description,
       dueAt: assignments.dueAt,
@@ -106,7 +108,7 @@ export async function GET() {
       })),
       wrongCount: latestSubmitted?.submittedAt
         ? (metadataByAssignment.get(assignment.id)?.questions ?? []).reduce((count, question, index) =>
-            count + (gradeAssignmentAnswer(
+            count + (question.questionType === "essay" || gradeAssignmentAnswer(
               question,
               latestSubmitted.selectedAnswers?.[index] ?? null
             ).isCorrect ? 0 : 1), 0)

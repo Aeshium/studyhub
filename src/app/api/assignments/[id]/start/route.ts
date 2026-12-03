@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, isNull } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
-import { assignmentQuestions, assignmentSubmissions, assignments, courseEnrollments, courses } from "@/db/schema";
+import { assignmentQuestions, assignmentSubmissions, assignments, courseEnrollments, courses, notifications } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { gradeAssignment, isValidAssignmentAnswer, type AssignmentAnswer } from "@/lib/assignment-questions";
 
@@ -12,7 +12,13 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
   if (!Number.isInteger(assignmentId) || assignmentId <= 0) return NextResponse.json({ error: "Bài thi không hợp lệ." }, { status: 400 });
 
   const [assignment] = await db
-    .select({ id: assignments.id, dueAt: assignments.dueAt, durationSec: assignments.durationSec })
+    .select({
+      id: assignments.id,
+      title: assignments.title,
+      dueAt: assignments.dueAt,
+      durationSec: assignments.durationSec,
+      teacherId: courses.teacherId,
+    })
     .from(assignments)
     .innerJoin(courses, eq(assignments.courseId, courses.id))
     .innerJoin(courseEnrollments, and(eq(courseEnrollments.courseId, courses.id), eq(courseEnrollments.userId, user.id)))
@@ -39,10 +45,10 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
       .limit(1)
       .for("update");
     if (active?.startedAt) {
-      const expiresAt = Math.min(
-        active.startedAt.getTime() + assignment.durationSec * 1000,
-        assignment.dueAt?.getTime() ?? Number.POSITIVE_INFINITY
-      );
+      const durationEnd = assignment.durationSec > 0
+        ? active.startedAt.getTime() + assignment.durationSec * 1000
+        : Number.POSITIVE_INFINITY;
+      const expiresAt = Math.min(durationEnd, assignment.dueAt?.getTime() ?? Number.POSITIVE_INFINITY);
       if (Date.now() > expiresAt + 15_000) {
         const questions = await tx.select({
           questionType: assignmentQuestions.questionType,
@@ -62,9 +68,16 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
             score: grading.score,
             content: JSON.stringify(answers),
             submittedAt,
-            gradedAt: submittedAt,
+            gradedAt: grading.requiresManualGrading ? null : submittedAt,
           })
           .where(and(eq(assignmentSubmissions.id, active.id), isNull(assignmentSubmissions.submittedAt)));
+        if (grading.requiresManualGrading) {
+          await tx.insert(notifications).values({
+            userId: assignment.teacherId,
+            title: "Bài tự luận mới cần chấm",
+            message: `${user.name} đã nộp bài “${assignment.title}”. Mở trang quản lý giáo viên để xem bài và chấm điểm.`,
+          });
+        }
       }
       return active;
     }
@@ -155,10 +168,10 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       ))
       .for("update");
     if (!session?.startedAt) return { error: "Không tìm thấy phiên làm bài đang mở." as const };
-    const expiresAt = Math.min(
-      session.startedAt.getTime() + assignment.durationSec * 1000,
-      assignment.dueAt?.getTime() ?? Number.POSITIVE_INFINITY
-    );
+    const durationEnd = assignment.durationSec > 0
+      ? session.startedAt.getTime() + assignment.durationSec * 1000
+      : Number.POSITIVE_INFINITY;
+    const expiresAt = Math.min(durationEnd, assignment.dueAt?.getTime() ?? Number.POSITIVE_INFINITY);
     if (Date.now() > expiresAt + 15_000) return { error: "Đã hết thời gian làm bài." as const };
     const [updated] = await tx.update(assignmentSubmissions)
       .set({ selectedAnswers: answers, currentIndex: body.currentIndex as number })

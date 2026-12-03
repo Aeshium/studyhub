@@ -49,6 +49,51 @@ export const ACHIEVEMENTS = [
     name: "Chuyên gia cơ sở dữ liệu",
     description: "Đạt ít nhất 90% câu đúng cơ sở dữ liệu trong một đề thi thử.",
   },
+  {
+    key: "topic-political-philosophy",
+    name: "Vững vàng Triết học",
+    description: "Đạt ít nhất 90% câu đúng Triết học Mác - Lênin trong một đề thi thử.",
+  },
+  {
+    key: "topic-political-economy",
+    name: "Am hiểu Kinh tế chính trị",
+    description: "Đạt ít nhất 90% câu đúng Kinh tế chính trị trong một đề thi thử.",
+  },
+  {
+    key: "topic-scientific-socialism",
+    name: "Nắm chắc Chủ nghĩa xã hội khoa học",
+    description: "Đạt ít nhất 90% câu đúng Chủ nghĩa xã hội khoa học trong một đề thi thử.",
+  },
+  {
+    key: "topic-ho-chi-minh-thought",
+    name: "Hiểu sâu Tư tưởng Hồ Chí Minh",
+    description: "Đạt ít nhất 90% câu đúng Tư tưởng Hồ Chí Minh trong một đề thi thử.",
+  },
+  {
+    key: "topic-party-history",
+    name: "Thông hiểu Lịch sử Đảng",
+    description: "Đạt ít nhất 90% câu đúng Lịch sử Đảng và Đường lối trong một đề thi thử.",
+  },
+  {
+    key: "topic-english-pronunciation",
+    name: "Phát âm chuẩn",
+    description: "Đạt ít nhất 90% câu đúng phần Phát âm trong một đề thi thử.",
+  },
+  {
+    key: "topic-english-grammar-vocabulary",
+    name: "Vững ngữ pháp và từ vựng",
+    description: "Đạt ít nhất 90% câu đúng phần Ngữ pháp và từ vựng trong một đề thi thử.",
+  },
+  {
+    key: "subject-ly-luan-chinh-tri",
+    name: "Chinh phục Lý luận Chính trị",
+    description: "Đạt ít nhất 90% câu đúng trong một đề thi thử Lý luận Chính trị.",
+  },
+  {
+    key: "subject-tieng-anh",
+    name: "Chinh phục Tiếng Anh",
+    description: "Đạt ít nhất 90% câu đúng trong một đề thi thử Tiếng Anh.",
+  },
 ] as const;
 
 export type AchievementKey = (typeof ACHIEVEMENTS)[number]["key"];

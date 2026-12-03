@@ -37,6 +37,7 @@ const VIETNAMESE_NORMALIZED_SEARCH_CHARACTERS =
 
 export type TopicWithCount = {
   id: string;
+  subjectId: string;
   name: string;
   tagline: string;
   icon: string;
@@ -170,6 +171,7 @@ export async function getTopicsWithCounts(): Promise<TopicWithCount[]> {
   const rows = await db
     .select({
       id: topics.id,
+      subjectId: topics.subjectId,
       name: topics.name,
       tagline: topics.tagline,
       icon: topics.icon,
@@ -335,11 +337,13 @@ export async function getNextLesson(userId: number) {
 export async function getRandomQuestions(
   topicId: string | null,
   limit: number,
-  difficulty?: "basic" | "advanced"
+  difficulty?: "basic" | "advanced",
+  subjectId?: string
 ): Promise<PublicQuestion[]> {
   const conditions = [];
   if (topicId) conditions.push(eq(questions.topicId, topicId));
   if (difficulty) conditions.push(eq(questions.difficulty, difficulty));
+  if (subjectId) conditions.push(eq(topics.subjectId, subjectId));
   return db
     .select({
       id: questions.id,
@@ -348,6 +352,7 @@ export async function getRandomQuestions(
       difficulty: questions.difficulty,
     })
     .from(questions)
+    .innerJoin(topics, eq(questions.topicId, topics.id))
     .where(conditions.length ? and(...conditions) : undefined)
     .orderBy(sql`random()`)
     .limit(limit);
@@ -808,18 +813,29 @@ export async function gradeAndStoreMockExam(input: {
       }
 
       const topicQuestionRows = await tx
-        .select({ id: questions.id, topicId: questions.topicId })
+        .select({ id: questions.id, topicId: questions.topicId, subjectId: topics.subjectId })
         .from(questions)
+        .innerJoin(topics, eq(questions.topicId, topics.id))
         .where(inArray(questions.id, graded.results.map((result) => result.questionId)));
       const questionTopics = new Map(topicQuestionRows.map((question) => [question.id, question.topicId]));
+      const questionSubjects = new Map(topicQuestionRows.map((question) => [question.id, question.subjectId]));
       const topicScores = new Map<string, { total: number; correct: number }>();
+      const subjectScores = new Map<string, { total: number; correct: number }>();
       for (const result of graded.results) {
         const topicId = questionTopics.get(result.questionId);
-        if (!topicId) continue;
-        const score = topicScores.get(topicId) ?? { total: 0, correct: 0 };
-        score.total += 1;
-        if (result.isCorrect) score.correct += 1;
-        topicScores.set(topicId, score);
+        const subjectId = questionSubjects.get(result.questionId);
+        if (topicId) {
+          const score = topicScores.get(topicId) ?? { total: 0, correct: 0 };
+          score.total += 1;
+          if (result.isCorrect) score.correct += 1;
+          topicScores.set(topicId, score);
+        }
+        if (subjectId) {
+          const score = subjectScores.get(subjectId) ?? { total: 0, correct: 0 };
+          score.total += 1;
+          if (result.isCorrect) score.correct += 1;
+          subjectScores.set(subjectId, score);
+        }
       }
 
       const earnedKeys: string[] = [];
@@ -828,6 +844,11 @@ export async function gradeAndStoreMockExam(input: {
       for (const [topicId, score] of topicScores) {
         if (score.total >= 5 && score.correct / score.total >= 0.9) {
           earnedKeys.push(`topic-${topicId}`);
+        }
+      }
+      for (const [subjectId, score] of subjectScores) {
+        if (score.total >= 5 && score.correct / score.total >= 0.9) {
+          earnedKeys.push(`subject-${subjectId}`);
         }
       }
       if (earnedKeys.length > 0) {

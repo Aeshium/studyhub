@@ -112,10 +112,10 @@ export function DashboardRecentAttempts({
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="max-w-full truncate rounded-full border border-amber-300/25 bg-amber-300/10 px-2.5 py-1 text-xs font-bold text-amber-200">
+                      <span className="atelier-status-warning max-w-full truncate rounded-full border px-2.5 py-1 text-xs font-bold">
                         {title}
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/25 bg-amber-300/10 px-2 py-1 text-[10px] font-bold text-amber-200">
+                      <span className="atelier-status-warning inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[10px] font-bold">
                         <Timer className="h-3 w-3" />
                         Đang tạm dừng
                       </span>
@@ -127,7 +127,7 @@ export function DashboardRecentAttempts({
                   </div>
                   <Link
                     href={`/thi-thu?resumeSessionId=${item.id}`}
-                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-300 px-4 py-2.5 text-xs font-black text-ink-950 transition hover:brightness-110"
+                    className="atelier-status-warning inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-black"
                   >
                     <Play className="h-4 w-4" />
                     Tiếp tục
@@ -153,26 +153,22 @@ export function DashboardRecentAttempts({
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className="max-w-full truncate rounded-full px-2.5 py-1 text-xs font-bold"
-                      style={{
-                        background: `${attempt.topicColorFrom ?? "#22d3ee"}20`,
-                        color: attempt.topicColorFrom ?? "#67e8f9",
-                      }}
+                      className="atelier-topic-tag max-w-full truncate rounded-full px-2.5 py-1 text-xs font-bold"
                     >
                       {title}
                     </span>
                     {attempt.mode === "exam" && (
-                      <span className="rounded-full bg-violet-400/10 px-2 py-1 text-[10px] font-bold text-violet-300">
+                      <span className="atelier-status-neutral rounded-full px-2 py-1 text-[10px] font-bold">
                         Thi thử
                       </span>
                     )}
                     {attempt.mode === "study" && (
-                      <span className="rounded-full bg-cyan-400/10 px-2 py-1 text-[10px] font-bold text-cyan-200">
+                      <span className="atelier-status-neutral rounded-full px-2 py-1 text-[10px] font-bold">
                         Ôn từng câu
                       </span>
                     )}
                     {attempt.mode === "practice" && (
-                      <span className="rounded-full bg-emerald-400/10 px-2 py-1 text-[10px] font-bold text-emerald-200">
+                      <span className="atelier-status-success rounded-full px-2 py-1 text-[10px] font-bold">
                         Luyện tập
                       </span>
                     )}
@@ -195,8 +191,8 @@ export function DashboardRecentAttempts({
                     </div>
                     <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-violet-400"
-                        style={{ width: `${percent}%` }}
+                        className="h-full rounded-full"
+                        style={{ width: `${percent}%`, background: "var(--dash-orange)" }}
                       />
                     </div>
                   </div>

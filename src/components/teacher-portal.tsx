@@ -4,10 +4,13 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { QuestionBankPicker, type BankQuestion } from "@/components/question-bank-picker";
 import { TeacherLessonEditor, type TeacherLesson } from "@/components/teacher-lesson-editor";
 import { getLessonContentPreview } from "@/lib/lesson-content";
+import { ASSIGNMENT_SKILLS, SUBJECTS } from "@/lib/subjects";
 
 type Lesson = TeacherLesson;
 type Assignment = {
   id: number;
+  subjectId: string;
+  skillId: string;
   title: string;
   description: string;
   dueAt: string | null;
@@ -22,7 +25,7 @@ type Assignment = {
 };
 type CustomQuestionDraft = {
   content: string;
-  questionType: "single_choice" | "multiple_choice" | "true_false" | "short_answer";
+  questionType: "single_choice" | "multiple_choice" | "true_false" | "short_answer" | "essay";
   options: string[];
   correctAnswers: number[];
   acceptedAnswers: string[];
@@ -260,6 +263,7 @@ export function TeacherPortal() {
       multiple_choice: { options: ["", "", "", ""], correctAnswers: [0, 1], acceptedAnswers: [] },
       true_false: { options: ["Đúng", "Sai"], correctAnswers: [0], acceptedAnswers: [] },
       short_answer: { options: [], correctAnswers: [], acceptedAnswers: [""] },
+      essay: { options: [], correctAnswers: [], acceptedAnswers: [] },
     };
     updateCustomQuestion(courseId, index, { questionType, ...defaults[questionType] });
   }
@@ -402,6 +406,17 @@ export function TeacherPortal() {
                     </div>}
                     <input name="title" required minLength={2} maxLength={160} defaultValue={editingAssignment?.courseId === course.id ? editingAssignment.assignment.title : ""} placeholder="Tên bài tập mới" className="h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white" />
                     <textarea name="description" maxLength={5000} rows={2} defaultValue={editingAssignment?.courseId === course.id ? editingAssignment.assignment.description : ""} placeholder="Mô tả yêu cầu" className="w-full rounded-lg border border-white/10 bg-ink-950 p-3 text-sm text-white" />
+                    <label className="block text-xs font-bold text-slate-300">Môn học
+                      <select name="subjectId" defaultValue={editingAssignment?.courseId === course.id ? editingAssignment.assignment.subjectId : "tin-hoc"} className="mt-1 h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white">
+                        {SUBJECTS.map((subject) => <option key={subject.id} value={subject.id}>{subject.label}</option>)}
+                      </select>
+                    </label>
+                    <label className="block text-xs font-bold text-slate-300">Phân loại bài tập (không bắt buộc)
+                      <select name="skillId" defaultValue={editingAssignment?.courseId === course.id ? editingAssignment.assignment.skillId : ""} className="mt-1 h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white">
+                        <option value="">Chung / không gắn phân loại</option>
+                        {ASSIGNMENT_SKILLS.map((skill) => <option key={skill.id} value={skill.id}>{skill.label}</option>)}
+                      </select>
+                    </label>
                     <label className="block text-xs font-bold text-slate-300">Nhóm bài tập
                       <select name="category" defaultValue={editingAssignment?.courseId === course.id ? editingAssignment.assignment.category : "chapter"} className="mt-1 h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white">
                         <option value="chapter">Luyện tập theo chương</option>
@@ -424,7 +439,8 @@ export function TeacherPortal() {
                       <input name="dueAt" type="datetime-local" defaultValue={editingAssignment?.courseId === course.id ? toLocalDateTime(editingAssignment.assignment.dueAt) : ""} className="mt-1 h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white" />
                     </label>
                     <label className="block text-xs font-bold text-slate-300">Thời gian làm bài (phút)
-                      <input name="durationMinutes" required type="number" min={1} max={120} defaultValue={editingAssignment?.courseId === course.id ? Math.round(editingAssignment.assignment.durationSec / 60) : 30} className="mt-1 h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white" />
+                      <input name="durationMinutes" required type="number" min={0} max={120} defaultValue={editingAssignment?.courseId === course.id ? Math.round(editingAssignment.assignment.durationSec / 60) : 30} className="mt-1 h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white" />
+                      <span className="mt-1 block font-normal text-slate-500">Nhập 0 nếu bài tự luận không giới hạn thời gian; hạn nộp vẫn được áp dụng.</span>
                     </label>
                     {editingAssignment?.courseId === course.id && editingAssignment.assignment.hasAttempts ? <div className="rounded-xl border border-amber-500/30 bg-amber-100/40 p-3">
                       <p className="text-xs font-bold text-amber-900">Câu hỏi được khóa vì đã có học sinh bắt đầu bài tập.</p>
@@ -457,6 +473,7 @@ export function TeacherPortal() {
                               <option value="multiple_choice">Trắc nghiệm nhiều đáp án</option>
                               <option value="true_false">Đúng / Sai</option>
                               <option value="short_answer">Điền đáp án ngắn</option>
+                              <option value="essay">Tự luận (giáo viên chấm)</option>
                             </select>
                           </label>
                           <textarea required minLength={3} maxLength={2000} value={question.content} onChange={(event) => updateCustomQuestion(course.id, index, { content: event.target.value })} rows={2} placeholder="Nội dung câu hỏi" className="w-full rounded-lg border border-white/10 bg-ink-950 p-2.5 text-sm text-white" />
@@ -466,7 +483,11 @@ export function TeacherPortal() {
                               <option value="advanced">Nâng cao</option>
                             </select>
                           </label>
-                          {question.questionType === "short_answer" ? (
+                          {question.questionType === "essay" ? (
+                            <p className="rounded-lg border border-violet-300/15 bg-violet-300/[0.04] p-3 text-xs leading-relaxed text-violet-100">
+                              Học sinh sẽ nhập câu trả lời dài; câu này không có đáp án tự động và sẽ chờ giáo viên chấm.
+                            </p>
+                          ) : question.questionType === "short_answer" ? (
                             <label className="block text-[11px] font-bold text-slate-400">Đáp án được chấp nhận (mỗi dòng một đáp án)
                               <textarea required value={question.acceptedAnswers.join("\n")} onChange={(event) => updateCustomQuestion(course.id, index, { acceptedAnswers: event.target.value.split(/\r?\n/).slice(0, 20) })} rows={3} placeholder={"Ví dụ:\nCPU\nbộ xử lý trung tâm"} className="mt-1 w-full rounded-lg border border-white/10 bg-ink-950 p-2.5 text-xs text-white" />
                               <span className="mt-1 block font-normal text-slate-500">So sánh không phân biệt chữ hoa/thường và chuẩn hóa khoảng trắng.</span>
@@ -615,7 +636,12 @@ export function TeacherPortal() {
           {filteredSubmissions.map((submission) => {
             const grade = grades[submission.id] ?? { score: "", feedback: "" };
             return <article key={submission.id} className="portal-panel p-4 sm:p-5">
-              <p className="text-xs font-bold text-cyan-200">{submission.courseTitle} · {submission.assignmentTitle}</p>
+              <p className="flex flex-wrap items-center gap-2 text-xs font-bold text-cyan-200">
+                {submission.courseTitle} · {submission.assignmentTitle}
+                <span className={`rounded-full border px-2 py-0.5 text-[10px] ${submission.score === null ? "border-amber-300/25 bg-amber-300/10 text-amber-100" : "border-emerald-300/25 bg-emerald-300/10 text-emerald-100"}`}>
+                  {submission.score === null ? "Chờ chấm" : "Đã chấm"}
+                </span>
+              </p>
               <p className="mt-2 font-bold text-white">{submission.studentName} <span className="font-normal text-slate-500">· {submission.studentEmail}</span></p>
               {submission.submittedAt && <p className="mt-1 text-xs text-slate-500">Nộp lúc {new Date(submission.submittedAt).toLocaleString("vi-VN")}</p>}
               {submission.reviewQuestions.length > 0 ? <details className="mt-3 rounded-xl bg-black/20 p-4">
@@ -623,15 +649,15 @@ export function TeacherPortal() {
                 <div className="mt-4 space-y-4">
                   {submission.reviewQuestions.map((question, index) => <div key={question.id} className="border-t border-white/8 pt-3">
                     <p className="text-sm font-bold text-white">Câu {index + 1}. {question.content}</p>
-                    <p className={`mt-2 text-xs ${question.isCorrect ? "text-emerald-200" : question.points > 0 ? "text-amber-200" : "text-rose-200"}`}>
-                      Học sinh trả lời: {Array.isArray(question.selectedAnswer)
+                    <p className={`mt-2 whitespace-pre-wrap break-words text-xs ${question.questionType === "essay" ? "rounded-lg bg-white/[0.03] p-3 text-slate-200" : question.isCorrect ? "text-emerald-200" : question.points > 0 ? "text-amber-200" : "text-rose-200"}`}>
+                      {question.questionType === "essay" ? "Bài tự luận" : "Học sinh trả lời"}: {Array.isArray(question.selectedAnswer)
                         ? question.selectedAnswer.length ? question.selectedAnswer.map((answer) => `${String.fromCharCode(65 + answer)}. ${question.options[answer]}`).join(" · ") : "Bỏ trống"
                         : typeof question.selectedAnswer === "number"
                           ? `${String.fromCharCode(65 + question.selectedAnswer)}. ${question.options[question.selectedAnswer]}`
                           : question.selectedAnswer || "Bỏ trống"}
-                      {" · "}{Math.round(question.points * 100)}% điểm
+                      {question.questionType !== "essay" && <>{" · "}{Math.round(question.points * 100)}% điểm</>}
                     </p>
-                    {!question.isCorrect && <p className="mt-1 text-xs text-cyan-100">Đáp án đúng: {question.questionType === "short_answer"
+                    {question.questionType !== "essay" && !question.isCorrect && <p className="mt-1 text-xs text-cyan-100">Đáp án đúng: {question.questionType === "short_answer"
                       ? question.acceptedAnswers.join(" / ")
                       : question.correctIndexes.map((answer) => `${String.fromCharCode(65 + answer)}. ${question.options[answer]}`).join(" · ")}</p>}
                     {question.explanation && <p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-slate-400">{question.explanation}</p>}

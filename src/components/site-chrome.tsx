@@ -25,7 +25,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
   const pathnameRef = useRef(pathname);
   const [transition, setTransition] = useState<PageTransition | null>(null);
   const transitionRef = useRef<PageTransition | null>(null);
-  const isSignInPage = pathname === "/dang-nhap";
+  const isAuthPage = pathname === "/dang-nhap" || pathname === "/dang-ky";
   const isHomePage = pathname === "/";
   const isPortalPage = pathname === "/admin" || pathname.startsWith("/admin/") ||
     pathname === "/teacher" || pathname.startsWith("/teacher/");
@@ -181,14 +181,14 @@ export function SiteChrome({ children }: { children: ReactNode }) {
   return (
     <>
       <span className="atelier-dashboard atelier-theme-anchor" aria-hidden="true" />
-      {!isSignInPage && !isPortalPage && !isHomePage && <SiteNavbar />}
+      {!isAuthPage && !isPortalPage && !isHomePage && <SiteNavbar />}
       <SiteAccessGate
         isTransitioning={transition !== null}
         onAccessResolved={handleAccessResolved}
       >
         {children}
       </SiteAccessGate>
-      {!isSignInPage && !isPortalPage && !isHomePage && <SiteFooter />}
+      {!isAuthPage && !isPortalPage && !isHomePage && <SiteFooter />}
       {transition && <AtelierLoadingScreen isComplete={transition.complete} />}
     </>
   );

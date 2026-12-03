@@ -3,6 +3,7 @@ export const ASSIGNMENT_QUESTION_TYPES = [
   "multiple_choice",
   "true_false",
   "short_answer",
+  "essay",
 ] as const;
 
 export type AssignmentQuestionType = (typeof ASSIGNMENT_QUESTION_TYPES)[number];
@@ -34,11 +35,17 @@ export function isValidAssignmentAnswer(question: AssignmentQuestionForGrading, 
   if (question.questionType === "short_answer") {
     return typeof answer === "string" && answer.length <= 2000;
   }
+  if (question.questionType === "essay") {
+    return typeof answer === "string" && answer.length <= 20_000;
+  }
   return Number.isInteger(answer) && (answer as number) >= 0 && (answer as number) < question.options.length;
 }
 
 export function gradeAssignmentAnswer(question: AssignmentQuestionForGrading, answer: AssignmentAnswer) {
   const correctIndexes = correctAnswerIndexes(question);
+  if (question.questionType === "essay") {
+    return { points: 0, isCorrect: false, correctIndexes };
+  }
   if (question.questionType === "short_answer") {
     const normalized = typeof answer === "string" ? normalizeShortAnswer(answer) : "";
     const isCorrect = normalized.length > 0 &&
@@ -59,10 +66,12 @@ export function gradeAssignmentAnswer(question: AssignmentQuestionForGrading, an
 export function gradeAssignment(questions: AssignmentQuestionForGrading[], answers: AssignmentAnswer[]) {
   const results = questions.map((question, index) => gradeAssignmentAnswer(question, answers[index] ?? null));
   const earned = results.reduce((total, result) => total + result.points, 0);
+  const requiresManualGrading = questions.some((question) => question.questionType === "essay");
   return {
-    score: questions.length ? Math.round((earned / questions.length) * 100) : 0,
+    score: requiresManualGrading ? null : questions.length ? Math.round((earned / questions.length) * 100) : 0,
     correctCount: results.filter((result) => result.isCorrect).length,
     totalQuestions: questions.length,
+    requiresManualGrading,
     results,
   };
 }

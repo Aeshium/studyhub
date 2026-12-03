@@ -36,8 +36,13 @@ export function BankClient({
   const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState("");
   const [expanded, setExpanded] = useState<number | null>(null);
+  const [allTopicsExpanded, setAllTopicsExpanded] = useState(false);
   const activeController = useRef<AbortController | null>(null);
   const loadMoreRef = useRef<HTMLDivElement>(null);
+  const topicFilters = [
+    { id: "", name: "Tất cả" },
+    ...topics.map(({ id, name }) => ({ id, name })),
+  ];
 
   // Hàm gọi API — ở client KHÔNG query DB trực tiếp được, phải đi qua API route.
   const load = useCallback(async (
@@ -133,29 +138,38 @@ export function BankClient({
       </div>
 
       {/* Bộ lọc chuyên đề */}
-      <div className="mt-4 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <button
-          onClick={() => setTopic("")}
-          className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-all ${
-            topic === ""
-              ? "bg-gradient-to-r from-cyan-400 to-violet-500 text-ink-950"
-              : "border border-white/12 text-slate-400 hover:border-white/30"
-          }`}
+      <div className="mt-4">
+        <div
+          id="question-topic-filters"
+          className="flex max-w-full flex-wrap gap-2"
         >
-          Tất cả
+          {topicFilters
+            .filter((filter) => allTopicsExpanded || filter.id === topic)
+            .map((filter) => (
+              <button
+                key={filter.id || "all"}
+                type="button"
+                aria-pressed={topic === filter.id}
+                onClick={() => {
+                  setTopic(filter.id);
+                  setAllTopicsExpanded(false);
+                }}
+                className="atelier-topic-filter min-h-9 shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold transition-colors"
+              >
+                {filter.name}
+              </button>
+            ))}
+        </div>
+        <button
+          type="button"
+          aria-expanded={allTopicsExpanded}
+          aria-controls="question-topic-filters"
+          onClick={() => setAllTopicsExpanded((value) => !value)}
+          className="mt-2 inline-flex items-center gap-2 text-xs font-bold text-slate-500 transition-colors hover:text-white"
+        >
+          {allTopicsExpanded ? "Thu gọn chủ đề" : `Xem tất cả ${topics.length} chủ đề`}
+          <ChevronDown className={`h-4 w-4 transition-transform ${allTopicsExpanded ? "rotate-180" : ""}`} />
         </button>
-        {topics.map((t) => (
-          <button
-            key={t.id}
-            onClick={() => setTopic(topic === t.id ? "" : t.id)}
-            className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-all ${
-              topic === t.id ? "text-ink-950" : "border border-white/12 text-slate-400 hover:border-white/30"
-            }`}
-            style={topic === t.id ? { background: `linear-gradient(90deg, ${t.colorFrom}, ${t.colorTo})` } : undefined}
-          >
-            {t.name}
-          </button>
-        ))}
       </div>
 
       {/* Kết quả */}
@@ -196,16 +210,11 @@ export function BankClient({
                 className="flex w-full items-start gap-3 px-5 py-4 text-left"
               >
                 <span
-                  className="mt-0.5 shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
-                  style={{
-                    background: `${item.colorFrom}1c`,
-                    color: item.colorFrom,
-                    border: `1px solid ${item.colorFrom}3d`,
-                  }}
+                  className="atelier-topic-tag mt-0.5 shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
                 >
                   {item.topicName}
                 </span>
-                <span className={`mt-0.5 shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${item.difficulty === "advanced" ? "bg-violet-300/10 text-violet-200" : "bg-cyan-300/10 text-cyan-200"}`}>
+                <span className={`mt-0.5 shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${item.difficulty === "advanced" ? "atelier-status-warning" : "atelier-status-neutral"}`}>
                   {item.difficulty === "advanced" ? "Nâng cao" : "Cơ bản"}
                 </span>
                 <span className="flex-1 text-sm leading-relaxed font-semibold text-slate-200">
@@ -224,8 +233,8 @@ export function BankClient({
                         key={i}
                         className={`flex items-center gap-3 rounded-xl border px-4 py-2.5 ${
                           i === item.correctIndex
-                            ? "border-emerald-400/50 bg-emerald-400/10 font-semibold text-emerald-200"
-                            : "border-white/8 text-slate-500"
+                            ? "atelier-status-success font-semibold"
+                              : "atelier-status-neutral"
                         }`}
                       >
                         <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md border border-white/15 text-xs font-black">
@@ -236,8 +245,8 @@ export function BankClient({
                       </div>
                     ))}
                   </div>
-                  <div className="mt-3 flex gap-2.5 rounded-xl border border-amber-400/20 bg-amber-400/5 p-3.5 text-sm leading-relaxed text-slate-300">
-                    <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+                  <div className="mt-3 flex gap-2.5 rounded-xl border p-3.5 text-sm leading-relaxed text-slate-300 atelier-status-warning">
+                    <Lightbulb className="mt-0.5 h-4 w-4 shrink-0" />
                     <span>{item.explanation}</span>
                   </div>
                 </div>

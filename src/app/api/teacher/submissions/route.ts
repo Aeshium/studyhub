@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
-import { assignmentQuestions, assignmentSubmissions, assignments, courses, users } from "@/db/schema";
+import { assignmentQuestions, assignmentSubmissions, assignments, courses, notifications, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { gradeAssignmentAnswer, type AssignmentAnswer } from "@/lib/assignment-questions";
 
@@ -85,19 +85,24 @@ export async function PATCH(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: "Dữ liệu chấm bài không hợp lệ." }, { status: 400 });
   }
+  const feedback = body?.feedback;
   if (
     !Number.isInteger(body?.id) ||
     (body.id as number) <= 0 ||
     !Number.isInteger(body.score) ||
     (body.score as number) < 0 ||
     (body.score as number) > 100 ||
-    typeof body.feedback !== "string" ||
-    body.feedback.length > 2000
+    typeof feedback !== "string" ||
+    feedback.length > 2000
   ) {
     return NextResponse.json({ error: "Điểm phải từ 0–100 và nhận xét tối đa 2.000 ký tự." }, { status: 400 });
   }
   const [ownedSubmission] = await db
-    .select({ id: assignmentSubmissions.id })
+    .select({
+      id: assignmentSubmissions.id,
+      userId: assignmentSubmissions.userId,
+      assignmentTitle: assignments.title,
+    })
     .from(assignmentSubmissions)
     .innerJoin(assignments, eq(assignmentSubmissions.assignmentId, assignments.id))
     .innerJoin(courses, eq(assignments.courseId, courses.id))
@@ -108,10 +113,18 @@ export async function PATCH(request: NextRequest) {
     ))
     .limit(1);
   if (!ownedSubmission) return NextResponse.json({ error: "Không tìm thấy bài nộp trong khóa học của bạn." }, { status: 404 });
-  const [updated] = await db
-    .update(assignmentSubmissions)
-    .set({ score: body.score as number, feedback: body.feedback, gradedAt: new Date() })
-    .where(eq(assignmentSubmissions.id, body.id as number))
-    .returning({ id: assignmentSubmissions.id, score: assignmentSubmissions.score, feedback: assignmentSubmissions.feedback });
+  const updated = await db.transaction(async (tx) => {
+    const [submission] = await tx
+      .update(assignmentSubmissions)
+      .set({ score: body.score as number, feedback, gradedAt: new Date() })
+      .where(eq(assignmentSubmissions.id, body.id as number))
+      .returning({ id: assignmentSubmissions.id, score: assignmentSubmissions.score, feedback: assignmentSubmissions.feedback });
+    await tx.insert(notifications).values({
+      userId: ownedSubmission.userId,
+      title: "Bài tập đã được chấm",
+      message: `Bài “${ownedSubmission.assignmentTitle}” đã được chấm ${body.score}/100. Mở Học Tập → Bài Tập để xem nhận xét.`,
+    });
+    return submission;
+  });
   return NextResponse.json(updated);
 }

@@ -179,6 +179,8 @@ export const assignments = pgTable("assignments", {
   courseId: integer("course_id")
     .notNull()
     .references(() => courses.id, { onDelete: "cascade" }),
+  subjectId: text("subject_id").notNull().default("tin-hoc"),
+  skillId: text("skill_id").notNull().default(""),
   title: text("title").notNull(),
   description: text("description").notNull().default(""),
   dueAt: timestamp("due_at", { withTimezone: true }),
@@ -324,6 +326,7 @@ export const userAchievements = pgTable(
 /** Bảng chuyên đề ôn thi (Phần cứng, Hệ điều hành, ...). id là slug dùng trên URL. */
 export const topics = pgTable("topics", {
   id: text("id").primaryKey(), // ví dụ: "phan-cung"
+  subjectId: text("subject_id").notNull().default("tin-hoc"),
   name: text("name").notNull(), // ví dụ: "Phần cứng máy tính"
   tagline: text("tagline").notNull(), // mô tả ngắn
   icon: text("icon").notNull(), // tên icon Lucide (map ở phía client)
@@ -345,12 +348,14 @@ export const questions = pgTable(
     correctIndex: integer("correct_index").notNull(),
     explanation: text("explanation").notNull(),
     difficulty: text("difficulty").notNull().default("basic"),
+    sourceKey: text("source_key"),
   },
   (table) => [
     index("questions_topic_difficulty_idx").on(
       table.topicId,
       table.difficulty
     ),
+    uniqueIndex("questions_source_key_unique").on(table.sourceKey),
   ]
 );
 

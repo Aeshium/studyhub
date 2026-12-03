@@ -1,0 +1,2849 @@
+[
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-001",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Mối quan hệ giữa con người với giới tự nhiên",
+                        "Mối quan hệ giữa vật chất và ý thức",
+                        "Mối quan hệ giữa tư duy và ngôn ngữ",
+                        "Mối quan hệ giữa con người và thần linh"
+                    ],
+        "correctIndex":  1,
+        "content":  "Vấn đề cơ bản của triết học là:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-002",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Cho rằng, ý thức là có trước, vật chất có sau, ý thức quyết định vật chất.",
+                        "Cho rằng, vật chất có trước, ý thức có sau, vật chất quyết định ý thức.",
+                        "Cho rằng, vật chất và ý thức cùng tồn tại",
+                        "Cho rằng, vật chất có trước ý thức song ý thức lại quyết định vật chất."
+                    ],
+        "correctIndex":  1,
+        "content":  "Thế nào là chủ nghĩa duy vật?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-003",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Kinh tế chính trị cổ điển Anh",
+                        "Triết học cổ điển Đức",
+                        "Chủ nghĩa xã hội không tưởng Pháp",
+                        "Triết học cổ điển Đức và kinh tế chính trị cổ điển Anh."
+                    ],
+        "correctIndex":  1,
+        "content":  "Nguồn gốc lý luận trực tiếp của triết học Mác là:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-004",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Thuyết tế bào",
+                        "Thuyết tiến hóa của Đác uyn",
+                        "Định luật bảo toàn và chuyển hóa năng lượng.",
+                        "Cả 3 phương án trên."
+                    ],
+        "correctIndex":  3,
+        "content":  "Những phát minh khoa học lớn ảnh hưởng đến sự ra đời của triết học Mác là:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-005",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Chủ nghĩa Mác ra đời vào những năm 40 của thế kỷ XIX là một tất yếu lịch sử",
+                        "Chủ nghĩa Mác ra đời do thiên tài của Mác và Ăngnghen",
+                        "Chủ nghĩa Mác ra đời là hoàn toàn ngẫu nhiên",
+                        "Cả a, b, c"
+                    ],
+        "correctIndex":  0,
+        "content":  "Khẳng định nào sau đây là đúng?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-006",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Vận động là kết quả do cú hích của thượng đế tạo ra",
+                        "Vận động là phương thức tồn tại của vật chất",
+                        "Vận động chỉ là thay đổi vị trí của các sự vật hiện tượng trong không gian và thời gian"
+                    ],
+        "correctIndex":  1,
+        "content":  "Lựa chọn câu đúng nhất theo quan điểm của chủ nghĩa duy vật biện chứng?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-007",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Lao động",
+                        "Ngôn ngữ",
+                        "Ý thức",
+                        "Khả năng tư duy"
+                    ],
+        "correctIndex":  0,
+        "content":  "Điều kiện đầu tiên và chủ yếu để con người tồn tại?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-008",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Bộ óc con người",
+                        "Bộ óc con người và thế giới bên ngoài tác động vào bộ óc con người",
+                        "Lao động của con người",
+                        "Gồm cả a, b, c"
+                    ],
+        "correctIndex":  1,
+        "content":  "Theo quan điểm của chủ nghĩa duy vật biện chứng nguồn gốc tự nhiên của ý thức gồm những yếu tố nào?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-009",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Bộ não người",
+                        "Ngôn ngữ",
+                        "Lao động",
+                        "Cả b và c"
+                    ],
+        "correctIndex":  3,
+        "content":  "Theo quan điểm của chủ nghĩa duy vật biện chứng, nguồn gốc xã hội của ý thức là:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-010",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Ý thức do vật chất quyết định",
+                        "Ý thức tác động đến vật chất",
+                        "Ý thức quyết định vật chất và vật chất tác động lại ý thức",
+                        "Ý thức do vật chất quyết định, nhưng có tính độc lập tương đối và tác động trở lại vật chất thông qua hoạt động thực tiễn"
+                    ],
+        "correctIndex":  3,
+        "content":  "Đâu là quan điểm của chủ nghĩa duy vật biện chứng về mối quan hệ giữa vật chất và ý thức?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-011",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Quy luật phủ định của phủ định;",
+                        "Quy luật chuyển hoá từ sự thay đổi về lượng dẫn đến sự thay đổi về chất và ngược lại;",
+                        "Quy luật về mối liên hệ biện chứng giữa cơ sở hạ tầng và kiến trúc thượng tầng",
+                        "Quy luật thống nhất và đấu tranh của các mặt đối lập"
+                    ],
+        "correctIndex":  3,
+        "content":  "Quy luật nào được V.I.Lênin xác định là hạt nhân của PBCDV vạch ra nguồn gốc, động lực của sự vận động và phát triển?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-012",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Nguyên lý về mối liên hệ phổ biến",
+                        "Nguyên lý về sự phát triển",
+                        "Phương pháp biện chứng",
+                        "Phương pháp siêu hình"
+                    ],
+        "correctIndex":  0,
+        "content":  "Cơ sở lý luận của quan điểm toàn diện là:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-013",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Nguyên lý về mối liên hệ phổ biến",
+                        "Nguyên lý về sự phát triển",
+                        "Phương pháp biện chứng",
+                        "Phương pháp siêu hình"
+                    ],
+        "correctIndex":  1,
+        "content":  "Cơ sở lý luận của quan điểm phát triển là:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-014",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Chỉ xem xét một mối liên hệ",
+                        "Phải xem xét tất cả các mối liên hệ của sự vật",
+                        "Phải xem xét tất cả các mối liên hệ của sự vật, đồng thời phân loại được vị trí, vai trò của từng mối liên hệ."
+                    ],
+        "correctIndex":  2,
+        "content":  "Đòi hỏi của quan điểm toàn diện trong nguyên lý về mối liên hệ phổ biến?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-015",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Quan điểm phiến diện, siêu hình",
+                        "Quan điểm chiết trung, cào bằng",
+                        "Quan điểm ngụy biện",
+                        "Cả a, b, c"
+                    ],
+        "correctIndex":  0,
+        "content":  "Trong câu chuyện “Thầy bói xem voi”, các thầy bói không chỉ ra được hình ảnh chính xác của con voi, nguyên nhân là do đã rơi vào quan điểm nào dưới đây?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-016",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Xem xét trong trạng thái đang tồn tại của sự vật",
+                        "Xem xét sự chuyển hóa từ trạng thái này sang trạng thái khác của sự vật",
+                        "Xem xét các giai đoạn khác nhau của sự vật",
+                        "Gồm cả a, b, c"
+                    ],
+        "correctIndex":  3,
+        "content":  "Quan điểm phát triển đòi hỏi phải xem xét sự vật như thế nào?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-017",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Vòng tròn khép kín",
+                        "Đường thẳng tắp",
+                        "Đường xoáy ốc",
+                        "Cả a, b, c"
+                    ],
+        "correctIndex":  2,
+        "content":  "Khuynh hướng của sự phát triển diễn ra theo:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-018",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Nguồn gốc của sự phát triển là ở bên ngoài sự vật hiện tượng",
+                        "Nguồn gốc của sự phát triển là do giải quyết mâu thuẫn bên trong của sự vật hiện tượng quy định",
+                        "Nguồn gốc của sự phát triển của sự vật hiện tượng là do ý thức, tinh thần con người quy định"
+                    ],
+        "correctIndex":  1,
+        "content":  "Xác định câu trả lời đúng nhất theo quan điểm của triết học Mác - lênin:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-019",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Nguồn gốc của sự phát triển",
+                        "Khuynh hướng của sự phát triển",
+                        "Cách thức của sự phát triển",
+                        "Động lực của sự phát triển"
+                    ],
+        "correctIndex":  2,
+        "content":  "Quy luật lượng chất chỉ ra vấn đề?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-020",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Nguồn gốc của sự phát triển",
+                        "Khuynh hướng của sự phát triển",
+                        "Cách thức của sự phát triển",
+                        "Động lực của sự phát triển"
+                    ],
+        "correctIndex":  0,
+        "content":  "Quy luật thống nhất và đấu tranh giữa các mặt đối lập làm rõ vấn đề gì?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-021",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Nguồn gốc của sự phát triển",
+                        "Khuynh hướng của sự phát triển",
+                        "Cách thức của sự phát triển",
+                        "Động lực của sự phát triển"
+                    ],
+        "correctIndex":  1,
+        "content":  "Quy luật phủ định của phủ định làm rõ vấn đề gì?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-022",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Góp gió thành bão",
+                        "Có công mài sắt có ngày nên kim",
+                        "Dốt đến đâu học lâu cũng biết",
+                        "Chị ngã em nâng"
+                    ],
+        "correctIndex":  3,
+        "content":  "Câu nào dưới đây không thể hiện mối quan hệ từ sự biến đổi về lượng dẫn đến sự biến đổi về chất?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-023",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Cảm giác",
+                        "Tri giác",
+                        "Biểu tượng",
+                        "Cả a, b và c"
+                    ],
+        "correctIndex":  3,
+        "content":  "Nhận thức cảm tính có những hình thức nào?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-024",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Khái niệm.",
+                        "Phán đoán",
+                        "Suy luận",
+                        "Cả a, b và c."
+                    ],
+        "correctIndex":  3,
+        "content":  "Nhận thức lý tính có những hình thức nào?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-025",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "các đặc điểm bên trong của sự vật, hiện tượng.",
+                        "chất của sự vật, hiện tượng.",
+                        "các đặc điểm bên ngoài của sự vật hiện tượng.",
+                        "lượng của sự vật, hiện tượng."
+                    ],
+        "correctIndex":  2,
+        "content":  "Nhận thức cảm tính đem lại cho con người những hiểu biết về:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-026",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "là giai đoạn cao của quá trình nhận thức.",
+                        "là nhận thức nhờ các thao tác phân tích, so sánh, tổng hợp, khái quát.",
+                        "là nhận thức do sự tiếp xúc trực tiếp của các cơ quan cảm giác đem lại.",
+                        "nhằm tìm ra bản chất, quy luật của sự vật, hiện tượng."
+                    ],
+        "correctIndex":  2,
+        "content":  "Khẳng định nào sau đây không đúng về nhận thức lí tính?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-027",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Cảm tính",
+                        "Tri giác.",
+                        "Lí tính.",
+                        "Cảm giác"
+                    ],
+        "correctIndex":  2,
+        "content":  "Vitamin C cần thiết cho cuộc sống, trong quýt có chứa vitamin C. Vậy để tìm ra bản chất, quy luật đó của sự vật cần dựa vào giai đoạn nhận thức nào dưới đây?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-028",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Hoạt động",
+                        "Hoạt động vật chất",
+                        "Hoạt động có mục đích",
+                        "Hoạt động vật chất có mục đích, mang tính lịch sử- xã hội"
+                    ],
+        "correctIndex":  1,
+        "content":  "Thêm cụm từ thích hợp vào chỗ trống của câu sau để được định nghĩa phạm trù thực tiễn: “ Thực tiễn là toàn bộ … có mục đích mang tính lịch sử - xã hội của con người nhằm cải tạo tự nhiên và xã hội”",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-029",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Hoạt động sản xuất vật chất",
+                        "Hoạt khoa học thực nghiệm",
+                        "Hoạt động chính trị- xã hội",
+                        "Hoạt động văn hóa tinh thần"
+                    ],
+        "correctIndex":  3,
+        "content":  "Hoạt động nào sau đây không phải là hình thức cơ bản của thực tiễn?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-030",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Sản xuất vật chất",
+                        "Thực nghiệm khoa học",
+                        "Đấu tranh chính trị - xã hội",
+                        "Nghiên cứu khoa học"
+                    ],
+        "correctIndex":  0,
+        "content":  "Trong các hình thức cơ bản của hoạt động thực tiễn hình thức nào là quan trọng nhất?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-031",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Do đòi hỏi của thực tiễn đặt ra",
+                        "Do ý muốn chủ quan của con người",
+                        "Do nguồn năng lượng mới rẻ hơn",
+                        "Do lòng tham của con người"
+                    ],
+        "correctIndex":  0,
+        "content":  "Vì sao hiện nay, con người không ngừng tìm kiếm các nguồn năng lượng mới?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-032",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Nhằm đáp ứng yêu cầu của thực tiễn xã hội đặt ra",
+                        "Do ý muốn chủ quan của con người",
+                        "Do chạy theo phong trào",
+                        "Cả a, b, c đều sai"
+                    ],
+        "correctIndex":  0,
+        "content":  "Vì sao hiện nay, thế hệ trẻ phải không ngừng tích lũy không chỉ kiến thức chuyên ngành mà cả kiến thức xã hội, pháp luật, kỹ năng mềm, ngoại ngữ…?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-033",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Cơ sở của nhận thức",
+                        "Động lực của nhận thức",
+                        "Mục đích của nhận thức",
+                        "Tiêu chuẩn của nhận thức"
+                    ],
+        "correctIndex":  0,
+        "content":  "Những tri thức về thiên văn, toán học, trồng trọt của người xưa đều được hình thành từ việc quan sát thời tiết, tính toán chu kì vận động của Mặt trời, của tuần trăng, sự đo đạc ruộng đất, sự đúc kết kinh nghiệm từ thực tế gieo trồng hàng năm. Điều đó thể hiện vai trò nào sau đây của thực tiễn đối với nhận thức?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-034",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Mọi hiểu biết của con người đều bắt nguồn từ thực tiễn",
+                        "Thực tiễn luôn vận động và đặt ra những yêu cầu mới thúc đẩy nhận thức phát triển",
+                        "Thực tiễn thường hoàn thiện những nhận thức chưa đầy đủ",
+                        "Thực tiễn thường kiểm nghiệm tính đúng đắn hay sai lầm của nhận thức"
+                    ],
+        "correctIndex":  1,
+        "content":  "Vì sao thực tiễn là động lực của nhận thức?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-035",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Cơ sở của nhận thức",
+                        "Động lực của nhận thức",
+                        "Mục đích của nhận thức",
+                        "Tiêu chuẩn của nhận thức"
+                    ],
+        "correctIndex":  1,
+        "content":  "Thấy bố mẹ mình rất vất vả khi bóc vỏ đậu, bạn A đã nghiên cứu chế tạo thành công máy bóc vỏ đậu công nghiệp. Trường hợp này đã thể hiện vai trò nào của thực tiễn?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-036",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "Tri thức phù hợp với thực tế",
+                        "Tri thức đúng được nhiều người thừa nhận",
+                        "Tri thức phù hợp với hiện thực",
+                        "Tri thức phù hợp với hiện thực được thực tiễn kiểm nghiệm"
+                    ],
+        "correctIndex":  3,
+        "content":  "Chân lý là:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-037",
+        "difficulty":  "basic",
+        "topicId":  "political-philosophy",
+        "options":  [
+                        "thỏa mãn nhu cầu hiểu biết của con người.",
+                        "nhằm cải tạo hiện thực khách quan.",
+                        "nhằm thích ứng với hiện thực khách quan.",
+                        "thỏa mãn nhu cầu vật chất của con người."
+                    ],
+        "correctIndex":  1,
+        "content":  "Mục đích cuối cùng của nhận thức là",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-038",
+        "difficulty":  "basic",
+        "topicId":  "political-economy",
+        "options":  [
+                        "Lực lượng sản xuất phụ thuộc vào quan hệ sản xuất.",
+                        "Quan hệ sản xuất phụ thuộc vào trình độ phát triển của lực lượng sản xuất.",
+                        "Quan hệ sản xuất và lực lượng sản xuất tồn tại độc lập với nhau.",
+                        "Cả a,b,c"
+                    ],
+        "correctIndex":  1,
+        "content":  "Chọn câu trả lời đúng theo quan điểm duy vật lịch sử:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-039",
+        "difficulty":  "basic",
+        "topicId":  "political-economy",
+        "options":  [
+                        "Quần chúng lao động bị áp bức.",
+                        "Quần chúng lao động bị áp bức nặng nề.",
+                        "Giai cấp cầm quyền bị khủng hoảng về đường lối cai trị.",
+                        "Mâu thuẫn gay gắt giữa lực lượng sản xuất và quan hệ sản xuất."
+                    ],
+        "correctIndex":  3,
+        "content":  "Nguồn gốc sâu xa của các cuộc cách mạng là do:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-040",
+        "difficulty":  "basic",
+        "topicId":  "political-economy",
+        "options":  [
+                        "Hàng hóa là sản phẩm có ích do con người tạo ra",
+                        "Sản phẩm của lao động có thể thoả mãn nhu cầu nào đó của con người và được trao đổi, mua bán",
+                        "Đồ vật đáp ứng nhu cầu của ai đó",
+                        "Sản phẩm để trao đổi hoặc cất trữ"
+                    ],
+        "correctIndex":  1,
+        "content":  "Đưa ra cách hiểu đúng về “Hàng hoá” :",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-041",
+        "difficulty":  "basic",
+        "topicId":  "political-economy",
+        "options":  [
+                        "Khan hiếm tài nguyên quyết định.",
+                        "Quan hệ cung cầu quyết định",
+                        "Hao phí lao động xã hội của người sản xuất kết tinh trong hàng hàng hóa quyết định",
+                        "Công dụng của hàng hóa quyết định. Hàng hóa càng có công dụng thì càng có giá trị cao."
+                    ],
+        "correctIndex":  2,
+        "content":  "Giá trị của hàng hóa do:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-042",
+        "difficulty":  "basic",
+        "topicId":  "political-economy",
+        "options":  [
+                        "Quan hệ cung cầu",
+                        "Giá trị hàng hoá",
+                        "Công dụng của hàng hóa",
+                        "Cả A, B"
+                    ],
+        "correctIndex":  3,
+        "content":  "Yếu tố ảnh hưởng đến giá cả hàng hoá:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-043",
+        "difficulty":  "basic",
+        "topicId":  "political-economy",
+        "options":  [
+                        "Tiền sinh ra giá trị thặng dư.",
+                        "Hàng hóa sức lao động sinh ra giá trị thặng dư",
+                        "Vốn đầu tư của chủ tư bản tạo ra giá trị thặng dư",
+                        "Máy móc tạo ra giá trị thặng dư"
+                    ],
+        "correctIndex":  1,
+        "content":  "Nguồn gốc của giá trị thặng dư là do:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-044",
+        "difficulty":  "basic",
+        "topicId":  "political-economy",
+        "options":  [
+                        "Không bóc lột giá trị thặng dư",
+                        "Vẫn bóc lột giá trị thặng dư",
+                        "Còn tùy vào lĩnh vực là công nghiệp hay thương nghiệp",
+                        "Còn tùy vào thời điểm trả công"
+                    ],
+        "correctIndex":  1,
+        "content":  "Khi nhà tư bản trả công cho người công nhân đúng bằng giá trị hàng hóa sức lao động, thì có bóc lột giá trị thặng dư không?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-045",
+        "difficulty":  "basic",
+        "topicId":  "political-economy",
+        "options":  [
+                        "Giá cả của hàng hóa sức lao động",
+                        "Giá trị của lao động",
+                        "Giá cả của lao động",
+                        "Giá trị của sức lao động"
+                    ],
+        "correctIndex":  0,
+        "content":  "“Tiền công” thực chất đó là:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-046",
+        "difficulty":  "basic",
+        "topicId":  "political-economy",
+        "options":  [
+                        "Những thành tựu văn minh đạt được trong CNTB, đặc biệt là khoa học công nghệ",
+                        "Những thành tựu của kinh tế thị trường",
+                        "Những tính quy luật của sự phát triển lực lượng sản xuất",
+                        "Cả a, b, c"
+                    ],
+        "correctIndex":  3,
+        "content":  "Tiến lên CNXH, bỏ qua chế độ TBCN nhưng không thể bỏ qua?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-047",
+        "difficulty":  "basic",
+        "topicId":  "political-economy",
+        "options":  [
+                        "Quân đội hùng mạnh",
+                        "Đời sống nhân dân ấm no, hạnh phúc",
+                        "Dân giàu, nước mạnh, dân chủ, công bằng, văn minh",
+                        "Nền văn hóa tiên tiến đậm đà bản sắc dân tộc"
+                    ],
+        "correctIndex":  2,
+        "content":  "Định hướng XHCN có mục tiêu đạt được những giá trị cốt lõi là gì?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-048",
+        "difficulty":  "basic",
+        "topicId":  "political-economy",
+        "options":  [
+                        "Đảng Cộng sản Việt Nam",
+                        "Quốc hội Việt Nam",
+                        "Quân đội nhân dân Việt Nam",
+                        "Chính phủ Việt Nam"
+                    ],
+        "correctIndex":  0,
+        "content":  "Nhà nước pháp quyền XHCN Việt Nam đặt dưới sự lãnh đạo:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-049",
+        "difficulty":  "basic",
+        "topicId":  "political-economy",
+        "options":  [
+                        "Thành phần kinh tế nhà nước",
+                        "Thành phần kinh tế tư nhân",
+                        "Thành phần kinh tế tập thể",
+                        "Thành phần kinh tế có vốn đầu tư nước ngoài"
+                    ],
+        "correctIndex":  0,
+        "content":  "Trong nền KTTT định hướng XHCN ở Việt Nam, thành phần kinh tế nào giữ vai trò chủ đạo?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-050",
+        "difficulty":  "basic",
+        "topicId":  "political-economy",
+        "options":  [
+                        "Thành phần kinh tế nhà nước",
+                        "Thành phần kinh tế tư nhân",
+                        "Thành phần kinh tế tập thể",
+                        "Thành phần kinh tế có vốn đầu tư nước ngoài"
+                    ],
+        "correctIndex":  1,
+        "content":  "Trong nền KTTT định hướng XHCN ở Việt Nam, thành phần kinh tế nào giữ vai trò là một động lực quan trọng?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-051",
+        "difficulty":  "basic",
+        "topicId":  "political-economy",
+        "options":  [
+                        "Xây dựng và hoàn thiện thể chế",
+                        "Kiểm soát độc quyền",
+                        "Khắc phục tình trạng thị trường không hoàn hảo",
+                        "Cung cấp tất cả các hàng hóa và dịch vụ cho thị trường"
+                    ],
+        "correctIndex":  3,
+        "content":  "Trong nền KTTT định hướng XHCN ở Việt Nam, Nhà nước không thực hiện chức năng nào?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-052",
+        "difficulty":  "basic",
+        "topicId":  "political-economy",
+        "options":  [
+                        "Là 1 quốc gia tham gia vào nền kinh tế thế giới để đạt được mục tiêu ổn định kinh tế vĩ mô.",
+                        "Là quá trình quốc gia đó thực hiện gắn kết nền kinh tế của mình với nền kinh tế thế giới dựa trên sự chia sẻ lợi ích, đồng thời tuân thủ các chuẩn mực quốc tế chung.",
+                        "Là quá trình quốc gia gắn kết với thế giới trên các phương diện: chính trị, kinh tế, văn hóa.",
+                        "Là gia nhập tổ chức kinh tế quốc tế WTO."
+                    ],
+        "correctIndex":  1,
+        "content":  "Hội nhập Kinh tế kinh tế quốc tế là gì?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-053",
+        "difficulty":  "basic",
+        "topicId":  "scientific-socialism",
+        "options":  [
+                        "V.I. Lênin",
+                        "Hồ Chí Minh",
+                        "Stalin",
+                        "Mác"
+                    ],
+        "correctIndex":  0,
+        "content":  "Người đã phát triển chủ nghĩa xã hội khoa học sau khi C. Mác và Ph. Ănghen qua đời?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-054",
+        "difficulty":  "basic",
+        "topicId":  "scientific-socialism",
+        "options":  [
+                        "Chủ nghĩa duy vật lịch sử và học thuyết giá trị thặng dư.",
+                        "Chủ nghĩa duy vật biện chứng và học thuyết giái trị thăng dư.",
+                        "Triết học Cổ điển Đức.",
+                        "Tư tưởng xã hôi chủ nghĩa không tưởng - phê phán."
+                    ],
+        "correctIndex":  0,
+        "content":  "Mác và Ph. Ăngghen dựa vào tiền đề lý luận nào để luận chứng về sứ mệnh lịch sử của giai cấp công nhân?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-055",
+        "difficulty":  "basic",
+        "topicId":  "scientific-socialism",
+        "options":  [
+                        "Xã hội tư bản chủ nghĩa.",
+                        "Xã hội phong kiến.",
+                        "Xã hội chiếm hữu nô lệ.",
+                        "Xã hội xã hội chủ nghĩa."
+                    ],
+        "correctIndex":  0,
+        "content":  "Giai cấp công nhân hình thành và phát triển mạnh trong xã hội nào?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-056",
+        "difficulty":  "basic",
+        "topicId":  "scientific-socialism",
+        "options":  [
+                        "Chủ nghĩa xã hội khoa học.",
+                        "Triết học Mác - Lênin.",
+                        "Kinh tế chính trị Mác - Lênin.",
+                        "Tư tưởng xã hội chủ nghĩa xã hội không tưởng."
+                    ],
+        "correctIndex":  0,
+        "content":  "Sứ mệnh lịch sử của giai cấp công nhân là phạm trù cơ bản của bộ phận nào trong ba bộ phận cấu thành chủ nghĩa Mác - Lênin?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-057",
+        "difficulty":  "basic",
+        "topicId":  "scientific-socialism",
+        "options":  [
+                        "Giai cấp công nhân không có tư liệu sản xuất, họ phải bán sức lao động cho nhà tư bản để kiếm sống.",
+                        "Giai cấp công nhân là giai cấp nghèo khổ nhất.",
+                        "Giai cấp công nhân có số lượng đông hơn so với giai cấp tư sản.",
+                        "Giai cấp công nhân không có tư liệu sản xuất, họ phải bán sức lao động cho nhà tư bản và bị nhà tư bản bóc lột giá trị thặng dư."
+                    ],
+        "correctIndex":  3,
+        "content":  "Địa vị của giai cấp công nhân trong hệ thống quan hệ sản xuất tư bản chủ nghĩa là:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-058",
+        "difficulty":  "basic",
+        "topicId":  "scientific-socialism",
+        "options":  [
+                        "Chủ nghĩa Mác - Lênin kết hợp với phong trào công nhân và phong trào yêu nước Việt Nam.",
+                        "Chủ nghĩa Mác - Lênin, tư tường Hồ Chí Minh và phong trào công nhân.",
+                        "Chủ nghĩa Mác - Lênin, tư tưởng Hồ Chí Minh, phong trào công nhân và phong trào yêu nước Việt Nam.",
+                        "Chủ nghĩa Mác - Lênin kết hợp với phong trào công nhân."
+                    ],
+        "correctIndex":  0,
+        "content":  "Quy luật hình thành và phát triển của Đảng Cộng sản Việt Nam:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-059",
+        "difficulty":  "basic",
+        "topicId":  "scientific-socialism",
+        "options":  [
+                        "Đảng cộng sản Việt Nam.",
+                        "Mặt trận thống nhất Việt Nam.",
+                        "Tổ chức công đoàn.",
+                        "Tổng liên đoàn lao động Việt Nam."
+                    ],
+        "correctIndex":  0,
+        "content":  "Hoàn thiện câu “Giai cấp công nhân Việt Nam thực hiện lãnh đạo cách mạng thông qua đội tiên phong của nó là …”",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-060",
+        "difficulty":  "basic",
+        "topicId":  "scientific-socialism",
+        "options":  [
+                        "Thời kỳ cải biến cách mạng.",
+                        "Thời kỳ quá độ.",
+                        "Thời kỳ thích ứng.",
+                        "Thời kỳ thích nghi."
+                    ],
+        "correctIndex":  1,
+        "content":  "C. Mác nhận xét “giữa xã hội tư bản chủ nghĩa và xã hội cộng sản chủ nghĩa là một thời kỳ cải biến cách mạng từ xã hội nọ sang xã hội kia” đó là:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-061",
+        "difficulty":  "basic",
+        "topicId":  "scientific-socialism",
+        "options":  [
+                        "Nông dân.",
+                        "Đội ngũ trí thức.",
+                        "Tư sản.",
+                        "Giai cấp công nhân."
+                    ],
+        "correctIndex":  3,
+        "content":  "Giai cấp nào lãnh đạo cuộc cách mạng xã hội chủ nghĩa?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-062",
+        "difficulty":  "basic",
+        "topicId":  "scientific-socialism",
+        "options":  [
+                        "Cách mạng dân chủ tư sản.",
+                        "Cách mạng công nghiệp.",
+                        "Cách mạng vô sản.",
+                        "Cách mạng sắc màu."
+                    ],
+        "correctIndex":  2,
+        "content":  "Hình thái kinh tế xã hội cộng sản chủ nghĩa được hình thành thông qua:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-063",
+        "difficulty":  "basic",
+        "topicId":  "scientific-socialism",
+        "options":  [
+                        "Diễn biến hòa bình.",
+                        "Bạo lực cách mạng.",
+                        "Cải cách hành chính.",
+                        "Cả a và b."
+                    ],
+        "correctIndex":  1,
+        "content":  "Cách mạng vô sản được thực hiện bằng con đường:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-064",
+        "difficulty":  "basic",
+        "topicId":  "scientific-socialism",
+        "options":  [
+                        "Bỏ qua việc xác lập vị trí thống trị của quan hệ sản xuất và kiến trúc thượng tầng tư tưởng tư bản chủ nghĩa.",
+                        "Bỏ qua chế độ áp bức, bóc lột, thống trị của giai cấp tư sản.",
+                        "Bỏ qua nhà nước của giai cấp tư sản.",
+                        "Bỏ qua cơ sở kinh tế của chủ nghĩa tư bản."
+                    ],
+        "correctIndex":  0,
+        "content":  "Quá độ lên chủ nghĩa xã hội bỏ qua chế độ tư bản chủ nghĩa là:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-065",
+        "difficulty":  "basic",
+        "topicId":  "scientific-socialism",
+        "options":  [
+                        "Sự phát triển của lực lượng sản xuất.",
+                        "Đảng Cộng sản Việt Nam có đường lối phù hợp.",
+                        "Đáp ứng được mong ước, nhu cầu của nhân dân Việt Nam.",
+                        "Phù hợp với đặc điểm đất nước và xu thế phát triển của thời đại."
+                    ],
+        "correctIndex":  3,
+        "content":  "Con đường tất yếu của cách mạng Việt Nam là quá độ lên chủ nghĩa xã hội bỏ qua chế độ tư bản chủ nghĩa vì:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-066",
+        "difficulty":  "basic",
+        "topicId":  "scientific-socialism",
+        "options":  [
+                        "Lập pháp.",
+                        "Hành pháp.",
+                        "Tư pháp.",
+                        "Cả a, b, c đều sai."
+                    ],
+        "correctIndex":  1,
+        "content":  "Trong nhà nước pháp quyền xã hội chủ nghĩa Việt Nam, chính phủ giữ vai trò:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-067",
+        "difficulty":  "basic",
+        "topicId":  "scientific-socialism",
+        "options":  [
+                        "Hợp tác.",
+                        "Đấu tranh.",
+                        "Vừa hợp tác vừa đấu tranh.",
+                        "Cạnh tranh."
+                    ],
+        "correctIndex":  2,
+        "content":  "Trong thời kỳ quá độ lên chủ nghĩa xã hội, mối quan hệ giữa các giai cấp, tầng lớp trong xã hội là:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-068",
+        "difficulty":  "basic",
+        "topicId":  "ho-chi-minh-thought",
+        "options":  [
+                        "Giá trị truyền thống dân tộc",
+                        "Chủ nghĩa Mác - Lênin",
+                        "Tinh hoa văn hóa nhân loại",
+                        "Phẩm chất cá nhân Hồ Chí Minh"
+                    ],
+        "correctIndex":  1,
+        "content":  "Nguồn gốc quyết định bản chất tư tưởng Hồ Chí Minh là:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-069",
+        "difficulty":  "basic",
+        "topicId":  "ho-chi-minh-thought",
+        "options":  [
+                        "Lòng nhân ái, đức hy sinh của Hồi giáo.",
+                        "Các giá trị văn hóa tiến bộ của thời kỳ Phục hưng.",
+                        "Giá trị truyền thống dân tộc.",
+                        "Văn hóa Phục hưng"
+                    ],
+        "correctIndex":  2,
+        "content":  "Một trong những nguồn gốc của tư tưởng Hồ Chí Minh là tiếp thu:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-070",
+        "difficulty":  "basic",
+        "topicId":  "ho-chi-minh-thought",
+        "options":  [
+                        "Nguyễn Sinh Cung",
+                        "Nguyễn Tất Thành",
+                        "Nguyễn Ái Quốc",
+                        "Văn Ba"
+                    ],
+        "correctIndex":  3,
+        "content":  "Khi xuống con tàu Latusơ Tơrêvin đi tìm đường cứu nước, Bác Hồ lấy tên gọi là:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-071",
+        "difficulty":  "basic",
+        "topicId":  "ho-chi-minh-thought",
+        "options":  [
+                        "Báo Thanh niên",
+                        "Báo Người cùng khổ (Le Paria)",
+                        "Báo Nhân dân",
+                        "Báo Tuổi trẻ"
+                    ],
+        "correctIndex":  0,
+        "content":  "Ngày 21/6/1925, tờ báo do Hồ Chí Minh sáng lập xuất bản số đầu tiên, đánh dấu sự ra đời của nền báo chí cách mạng Việt Nam. Tờ báo đó là:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-072",
+        "difficulty":  "basic",
+        "topicId":  "ho-chi-minh-thought",
+        "options":  [
+                        "Một công lớn học tập của các em.",
+                        "Một phần lớn ở công học tập của các em.",
+                        "Một phần lớn công học tập các em.",
+                        "Một phần công lớn học tập của các em."
+                    ],
+        "correctIndex":  1,
+        "content":  "Hoàn thành câu nói nổi tiếng của Chủ tịch Hồ Chí Minh: “Non sông Việt Nam có trở nên tươi đẹp hay không, dân tộc Việt Nam có bước tới đài vinh quang để sánh vai với các cường quốc năm châu được hay không, chính là nhờ ………”.",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-073",
+        "difficulty":  "basic",
+        "topicId":  "ho-chi-minh-thought",
+        "options":  [
+                        "7/1920 - Liên Xô",
+                        "7/1920 - Pháp",
+                        "7/ 1920 - Trung Quốc",
+                        "7/ 1920 – Anh"
+                    ],
+        "correctIndex":  1,
+        "content":  "Nguyễn Ái Quốc đọc Sơ thảo lần thứ nhất những Luận cương về những vấn đề dân tộc và vấn đề thuộc địa của Lênin khi nào? Ở đâu?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-074",
+        "difficulty":  "basic",
+        "topicId":  "ho-chi-minh-thought",
+        "options":  [
+                        "Trường Tiểu học Vinh",
+                        "Trường Pháp Việt Đông Ba (Huế)",
+                        "Trường Quốc học Huế",
+                        "Trường Dục Thanh (Phan Thiết)"
+                    ],
+        "correctIndex":  3,
+        "content":  "Chủ tịch Hồ Chí Minh đã từng dạy học ở ngôi trường nào?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-075",
+        "difficulty":  "basic",
+        "topicId":  "ho-chi-minh-thought",
+        "options":  [
+                        "Độc lập",
+                        "Tự do",
+                        "Giải phóng",
+                        "Hòa bình"
+                    ],
+        "correctIndex":  0,
+        "content":  "Hoàn thành luận điểm nổi tiếng của Hồ Chí Minh: “Nếu nước được ….. mà dân không hưởng hạnh phúc tự do, thì …… cũng chẳng có nghĩa lý gì”:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-076",
+        "difficulty":  "basic",
+        "topicId":  "ho-chi-minh-thought",
+        "options":  [
+                        "Con đỉa hai vòi",
+                        "Con bạch tuộc",
+                        "Con chim đại bàng",
+                        "Con rắn độc"
+                    ],
+        "correctIndex":  0,
+        "content":  "Hồ Chí Minh đã dùng hình tượng nào để chỉ chủ nghĩa tư bản?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-077",
+        "difficulty":  "basic",
+        "topicId":  "ho-chi-minh-thought",
+        "options":  [
+                        "Nước ta được hoàn toàn độc lập",
+                        "B. Con rắn độc ân chủ, Ng như , Đông Hải 1, Hải An, Hải PhòngDân ta được hoàn toàn tự do",
+                        "Đồng bào ai cũng có cơm ăn, áo mặc, ai cũng được học hành.",
+                        "Tất cả các phương án"
+                    ],
+        "correctIndex":  3,
+        "content":  "Năm 1946, trả lời phỏng vấn báo chí, Chủ tịch Hồ Chí Minh đã khẳng định ham muốn tột bậc của Người là:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-078",
+        "difficulty":  "basic",
+        "topicId":  "ho-chi-minh-thought",
+        "options":  [
+                        "Đường kách mệnh 1927",
+                        "Tuyên ngôn độc lập 1945",
+                        "Lời kêu gọi toàn quốc kháng chiến 1946",
+                        "Lời kêu gọi chống Mỹ cứu nước 1966"
+                    ],
+        "correctIndex":  3,
+        "content":  "Luận điểm nổi tiếng: \"Không có gì quý hơn độc lập, tự do\" được Hồ Chí Minh nói trong:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-079",
+        "difficulty":  "basic",
+        "topicId":  "ho-chi-minh-thought",
+        "options":  [
+                        "Lòng phụng sự tổ quốc và phục vụ nhân dân",
+                        "Đạo đức trong sáng",
+                        "Ý chí cách mạng",
+                        "Lòng yêu nước"
+                    ],
+        "correctIndex":  0,
+        "content":  "Khi xác định lực lượng của khối đại đoàn kết toàn dân tộc, Hồ Chí Minh chỉ rõ: “Ta đoàn kết để đấu tranh cho thống nhất và độc lập của Tổ quốc, Ta còn phải đoàn kết để xây dựng nước nhà. Ai có tài, có đức, có sức, có …… thì ta đoàn kết với họ”. Hoàn thành vào phần còn thiếu:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-080",
+        "difficulty":  "basic",
+        "topicId":  "ho-chi-minh-thought",
+        "options":  [
+                        "3 thời kỳ",
+                        "4 thời kỳ",
+                        "5 thời kỳ",
+                        "6 thời kỳ"
+                    ],
+        "correctIndex":  2,
+        "content":  "Chọn đáp án trả lời đúng cho câu hỏi: Tư tưởng Hồ Chí Minh hình thành và phát triển qua mấy thời kỳ?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-081",
+        "difficulty":  "basic",
+        "topicId":  "ho-chi-minh-thought",
+        "options":  [
+                        "Thiếu … nghèo",
+                        "Đói … nghèo",
+                        "Thiếu … giàu",
+                        "Kém … đầy"
+                    ],
+        "correctIndex":  0,
+        "content":  "Trong cuộc họp Hội đồng Chính phủ ngày 29/12/1966, Chủ tịch Hồ Chí Minh nêu lên luận điểm: “Không sợ ….., chỉ sợ không công bằng; Không sợ ….., chỉ sợ lòng dân không yên”. Từ còn thiếu là:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-082",
+        "difficulty":  "basic",
+        "topicId":  "ho-chi-minh-thought",
+        "options":  [
+                        "Chủ nghĩa Mác - Lênin với phong trào công nhân",
+                        "Chủ nghĩa Mác - Lênin với phong trào nông dân",
+                        "Chủ nghĩa Mác - Lênin với phong trào yêu nước",
+                        "Chủ nghĩa Mác - Lênin với phong trào công nhân và phong trào yêu nước."
+                    ],
+        "correctIndex":  3,
+        "content":  "Theo Hồ Chí Minh, Đảng cộng sản Việt Nam là sản phẩm của sự kết hợp giữa:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-083",
+        "difficulty":  "basic",
+        "topicId":  "ho-chi-minh-thought",
+        "options":  [
+                        "Bốn đức Cần, Kiệm, Liêm, Chính",
+                        "Tinh thần quốc tế trong sáng.",
+                        "Phẩm chất trung với nước, hiếu với dân.",
+                        "Yêu thương con người, sống có tình nghĩa."
+                    ],
+        "correctIndex":  0,
+        "content":  "Điền vào phần còn thiếu theo quan điểm Hồ Chí Minh: “Trời có bốn mùa Xuân, Hạ, Thu, Đông. Đất có bốn phương Đông, Tây, Nam, Bắc. Người có…”:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-084",
+        "difficulty":  "basic",
+        "topicId":  "ho-chi-minh-thought",
+        "options":  [
+                        "Bắt đầu",
+                        "Khởi đầu",
+                        "Bước đầu",
+                        "Mở đầu"
+                    ],
+        "correctIndex":  1,
+        "content":  "Trong thư gửi thanh niên và nhi đồng toàn quốc nhân dịp Tết sắp đến, Chủ tịch Hồ Chí Minh viết: “Một năm (....) từ mùa xuân. Một đời (.....) từ tuổi trẻ. Tuổi trẻ là mùa xuân của xã hội”. Điền từ vào chỗ trống:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-085",
+        "difficulty":  "basic",
+        "topicId":  "ho-chi-minh-thought",
+        "options":  [
+                        "Mọi người Việt Nam yêu nước",
+                        "Công nhân, nông dân",
+                        "Khối liên minh công- nông dân - lao động trí óc",
+                        "Toàn thể dân tộc Việt Nam"
+                    ],
+        "correctIndex":  2,
+        "content":  "Chọn đáp án trả lời đúng cho câu hỏi: Theo tư tưởng Hồ Chí Minh, lực lượng nền tảng của khối đại đoàn kết dân tộc gồm những thành phần nào trong xã hội?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-086",
+        "difficulty":  "basic",
+        "topicId":  "ho-chi-minh-thought",
+        "options":  [
+                        "Có công nghiệp hiện đại",
+                        "Có nông nghiệp hiện đại",
+                        "Có khoa học, kỹ thuật tiên tiến",
+                        "Có công nghiệp, nông nghiệp hiện đại, có khoa học - kỹ thuật tiên tiến"
+                    ],
+        "correctIndex":  3,
+        "content":  "Chọn đáp án trả lời đúng nhất cho câu hỏi: Theo quan điểm của Hồ Chí Minh, nền kinh tế xã hội chủ nghĩa là nền kinh tế như thế nào?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-087",
+        "difficulty":  "basic",
+        "topicId":  "party-history",
+        "options":  [
+                        "Ngày 1/9/1857",
+                        "Ngày 9/1/1858",
+                        "Ngày 1/9/1858",
+                        "Ngày 5/6/1862"
+                    ],
+        "correctIndex":  2,
+        "content":  "Thực dân Pháp nổ súng tấn công xâm lược Việt Nam vào thời gian nào?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-088",
+        "difficulty":  "basic",
+        "topicId":  "party-history",
+        "options":  [
+                        "Ra đời trước giai cấp tư sản, trong cuộc khai thác thuộc địa lần thứ nhất của thực dân Pháp",
+                        "Phần lớn xuất thân từ nông dân",
+                        "Chịu sự áp bức và bóc lột nặng nề của đế quốc, phong kiến và tư sản",
+                        "Cả A, B và C"
+                    ],
+        "correctIndex":  3,
+        "content":  "Đặc điểm ra đời của giai cấp công nhân Việt Nam như thế nào?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-089",
+        "difficulty":  "basic",
+        "topicId":  "party-history",
+        "options":  [
+                        "Mâu thuẫn giữa giai cấp nông dân với giai cấp địa chủ phong kiến",
+                        "Mâu thuẫn giữa dân tộc Việt Nam với đế quốc xâm lược và tay sai của chúng",
+                        "Mâu thuẫn giữa công nhân và nông dân với đế quốc và phong kiến",
+                        "Mâu thuẫn giữa giai cấp công nhân với giai cấp tư sản"
+                    ],
+        "correctIndex":  1,
+        "content":  "Mâu thuẫn gay gắt cần được giải quyết trước hết trong xã hội Việt Nam đầu thế kỷ XX là mâu thuẫn nào?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-090",
+        "difficulty":  "basic",
+        "topicId":  "party-history",
+        "options":  [
+                        "Bản án chế độ thực dân Pháp",
+                        "Đường Kách mệnh",
+                        "Kháng chiến nhất định thắng lợi",
+                        "Vấn đề dân cày"
+                    ],
+        "correctIndex":  1,
+        "content":  "Tác phẩm đầu tiên vạch ra các vấn đề về chiến lược và sách lược của cách mạng Việt Nam là tác phẩm nào?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-091",
+        "difficulty":  "basic",
+        "topicId":  "party-history",
+        "options":  [
+                        "Chánh cương vắn tắt",
+                        "Sách lược vắn tắt",
+                        "Điều lệ vắn tắt và Chương trình tóm tắt",
+                        "Cả A, B và C"
+                    ],
+        "correctIndex":  3,
+        "content":  "Hội nghị thành lập Đảng Cộng sản Việt Nam (1930) đã thông qua các văn kiện nào sau đây:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-092",
+        "difficulty":  "basic",
+        "topicId":  "party-history",
+        "options":  [
+                        "Chính quyền Nhà nước vừa ra đời còn non trẻ",
+                        "Kinh tế kiệt quệ và nạn đói, thiên tai liên tiếp xảy ra",
+                        "Các thế lực thù địch bao vây, chống phá",
+                        "Tất cả các đáp án trên"
+                    ],
+        "correctIndex":  3,
+        "content":  "Những khó khăn, thách thức đối với Việt Nam sau Cách mạng tháng Tám năm 1945 là:",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-093",
+        "difficulty":  "basic",
+        "topicId":  "party-history",
+        "options":  [
+                        "Kỷ nguyên độc lập, thống nhất, đi lên chủ nghĩa xã hội",
+                        "Kỷ nguyên hội nhập quốc tế sâu rộng",
+                        "Kỷ nguyên phát triển vươn mình",
+                        "Kỷ nguyên số."
+                    ],
+        "correctIndex":  0,
+        "content":  "Đại thắng mùa Xuân năm 1975 đã mở ra kỷ nguyên gì cho đất nước ta?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-094",
+        "difficulty":  "basic",
+        "topicId":  "party-history",
+        "options":  [
+                        "Nắm vững quan điểm bạo lực cách mạng của quần chúng",
+                        "Đảng phải luôn luôn xuất phát từ thực tế, tôn trọng và hành động theo quy luật khách quan",
+                        "Giương cao ngọn cờ độc lập dân tộc và chủ nghĩa xã hội",
+                        "Cả A, B và C."
+                    ],
+        "correctIndex":  1,
+        "content":  "Đại hội VI của Đảng (12/1986) rút ra bài học kinh nghiệm quý báu nào dưới đây?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-095",
+        "difficulty":  "basic",
+        "topicId":  "party-history",
+        "options":  [
+                        "Chính trị",
+                        "Kinh tế",
+                        "Văn hóa",
+                        "Ngoại giao."
+                    ],
+        "correctIndex":  1,
+        "content":  "Đại hội VI của Đảng (12/1986) xác định đổi mới ở nước ta trên lĩnh vực nào là trọng tâm?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-096",
+        "difficulty":  "basic",
+        "topicId":  "party-history",
+        "options":  [
+                        "Củng cố và tăng cường khối đại đoàn kết dân tộc để góp phần xây dựng và bảo vệ Tổ quốc",
+                        "Lãnh đạo nhân dân tiến hành xây dựng chủ nghĩa xã hội",
+                        "Quản lý xã hội bằng Hiến pháp và pháp luật",
+                        "Tạo ra của cải cho xã hội."
+                    ],
+        "correctIndex":  0,
+        "content":  "Mặt trận Tổ quốc Việt Nam có vai trò gì?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-097",
+        "difficulty":  "basic",
+        "topicId":  "party-history",
+        "options":  [
+                        "Đại hội VI của Đảng",
+                        "Đại hội VII của Đảng",
+                        "Đại hội VIII của Đảng",
+                        "Đại hội IX của Đảng"
+                    ],
+        "correctIndex":  1,
+        "content":  "Đại hội nào đã chính thức đưa tư tưởng Hồ Chí Minh vào nền tảng tư tưởng của Đảng, bên cạnh chủ nghĩa Mác - Lênin và khẳng định đó là kim chỉ nam cho mọi hành động của Đảng và toàn dân tộc?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-098",
+        "difficulty":  "basic",
+        "topicId":  "party-history",
+        "options":  [
+                        "Đó là Nhà nước của dân, do dân, vì dân",
+                        "Đó là Nhà nước do Đảng Cộng sản Việt Nam lãnh đạo",
+                        "Đó là Nhà nước tôn trọng và đảm bảo quyền con người",
+                        "Đó là Nhà nước quản lý xã hội bằng Hiến pháp và pháp luật; pháp luật giữ vị trí tối thượng trong việc điều chỉnh các quan hệ xã hội, người dân được hưởng mọi quyền dân chủ, có quyền tự do sống và làm việc theo khả năng và sở thích của mình trong phạm vi pháp luật cho phép."
+                    ],
+        "correctIndex":  3,
+        "content":  "Thế nào là Nhà nước pháp quyền XHCN?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-099",
+        "difficulty":  "basic",
+        "topicId":  "party-history",
+        "options":  [
+                        "Có nền kinh tế phát triển cao dựa trên lực lượng sản xuất hiện đại và quan hệ sản xuất tiến bộ phù hợp",
+                        "Có nền văn hóa tiên tiến, đậm đà bản sắc dân tộc",
+                        "Có Nhà nước dân chủ nhân dân do Đảng Cộng sản Việt Nam lãnh đạo",
+                        "Có quan hệ hữu nghị và hợp tác với các nước trên thế giới."
+                    ],
+        "correctIndex":  2,
+        "content":  "Đâu KHÔNG phải là đặc trưng của xã hội XHCN ở nước ta được nêu trong Cương lĩnh xây dựng đất nước trong thời kỳ quá độ lên chủ nghĩa xã hội ở nước ta (bổ sung, phát triển năm 2011)?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "politics-100",
+        "difficulty":  "basic",
+        "topicId":  "party-history",
+        "options":  [
+                        "Kinh tế Nhà nước",
+                        "Kinh tế tư nhân",
+                        "Kinh tế có vốn đầu tư nước ngoài",
+                        "Tất cả các thành phần kinh tế."
+                    ],
+        "correctIndex":  3,
+        "content":  "Công nghiệp hóa, hiện đại hóa ở nước ta là sự nghiệp của thành phần kinh tế nào?",
+        "subjectId":  "ly-luan-chinh-tri"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-pronunciation-01",
+        "difficulty":  "basic",
+        "topicId":  "english-pronunciation",
+        "options":  [
+                        "instrument",
+                        "think",
+                        "big",
+                        "bird"
+                    ],
+        "correctIndex":  3,
+        "content":  "Choose the word in each group that has the underlined part pronounced differently from the rest. (5) (Câu 1)",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-pronunciation-02",
+        "difficulty":  "basic",
+        "topicId":  "english-pronunciation",
+        "options":  [
+                        "noisy",
+                        "fly",
+                        "baby",
+                        "heavy"
+                    ],
+        "correctIndex":  1,
+        "content":  "Choose the word in each group that has the underlined part pronounced differently from the rest. (5) (Câu 2)",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-pronunciation-03",
+        "difficulty":  "basic",
+        "topicId":  "english-pronunciation",
+        "options":  [
+                        "wanted",
+                        "watched",
+                        "brushed",
+                        "stopped"
+                    ],
+        "correctIndex":  0,
+        "content":  "Choose the word in each group that has the underlined part pronounced differently from the rest. (5) (Câu 3)",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-pronunciation-04",
+        "difficulty":  "basic",
+        "topicId":  "english-pronunciation",
+        "options":  [
+                        "opens",
+                        "speaks",
+                        "comes",
+                        "has"
+                    ],
+        "correctIndex":  1,
+        "content":  "Choose the word in each group that has the underlined part pronounced differently from the rest. (5) (Câu 4)",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-pronunciation-05",
+        "difficulty":  "basic",
+        "topicId":  "english-pronunciation",
+        "options":  [
+                        "lot",
+                        "got",
+                        "now",
+                        "hot"
+                    ],
+        "correctIndex":  2,
+        "content":  "Choose the word in each group that has the underlined part pronounced differently from the rest. (5) (Câu 5)",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-pronunciation-06",
+        "difficulty":  "basic",
+        "topicId":  "english-pronunciation",
+        "options":  [
+                        "were",
+                        "center",
+                        "egg",
+                        "wet"
+                    ],
+        "correctIndex":  0,
+        "content":  "Choose the word in each group that has the underlined part pronounced differently from the rest. (5) (Câu 6)",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-pronunciation-07",
+        "difficulty":  "basic",
+        "topicId":  "english-pronunciation",
+        "options":  [
+                        "hour",
+                        "house",
+                        "him",
+                        "high"
+                    ],
+        "correctIndex":  0,
+        "content":  "Choose the word in each group that has the underlined part pronounced differently from the rest. (5) (Câu 7)",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-pronunciation-08",
+        "difficulty":  "basic",
+        "topicId":  "english-pronunciation",
+        "options":  [
+                        "cut",
+                        "but",
+                        "up",
+                        "turn"
+                    ],
+        "correctIndex":  3,
+        "content":  "Choose the word in each group that has the underlined part pronounced differently from the rest. (5) (Câu 8)",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-pronunciation-09",
+        "difficulty":  "basic",
+        "topicId":  "english-pronunciation",
+        "options":  [
+                        "who",
+                        "what",
+                        "where",
+                        "when"
+                    ],
+        "correctIndex":  0,
+        "content":  "Choose the word in each group that has the underlined part pronounced differently from the rest. (5) (Câu 9)",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-pronunciation-10",
+        "difficulty":  "basic",
+        "topicId":  "english-pronunciation",
+        "options":  [
+                        "now",
+                        "how",
+                        "cow",
+                        "pilot"
+                    ],
+        "correctIndex":  3,
+        "content":  "Choose the word in each group that has the underlined part pronounced differently from the rest. (5) (Câu 10)",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-01",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "some",
+                        "any",
+                        "many",
+                        "no"
+                    ],
+        "correctIndex":  1,
+        "content":  "There isn’t…………… food in the fridge.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-02",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "some",
+                        "many",
+                        "each",
+                        "all"
+                    ],
+        "correctIndex":  2,
+        "content":  "Site foremen must ensure that…… worker on the site, as well as all visitors, is wearing the safety gear.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-03",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "a/an",
+                        "the/the",
+                        "a/the",
+                        "the/an"
+                    ],
+        "correctIndex":  1,
+        "content":  "I think………… sun moves around……… earth.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-04",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "hers",
+                        "her",
+                        "my",
+                        "mine"
+                    ],
+        "correctIndex":  3,
+        "content":  "She had no pens, so I gave her………",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-05",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "something",
+                        "anything",
+                        "somewhere",
+                        "anywhere"
+                    ],
+        "correctIndex":  0,
+        "content":  "Why are you looking under the bed? Have you lost……………?",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-06",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "some",
+                        "any",
+                        "no",
+                        "much"
+                    ],
+        "correctIndex":  2,
+        "content":  "We are broke. We have……….. money to buy grandpa a gift.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-07",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "items",
+                        "an item",
+                        "the items",
+                        "the item"
+                    ],
+        "correctIndex":  2,
+        "content":  "One of…………….. that I ordered has not arrived yet.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-08",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "the",
+                        "a",
+                        "an",
+                        "nothing"
+                    ],
+        "correctIndex":  0,
+        "content":  "He is ………. only doctor in our area.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-09",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "you",
+                        "your",
+                        "her",
+                        "hers"
+                    ],
+        "correctIndex":  3,
+        "content":  "She wants to know if you have seen a book of…….. lying about somewhere.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-10",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "something",
+                        "anything",
+                        "somebody",
+                        "anybody"
+                    ],
+        "correctIndex":  2,
+        "content":  "There’s ……….. at the door. Can you go and see who it is?",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-11",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "some",
+                        "any",
+                        "no",
+                        "not"
+                    ],
+        "correctIndex":  0,
+        "content":  "There is a loaf of bread and ……………….. cheese on the table.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-12",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "architects",
+                        "architect",
+                        "architecture",
+                        "few architects"
+                    ],
+        "correctIndex":  0,
+        "content":  "A few buildings you see here were designed by Japanese……………",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-13",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "a",
+                        "an",
+                        "the",
+                        "nothing"
+                    ],
+        "correctIndex":  2,
+        "content":  "……… rich are not always generous.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-14",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "their",
+                        "theirs",
+                        "our",
+                        "ours"
+                    ],
+        "correctIndex":  3,
+        "content":  "This is not our classroom, …………… is on the first floor.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-15",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "somebody",
+                        "anybody",
+                        "something",
+                        "anything"
+                    ],
+        "correctIndex":  1,
+        "content":  "Does………. mind if I open the window?",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-16",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "some",
+                        "any",
+                        "no",
+                        "many"
+                    ],
+        "correctIndex":  1,
+        "content":  "We haven’t got…………… sugar or flour to make the cake.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-17",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "another",
+                        "a bit of",
+                        "every",
+                        "various"
+                    ],
+        "correctIndex":  3,
+        "content":  "In my store, …………. kinds of machines are being displayed.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-18",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "a/an",
+                        "a/a",
+                        "the/a",
+                        "a/the"
+                    ],
+        "correctIndex":  0,
+        "content":  "He’s……….. dishonest man, but his wife is ………….. honest woman.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-19",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "your",
+                        "mine",
+                        "yours",
+                        "my"
+                    ],
+        "correctIndex":  2,
+        "content":  "You said you would introduce me to a friend of…… who had very good piano to sell.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-20",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "somebody",
+                        "anybody",
+                        "something",
+                        "anything"
+                    ],
+        "correctIndex":  0,
+        "content":  "Quick! Let’s go! There’s …………… coming and I don’t want anybody to see us.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-21",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "improper",
+                        "improperly",
+                        "property",
+                        "properly"
+                    ],
+        "correctIndex":  0,
+        "content":  "This warranty does not cover damage caused by …………. maintenance",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-22",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "translated",
+                        "translator",
+                        "translation",
+                        "translating"
+                    ],
+        "correctIndex":  1,
+        "content":  "As the discussions were with a multinational company, the legal team took a…… for assistance.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-23",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "big",
+                        "bigger",
+                        "the biggest",
+                        "the most big"
+                    ],
+        "correctIndex":  1,
+        "content":  "My house is………… than yours.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-24",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "well",
+                        "more good",
+                        "better",
+                        "more well"
+                    ],
+        "correctIndex":  2,
+        "content":  "She cooked……………. than you.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-25",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "read",
+                        "are reading",
+                        "will read",
+                        "were reading"
+                    ],
+        "correctIndex":  0,
+        "content":  "We…………. the newspaper in class every day.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-26",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "already",
+                        "yet",
+                        "once",
+                        "finally"
+                    ],
+        "correctIndex":  0,
+        "content":  "Eventhough Ms Shin was hired only a week ago, she……….. knows the names of all employees.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-27",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "hard",
+                        "harder",
+                        "hardly",
+                        "hardest"
+                    ],
+        "correctIndex":  2,
+        "content":  "The survey shows that most of the students……….. know anything about Dinh dynasty.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-28",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "long",
+                        "longer",
+                        "more long",
+                        "the most long"
+                    ],
+        "correctIndex":  1,
+        "content":  "Non-smokers usually live…………… than smokers.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-29",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "so",
+                        "as",
+                        "more",
+                        "A \u0026 B"
+                    ],
+        "correctIndex":  3,
+        "content":  "Going by train isn’t……………. convenient as going by car.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-30",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "played",
+                        "play",
+                        "plays",
+                        "are playing"
+                    ],
+        "correctIndex":  1,
+        "content":  "The children…………. in the park every afternoon.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-31",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "surprise",
+                        "surprising",
+                        "surprisingly",
+                        "surprised"
+                    ],
+        "correctIndex":  2,
+        "content":  "………….., the General Manager’s former occupation was serving in the military.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-32",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "complete",
+                        "completed",
+                        "completely",
+                        "completion"
+                    ],
+        "correctIndex":  3,
+        "content":  "The………. of the book depends on when the editing process is complete.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-33",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "beautiful",
+                        "beautifuller",
+                        "more beautiful",
+                        "the most beautiful"
+                    ],
+        "correctIndex":  2,
+        "content":  "This flower is ……… than that one.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-34",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "more fast",
+                        "fast than",
+                        "faster than",
+                        "B \u0026 C"
+                    ],
+        "correctIndex":  2,
+        "content":  "Peter usually drives…………… Mary.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-35",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "will come",
+                        "came",
+                        "comes",
+                        "is coming"
+                    ],
+        "correctIndex":  2,
+        "content":  "He hardly …………. to school by bus.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-36",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "please",
+                        "pleased",
+                        "pleasedly",
+                        "pleasing"
+                    ],
+        "correctIndex":  1,
+        "content":  "We are…………. to recommend Elizabeth because she is reliably and diligent.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-37",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "complete",
+                        "completed",
+                        "completely",
+                        "completion"
+                    ],
+        "correctIndex":  3,
+        "content":  "The………. of the book depends on when the editing process is complete.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-38",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "interesting",
+                        "more interesting",
+                        "the most interesting",
+                        "interestingger"
+                    ],
+        "correctIndex":  2,
+        "content":  "This is ………… book I have ever read.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-39",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "as/as",
+                        "so/as",
+                        "more/as",
+                        "A\u0026B"
+                    ],
+        "correctIndex":  3,
+        "content":  "The test is not……………… difficult……….. it was last month.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-40",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "to walk",
+                        "walk",
+                        "walks",
+                        "walking"
+                    ],
+        "correctIndex":  1,
+        "content":  "I always………….. to school.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-41",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "to drive",
+                        "to driving",
+                        "drive",
+                        "driving"
+                    ],
+        "correctIndex":  1,
+        "content":  "They didn’t get used …………. On the left when they first came here.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-42",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "now",
+                        "never",
+                        "often",
+                        "in 2 days"
+                    ],
+        "correctIndex":  0,
+        "content":  "Which of the words is a signal word for actions taking place at the moment of speaking?",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-43",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "is making",
+                        "makes",
+                        "making",
+                        "make"
+                    ],
+        "correctIndex":  0,
+        "content":  "Mmm! Mum………… a cake.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-44",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "have….yet",
+                        "have….just",
+                        "have….already",
+                        "have…ever"
+                    ],
+        "correctIndex":  0,
+        "content":  "………..they moved to their new house…………..?",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-45",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "spent/wanted",
+                        "had spent/wanted",
+                        "spent/ had wanted",
+                        "has spent/wanted"
+                    ],
+        "correctIndex":  2,
+        "content":  "Fred……. his holiday in Italy because he………. to learn Italian.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-46",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "to live",
+                        "live",
+                        "living",
+                        "lived"
+                    ],
+        "correctIndex":  0,
+        "content":  "We live in Nottingham now but we used……….. in Leeds",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-47",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "right now",
+                        "just now",
+                        "everyday",
+                        "at this time"
+                    ],
+        "correctIndex":  2,
+        "content":  "Which of the words is not a signal word for actions taking place at the moment of speaking?",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-48",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "waters",
+                        "water",
+                        "watering",
+                        "is watering"
+                    ],
+        "correctIndex":  2,
+        "content":  "He’s in the garden. He’s……… the flowers.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-49",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "have/yet",
+                        "have/ever",
+                        "have/just",
+                        "did/yet"
+                    ],
+        "correctIndex":  0,
+        "content":  "…….. you finished your homework………?",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-50",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "arrived/started",
+                        "arrived/had started",
+                        "has arrived/started",
+                        "had arrived/started"
+                    ],
+        "correctIndex":  1,
+        "content":  "When she……….. the match…………",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-51",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "like",
+                        "to like",
+                        "liking",
+                        "to liking"
+                    ],
+        "correctIndex":  1,
+        "content":  "When I was a child I used……………… ice-ream, but I don’t like now.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-52",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "yesterday",
+                        "tomorrow",
+                        "at the moment",
+                        "next week"
+                    ],
+        "correctIndex":  2,
+        "content":  "Which of the words is a signal word for actions taking place at the moment of speaking?",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-53",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "is building",
+                        "are building",
+                        "build",
+                        "built"
+                    ],
+        "correctIndex":  1,
+        "content":  "They……………. a new house on the hill now.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-54",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "has/yet",
+                        "hasn’t/yet",
+                        "has/just",
+                        "hasn’t/just"
+                    ],
+        "correctIndex":  1,
+        "content":  "Kate……….. written her thank-you letters…………",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-55",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "had phoned/left",
+                        "phoned/ left",
+                        "phoned/had left",
+                        "has phoned/left"
+                    ],
+        "correctIndex":  0,
+        "content":  "Jill…… her Dad at work before she…………. for her trip.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-56",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "being",
+                        "be",
+                        "to be",
+                        "were"
+                    ],
+        "correctIndex":  2,
+        "content":  "Now there’s only one shop in the village but there used……………. two.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-57",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "listen!",
+                        "last night",
+                        "on Sunday",
+                        "usually"
+                    ],
+        "correctIndex":  0,
+        "content":  "Which of the words is a signal word for actions taking place at the moment of speaking?",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-58",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "is bringging",
+                        "is bringing",
+                        "brings",
+                        "bring"
+                    ],
+        "correctIndex":  1,
+        "content":  "Look! Thomas…………. his little sister to class.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-59",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "haven’t/yet",
+                        "haven’t/ever",
+                        "didn’t/last",
+                        "didn’t/ago"
+                    ],
+        "correctIndex":  2,
+        "content":  "I……….. play tennis………… weekend because it was wet.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-60",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "had turned /washed",
+                        "turned/washed",
+                        "turned/had washed",
+                        "has turned/washed"
+                    ],
+        "correctIndex":  2,
+        "content":  "Susan……..on the radio after she………….. the dishes.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-61",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "may",
+                        "can",
+                        "should",
+                        "might"
+                    ],
+        "correctIndex":  2,
+        "content":  "The final exam is coming. You………. study harder if you want to pass it.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-62",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "have/repair",
+                        "have/repaired",
+                        "had/repair",
+                        "had/repaired"
+                    ],
+        "correctIndex":  3,
+        "content":  "We………. the roof………. last year.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-63",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "do",
+                        "to do",
+                        "doing",
+                        "done"
+                    ],
+        "correctIndex":  2,
+        "content":  "I suggest………… some more mathematical puzzles.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-64",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "inform",
+                        "to inform",
+                        "informing",
+                        "informed"
+                    ],
+        "correctIndex":  1,
+        "content":  "We regret…………….. you that we can’t approve of your suggestion.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-65",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "design",
+                        "designing",
+                        "designer",
+                        "designed"
+                    ],
+        "correctIndex":  0,
+        "content":  "The architect won a prize for his good……………… for the National Arts Center.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-66",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "should",
+                        "must",
+                        "will",
+                        "would"
+                    ],
+        "correctIndex":  1,
+        "content":  "John has just called us as soon as his wife had her new born baby. He………. be very happy now.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-67",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "has/do",
+                        "had/do",
+                        "had/done",
+                        "has/done"
+                    ],
+        "correctIndex":  3,
+        "content":  "Anne…………… her hair……………. every Friday afternoon.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-68",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "to know/to read",
+                        "know/read",
+                        "to know/read",
+                        "knowing/read"
+                    ],
+        "correctIndex":  2,
+        "content":  "She needs………..what’s in the letter. Why don’t you let her………it?",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-69",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "have",
+                        "to have",
+                        "having",
+                        "had"
+                    ],
+        "correctIndex":  1,
+        "content":  "The driver stopped………….a coffee because he felt sleepy.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-70",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "draw",
+                        "to draw",
+                        "drawing",
+                        "of drawing"
+                    ],
+        "correctIndex":  1,
+        "content":  "Ms. Young has been able…………. A statistically valid conclusion from her survey analysis.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-71",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "must",
+                        "have",
+                        "is going",
+                        "need"
+                    ],
+        "correctIndex":  2,
+        "content":  "John…… to finish painting the apartment by tomorrow because the tenants are moving in.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-72",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "have/check",
+                        "have/checked",
+                        "had/check",
+                        "had/checked"
+                    ],
+        "correctIndex":  1,
+        "content":  "I………. the brakes…………….. 3 times a year.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-73",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "feel",
+                        "to feel",
+                        "felt",
+                        "feeling"
+                    ],
+        "correctIndex":  0,
+        "content":  "I can’t read when I travelling. It makes me ………….. sick.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-74",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "become",
+                        "becoming",
+                        "to become",
+                        "became"
+                    ],
+        "correctIndex":  1,
+        "content":  "Have you ever considered………… a pharmacist?",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-75",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "reduce",
+                        "reduction",
+                        "reducing",
+                        "to reduce"
+                    ],
+        "correctIndex":  2,
+        "content":  "Major airlines are considering…………… the number of domestic flights to ease air traffic congestion.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-76",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "could swim",
+                        "can swim",
+                        "must have swum",
+                        "must swim"
+                    ],
+        "correctIndex":  0,
+        "content":  "When I was young I ………………a mile in forty minutes.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-77",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "have/evacuated",
+                        "has/evacuate",
+                        "had/evacuated",
+                        "had/evacuate"
+                    ],
+        "correctIndex":  2,
+        "content":  "The government………… the whole town…………… yesterday.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-78",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "to work",
+                        "work",
+                        "working",
+                        "worked"
+                    ],
+        "correctIndex":  0,
+        "content":  "We found it very difficult…………… with Gamma.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-79",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "staying",
+                        "stayed",
+                        "stay",
+                        "to stay"
+                    ],
+        "correctIndex":  2,
+        "content":  "You had better…………. at home until you feel better.",
+        "subjectId":  "tieng-anh"
+    },
+    {
+        "explanation":  "",
+        "sourceKey":  "english-grammar-80",
+        "difficulty":  "basic",
+        "topicId":  "english-grammar-vocabulary",
+        "options":  [
+                        "review",
+                        "to review",
+                        "reviewing",
+                        "reviewed"
+                    ],
+        "correctIndex":  2,
+        "content":  "Upon …………. the receipt, I noticed that I was charged for the product that I didn’t purchase.",
+        "subjectId":  "tieng-anh"
+    }
+]
