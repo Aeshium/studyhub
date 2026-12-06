@@ -4,8 +4,9 @@
 // - Bấm vào câu hỏi để xổ đáp án đúng + giải thích (accordion).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Search, Loader2, ChevronDown, Check, Lightbulb } from "lucide-react";
+import { getQuestionBankFilters } from "@/lib/question-bank-filters";
 
-type BankTopic = { id: string; name: string; colorFrom: string; colorTo: string };
+type BankTopic = { id: string; name: string; subjectId: string; colorFrom: string; colorTo: string };
 
 type BankItem = {
   id: number;
@@ -39,15 +40,12 @@ export function BankClient({
   const [allTopicsExpanded, setAllTopicsExpanded] = useState(false);
   const activeController = useRef<AbortController | null>(null);
   const loadMoreRef = useRef<HTMLDivElement>(null);
-  const topicFilters = [
-    { id: "", name: "Tất cả" },
-    ...topics.map(({ id, name }) => ({ id, name })),
-  ];
+  const topicFilters = getQuestionBankFilters(topics);
 
   // Hàm gọi API — ở client KHÔNG query DB trực tiếp được, phải đi qua API route.
   const load = useCallback(async (
     keyword: string,
-    topicId: string,
+    topicFilter: string,
     offset: number,
     append: boolean,
     signal: AbortSignal
@@ -61,10 +59,13 @@ export function BankClient({
     }
     setError("");
     try {
-      const res = await fetch(
-        `/api/bank?q=${encodeURIComponent(keyword)}&topic=${encodeURIComponent(topicId)}&offset=${offset}`,
-        { signal }
-      );
+      const params = new URLSearchParams({ q: keyword, offset: String(offset) });
+      if (topicFilter.startsWith("subject:")) {
+        params.set("subjectId", topicFilter.slice("subject:".length));
+      } else if (topicFilter) {
+        params.set("topic", topicFilter);
+      }
+      const res = await fetch(`/api/bank?${params}`, { signal });
       if (!res.ok) throw new Error("Không tải được ngân hàng câu hỏi.");
       const result: { items: BankItem[]; hasMore: boolean } = await res.json();
       setItems((current) => append ? [...current, ...result.items] : result.items);
@@ -167,7 +168,9 @@ export function BankClient({
           onClick={() => setAllTopicsExpanded((value) => !value)}
           className="mt-2 inline-flex items-center gap-2 text-xs font-bold text-slate-500 transition-colors hover:text-white"
         >
-          {allTopicsExpanded ? "Thu gọn chủ đề" : `Xem tất cả ${topics.length} chủ đề`}
+          {allTopicsExpanded
+            ? "Thu gọn chủ đề"
+            : `Xem tất cả ${topicFilters.length - 1} chủ đề`}
           <ChevronDown className={`h-4 w-4 transition-transform ${allTopicsExpanded ? "rotate-180" : ""}`} />
         </button>
       </div>
@@ -197,7 +200,9 @@ export function BankClient({
         )}
         {!loading && !error && items.length === 0 && (
           <div className="glass rounded-2xl p-10 text-center text-sm text-slate-500">
-            Không tìm thấy câu hỏi nào khớp từ khóa &quot;{q}&quot;. Thử từ khóa khác xem!
+            {topic === "subject:phap-luat"
+              ? "Chưa có câu hỏi trắc nghiệm trong chủ đề Pháp Luật."
+              : `Không tìm thấy câu hỏi nào khớp từ khóa "${q}". Thử từ khóa khác xem!`}
           </div>
         )}
 

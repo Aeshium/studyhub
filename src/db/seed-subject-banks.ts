@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { inArray, sql } from "drizzle-orm";
 import { db, pool } from "./index";
 import { questions, topics } from "./schema";
+import { ENGLISH_WRITTEN_QUESTIONS } from "@/lib/english-written-question-bank";
 import { SUBJECT_TOPIC_SEEDS } from "@/lib/subjects";
 
 type ImportedQuestion = {
@@ -19,8 +20,9 @@ type ImportedQuestion = {
 
 async function main() {
   const dataPath = join(process.cwd(), "src", "db", "subject-question-bank-data.json");
-  const questionData = JSON.parse(await readFile(dataPath, "utf8")) as ImportedQuestion[];
-  const expectedCount = 190;
+  const sourceQuestions = JSON.parse(await readFile(dataPath, "utf8")) as ImportedQuestion[];
+  const questionData: ImportedQuestion[] = [...sourceQuestions, ...ENGLISH_WRITTEN_QUESTIONS];
+  const expectedCount = 220;
   const topicSubjects = new Map<string, string>(SUBJECT_TOPIC_SEEDS.map((topic) => [topic.id, topic.subjectId]));
   if (questionData.length !== expectedCount) {
     throw new Error(`Expected ${expectedCount} source questions, found ${questionData.length}.`);

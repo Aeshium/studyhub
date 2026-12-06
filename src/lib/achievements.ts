@@ -86,8 +86,8 @@ export const ACHIEVEMENTS = [
   },
   {
     key: "subject-ly-luan-chinh-tri",
-    name: "Chinh phục Lý luận Chính trị",
-    description: "Đạt ít nhất 90% câu đúng trong một đề thi thử Lý luận Chính trị.",
+    name: "Chinh phục Chính Trị",
+    description: "Đạt ít nhất 90% câu đúng trong một đề thi thử Chính Trị.",
   },
   {
     key: "subject-tieng-anh",

@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     template: "%s · StudyHub",
   },
   description:
-    "Ôn thi Tin học với đề trắc nghiệm theo chuyên đề: phần cứng, hệ điều hành, mạng, Word, Excel, cơ sở dữ liệu. Chấm điểm tức thì, giải thích chi tiết.",
+    "StudyHub hỗ trợ sinh viên ôn tập Tin học, Tiếng Anh, Chính Trị và Pháp Luật qua bài học, luyện tập theo chủ đề, bài tập và thi thử.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

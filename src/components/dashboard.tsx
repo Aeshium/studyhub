@@ -66,10 +66,26 @@ export function Dashboard({
     (a, b) => (a.averagePercent ?? 0) - (b.averagePercent ?? 0)
   )[0];
   const reviewTopic = topics.find((topic) => topic.status === "needs_review") ?? weakestTopic;
-  const groupedTopics = SUBJECTS.map((subject) => ({
-    subject,
-    topics: topics.filter((topic) => topic.subjectId === subject.id),
-  }));
+  const groupedTopics = SUBJECTS.map((subject) => {
+    const subjectTopics = topics.filter((topic) => topic.subjectId === subject.id);
+    if (subject.id !== "ly-luan-chinh-tri" && subject.id !== "tieng-anh") {
+      return { subject, topics: subjectTopics };
+    }
+
+    return {
+      subject,
+      topics: [{
+        id: subject.id,
+        subjectId: subject.id,
+        name: `Chuyên đề ${subject.shortLabel}`,
+        tagline: `Ôn tập tổng hợp · ${subjectTopics.reduce((total, topic) => total + topic.questionCount, 0)} câu hỏi`,
+        icon: "BookOpen",
+        colorFrom: subjectTopics[0]?.colorFrom ?? "#627dc2",
+        colorTo: subjectTopics[0]?.colorTo ?? "#454a91",
+        questionCount: subjectTopics.reduce((total, topic) => total + topic.questionCount, 0),
+      }],
+    };
+  });
 
   const metrics = [
     {
@@ -472,6 +488,19 @@ export function Dashboard({
                 )}
               </details>
             ))}
+            <Link
+              href="/bai-hoc"
+              className="atelier-dashboard-panel flex items-center justify-between gap-4 rounded-2xl border p-5 transition hover:border-cyan-300/30"
+            >
+              <span className="flex items-center gap-3">
+                <span className="text-2xl" aria-hidden="true">⚖️</span>
+                <span>
+                  <span className="block font-black text-white">Pháp Luật</span>
+                  <span className="mt-1 block text-sm text-slate-400">Đề cương ở Bài học · 10 câu tự luận ở Bài tập</span>
+                </span>
+              </span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-cyan-200" />
+            </Link>
           </div>
         )}
       </section>

@@ -15,21 +15,22 @@ export const dynamic = "force-dynamic";
 export async function GET(req: NextRequest) {
   const topic = req.nextUrl.searchParams.get("topic"); // null = đề tổng hợp
   const limitRaw = Number(req.nextUrl.searchParams.get("limit") ?? "10");
-  const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(1, limitRaw), 50) : 10;
+  const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(1, limitRaw), 60) : 10;
   const mode = req.nextUrl.searchParams.get("mode");
   const examId = req.nextUrl.searchParams.get("examId");
+  const requestedSubjectId = req.nextUrl.searchParams.get("subjectId") ?? undefined;
 
   if (mode === "study") {
-    const questions = await getRandomStudyQuestions(topic, limit);
+    const questions = await getRandomStudyQuestions(topic, limit, requestedSubjectId);
     return NextResponse.json(questions);
   }
   if (mode === "exam") {
-    const targetCount = Math.min(limit, 40);
+    const targetCount = Math.min(limit, 60);
     const selectedExam = examId ? getMockExam(examId) : null;
     if (examId && !selectedExam) {
       return NextResponse.json({ error: "Đề thi không tồn tại." }, { status: 404 });
     }
-    const subjectId = selectedExam?.subjectId ?? "tin-hoc";
+    const subjectId = selectedExam?.subjectId ?? requestedSubjectId ?? "tin-hoc";
     const count = Math.min(targetCount, selectedExam?.questionCount ?? 40);
     const [basic, advanced] = selectedExam?.level === "mixed" || !selectedExam
       ? await Promise.all([
@@ -77,6 +78,6 @@ export async function GET(req: NextRequest) {
     }
     return response;
   }
-  const questions = await getRandomQuestions(topic, limit);
+  const questions = await getRandomQuestions(topic, limit, undefined, requestedSubjectId);
   return NextResponse.json(questions);
 }

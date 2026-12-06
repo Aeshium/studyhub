@@ -9,6 +9,7 @@ import { useGSAP } from "@gsap/react";
 import { ArrowDown, ArrowRight, GraduationCap, Menu, X } from "lucide-react";
 import { PixelRevealImage, PixelTransition } from "@/components/landing-visuals";
 import { setLenisStopped } from "@/lib/lenis";
+import instructorImage from "../../image/gvcn.jpg";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -476,8 +477,8 @@ export function LandingPage() {
           <div className="landing-advisor-card" data-scroll-reveal>
             <div className="landing-advisor-photo">
               <Image
-                src="/images/landing/advisor.png"
-                alt="Giảng viên hướng dẫn đồ án tốt nghiệp"
+                src={instructorImage}
+                alt="Phó Trưởng Khoa CNTT"
                 fill
                 sizes="(max-width: 760px) 100vw, 34vw"
                 className="landing-advisor-image"
@@ -485,9 +486,8 @@ export function LandingPage() {
             </div>
             <div className="landing-advisor-copy">
               <p className="landing-advisor-kicker">[ GIẢNG VIÊN HƯỚNG DẪN ]</p>
-              <h3>TRƯỞNG KHOA<br />KHOA CNTT</h3>
+              <h3>PHÓ TRƯỞNG KHOA<br />CNTT</h3>
               <span className="landing-advisor-rule" aria-hidden="true" />
-              <p className="landing-advisor-role">Giáo viên chủ nhiệm lớp CNT65CĐ</p>
               <p className="landing-advisor-note">
                 Đồng hành và định hướng nhóm trong quá trình thực hiện đồ án tốt nghiệp.
               </p>

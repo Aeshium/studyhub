@@ -4,7 +4,11 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { QuestionBankPicker, type BankQuestion } from "@/components/question-bank-picker";
 import { TeacherLessonEditor, type TeacherLesson } from "@/components/teacher-lesson-editor";
 import { getLessonContentPreview } from "@/lib/lesson-content";
-import { ASSIGNMENT_SKILLS, SUBJECTS } from "@/lib/subjects";
+import {
+  ASSIGNMENT_SKILL_OPTIONS,
+  ASSIGNMENT_SUBJECTS,
+  getAssignmentSkillOptionId,
+} from "@/lib/subjects";
 
 type Lesson = TeacherLesson;
 type Assignment = {
@@ -408,13 +412,13 @@ export function TeacherPortal() {
                     <textarea name="description" maxLength={5000} rows={2} defaultValue={editingAssignment?.courseId === course.id ? editingAssignment.assignment.description : ""} placeholder="Mô tả yêu cầu" className="w-full rounded-lg border border-white/10 bg-ink-950 p-3 text-sm text-white" />
                     <label className="block text-xs font-bold text-slate-300">Môn học
                       <select name="subjectId" defaultValue={editingAssignment?.courseId === course.id ? editingAssignment.assignment.subjectId : "tin-hoc"} className="mt-1 h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white">
-                        {SUBJECTS.map((subject) => <option key={subject.id} value={subject.id}>{subject.label}</option>)}
+                        {ASSIGNMENT_SUBJECTS.map((subject) => <option key={subject.id} value={subject.id}>{subject.label}</option>)}
                       </select>
                     </label>
                     <label className="block text-xs font-bold text-slate-300">Phân loại bài tập (không bắt buộc)
-                      <select name="skillId" defaultValue={editingAssignment?.courseId === course.id ? editingAssignment.assignment.skillId : ""} className="mt-1 h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white">
+                      <select name="skillId" defaultValue={editingAssignment?.courseId === course.id ? getAssignmentSkillOptionId(editingAssignment.assignment.skillId) : ""} className="mt-1 h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-sm text-white">
                         <option value="">Chung / không gắn phân loại</option>
-                        {ASSIGNMENT_SKILLS.map((skill) => <option key={skill.id} value={skill.id}>{skill.label}</option>)}
+                        {ASSIGNMENT_SKILL_OPTIONS.map((skill) => <option key={skill.id} value={skill.id}>{skill.label}</option>)}
                       </select>
                     </label>
                     <label className="block text-xs font-bold text-slate-300">Nhóm bài tập

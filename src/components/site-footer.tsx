@@ -33,8 +33,8 @@ export function SiteFooter() {
               </span>
             </Link>
             <p className="mt-4 text-sm leading-relaxed text-slate-400">
-              Cổng ôn luyện Tin học trực tuyến với câu hỏi trắc nghiệm theo
-              chuyên đề, thi thử có thời gian và giải thích đáp án.
+              Cổng ôn luyện đa môn với chuyên đề, bài tập tự luận, thi thử có
+              thời gian và dàn ý tham khảo.
             </p>
             <div className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-emerald-300">
               <ShieldCheck className="h-4 w-4" />
@@ -75,6 +75,21 @@ export function SiteFooter() {
               <li>
                 <Link href="/luyen-thi/co-so-du-lieu" className={footerLinkClass}>
                   Cơ sở dữ liệu &amp; SQL
+                </Link>
+              </li>
+              <li>
+                <Link href="/luyen-thi/ly-luan-chinh-tri" className={footerLinkClass}>
+                  Chuyên đề Chính Trị
+                </Link>
+              </li>
+              <li>
+                <Link href="/luyen-thi/tieng-anh" className={footerLinkClass}>
+                  Chuyên đề Tiếng Anh
+                </Link>
+              </li>
+              <li>
+                <Link href="/bai-hoc" className={footerLinkClass}>
+                  Pháp Luật
                 </Link>
               </li>
             </ul>

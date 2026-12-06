@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ASSIGNMENT_SKILLS, SUBJECTS } from "@/lib/subjects";
+import {
+  ASSIGNMENT_SKILLS,
+  ASSIGNMENT_SKILL_OPTIONS,
+  ASSIGNMENT_SUBJECTS,
+  getAssignmentSkillLabel,
+  getAssignmentSkillOptionId,
+} from "@/lib/subjects";
 
 type AssignmentAnswer = number | number[] | string | null;
 type SubmissionHistory = {
@@ -81,9 +87,11 @@ function isQuestionCorrect(question: QuizQuestion, answer: AssignmentAnswer) {
 export function StudentAssignments({
   initialSubjectId,
   initialSkillId,
+  initialQuestionType,
 }: {
   initialSubjectId?: string;
   initialSkillId?: string;
+  initialQuestionType?: string;
 }) {
   const [items, setItems] = useState<AssignmentView[]>([]);
   const [activeQuiz, setActiveQuiz] = useState<ActiveQuiz | null>(null);
@@ -98,14 +106,22 @@ export function StudentAssignments({
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [courseFilter, setCourseFilter] = useState("all");
   const [topicFilter, setTopicFilter] = useState("all");
-  const [typeFilter, setTypeFilter] = useState("all");
+  const initialAssignmentSkill = initialSkillId
+    ? ASSIGNMENT_SKILLS.find((skill) => skill.id === initialSkillId)
+    : undefined;
+  const initialEssaySkill = Boolean(initialAssignmentSkill);
+  const [typeFilter, setTypeFilter] = useState(() =>
+    initialQuestionType === "essay" || initialEssaySkill ? "essay" : "all"
+  );
   const [difficultyFilter, setDifficultyFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [subjectFilter, setSubjectFilter] = useState(() =>
-    initialSubjectId && SUBJECTS.some((subject) => subject.id === initialSubjectId) ? initialSubjectId : "all"
+    initialSubjectId && ASSIGNMENT_SUBJECTS.some((subject) => subject.id === initialSubjectId) ? initialSubjectId : "all"
   );
   const [skillFilter, setSkillFilter] = useState(() =>
-    initialSkillId && ASSIGNMENT_SKILLS.some((skill) => skill.id === initialSkillId) ? initialSkillId : "all"
+    initialAssignmentSkill
+      ? getAssignmentSkillOptionId(initialAssignmentSkill.id)
+      : "all"
   );
 
   async function loadAssignments() {
@@ -331,7 +347,10 @@ export function StudentAssignments({
       (view !== "wrong" || item.wrongCount > 0 && isSubmitted) &&
       (categoryFilter === "all" || item.category === categoryFilter) &&
       (subjectFilter === "all" || item.subjectId === subjectFilter) &&
-      (skillFilter === "all" || item.skillId === skillFilter) &&
+      (skillFilter === "all" ||
+        (skillFilter === "english-general-writing"
+          ? item.subjectId === "tieng-anh" && item.questionTypes.includes("essay")
+          : item.skillId === skillFilter)) &&
       (courseFilter === "all" || String(item.courseId) === courseFilter) &&
       (topicFilter === "all" || item.topics.includes(topicFilter)) &&
       (typeFilter === "all" || item.questionTypes.includes(typeFilter)) &&
@@ -462,12 +481,12 @@ export function StudentAssignments({
           </label>
           <label className="text-[11px] font-bold text-slate-400">Môn học
             <select value={subjectFilter} onChange={(event) => { setSubjectFilter(event.target.value); setSkillFilter("all"); }} className="mt-1 h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-xs text-white">
-              <option value="all">Tất cả môn học</option>{SUBJECTS.map((subject) => <option key={subject.id} value={subject.id}>{subject.label}</option>)}
+              <option value="all">Tất cả môn học</option>{ASSIGNMENT_SUBJECTS.map((subject) => <option key={subject.id} value={subject.id}>{subject.label}</option>)}
             </select>
           </label>
           <label className="text-[11px] font-bold text-slate-400">Phân loại
             <select value={skillFilter} onChange={(event) => setSkillFilter(event.target.value)} className="mt-1 h-10 w-full rounded-lg border border-white/10 bg-ink-950 px-3 text-xs text-white">
-              <option value="all">Tất cả phân loại</option>{ASSIGNMENT_SKILLS.filter((skill) => subjectFilter === "all" || skill.subjectId === subjectFilter).map((skill) => <option key={skill.id} value={skill.id}>{skill.label}</option>)}
+              <option value="all">Tất cả phân loại</option>{ASSIGNMENT_SKILL_OPTIONS.filter((skill) => subjectFilter === "all" || skill.subjectId === subjectFilter).map((skill) => <option key={skill.id} value={skill.id}>{skill.label}</option>)}
             </select>
           </label>
           <label className="text-[11px] font-bold text-slate-400">Chương / khóa học
@@ -502,7 +521,7 @@ export function StudentAssignments({
             const submittedAt = item.latestSubmission?.submittedAt;
             const expired = currentTime > 0 && item.dueAt !== null && new Date(item.dueAt).getTime() <= currentTime && !active;
             return <article key={item.id} className="rounded-2xl border border-cyan-300/15 bg-gradient-to-br from-cyan-300/[0.045] to-indigo-300/[0.025] p-5 shadow-lg shadow-black/10 sm:p-6">
-              <p className="mb-2 text-[10px] font-black uppercase tracking-wider text-violet-200">{SUBJECTS.find((subject) => subject.id === item.subjectId)?.label ?? "Bài tập"}{item.skillId ? ` · ${ASSIGNMENT_SKILLS.find((skill) => skill.id === item.skillId)?.label ?? ""}` : ""} · {item.category === "comprehensive" ? "Bài tập tổng hợp" : "Luyện tập theo chương"}</p>
+              <p className="mb-2 text-[10px] font-black uppercase tracking-wider text-violet-200">{ASSIGNMENT_SUBJECTS.find((subject) => subject.id === item.subjectId)?.label ?? "Bài tập"}{item.skillId ? ` · ${getAssignmentSkillLabel(item.skillId) ?? ""}` : ""} · {item.category === "comprehensive" ? "Bài tập tổng hợp" : "Luyện tập theo chương"}</p>
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-bold text-cyan-200">{item.courseTitle}</p>
@@ -531,7 +550,7 @@ export function StudentAssignments({
               </div>}
             </article>;
           })}
-          {visibleItems.length === 0 && <p className="rounded-2xl border border-dashed border-white/15 p-8 text-center text-sm text-slate-500">{view === "wrong" ? "Chưa có câu trả lời sai cần ôn." : view === "history" ? "Chưa có lịch sử làm bài phù hợp." : "Không có bài tập phù hợp với bộ lọc."}</p>}
+          {visibleItems.length === 0 && <p className="rounded-2xl border border-dashed border-white/15 p-8 text-center text-sm text-slate-500">{view === "wrong" ? "Chưa có câu trả lời sai cần ôn." : view === "history" ? "Chưa có lịch sử làm bài phù hợp." : typeFilter === "essay" ? "Chưa có bài tập tự luận phù hợp được công bố trong các khóa học bạn đã tham gia. Hãy kiểm tra với giảng viên về việc công bố bài tập và đăng ký khóa học." : "Không có bài tập phù hợp với bộ lọc."}</p>}
         </div>
         </>
       )}

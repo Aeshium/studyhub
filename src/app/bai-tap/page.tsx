@@ -11,10 +11,15 @@ export default async function AssignmentsPage({
   const params = await searchParams;
   const subjectId = typeof params.subjectId === "string" ? params.subjectId : undefined;
   const skillId = typeof params.skillId === "string" ? params.skillId : undefined;
+  const questionType = typeof params.questionType === "string" ? params.questionType : undefined;
 
   return (
     <AtelierPageFrame>
-      <StudentAssignments initialSubjectId={subjectId} initialSkillId={skillId} />
+      <StudentAssignments
+        initialSubjectId={subjectId}
+        initialSkillId={skillId}
+        initialQuestionType={questionType}
+      />
     </AtelierPageFrame>
   );
 }

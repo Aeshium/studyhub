@@ -127,7 +127,7 @@ export function MockExamCatalog({
       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-400">
         {selectedSubjectInfo
           ? "Chọn đề để bắt đầu. Kết quả sẽ được lưu và thống kê riêng theo từng đề."
-          : "Chọn Tin học, Tiếng Anh hoặc Lý luận Chính trị để xem đề thi phù hợp."}
+          : "Chọn Tin học, Tiếng Anh hoặc Chính Trị để xem đề thi phù hợp."}
       </p>
 
       {resumeError && <p role="alert" className="atelier-status-danger mt-5 rounded-xl border px-4 py-3 text-sm">{resumeError}</p>}

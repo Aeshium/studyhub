@@ -16,7 +16,7 @@ import {
 import { getCurrentUser } from "@/lib/auth";
 import { getLessonQuestionIds, hasNestedLessonQuestionBlocks } from "@/lib/lesson-content";
 import { ASSIGNMENT_QUESTION_TYPES } from "@/lib/assignment-questions";
-import { getAssignmentSkill, getSubject } from "@/lib/subjects";
+import { getAssignmentSkill, getAssignmentSubject } from "@/lib/subjects";
 
 export const dynamic = "force-dynamic";
 
@@ -403,7 +403,7 @@ export async function POST(request: NextRequest) {
       durationSec < 0 ||
       durationSec > 7200 ||
       !subjectId ||
-      !getSubject(subjectId) ||
+      !getAssignmentSubject(subjectId) ||
       skillId === null ||
       (skillId !== "" && (!skill || skill.subjectId !== subjectId)) ||
       typeof isPublished !== "boolean" ||
@@ -579,7 +579,7 @@ export async function PATCH(request: NextRequest) {
   const solutionDisplay = body.solutionDisplay === undefined ? currentAssignment.solutionDisplay : body.solutionDisplay;
   if (
     !Number.isInteger(durationSec) || durationSec < 0 || durationSec > 7200 ||
-    !subjectId || !getSubject(subjectId) || skillId === null ||
+    !subjectId || !getAssignmentSubject(subjectId) || skillId === null ||
     (skillId !== "" && (!skill || skill.subjectId !== subjectId)) ||
     !["chapter", "comprehensive"].includes(category as string) ||
     !["after_submit", "immediate"].includes(solutionDisplay as string)

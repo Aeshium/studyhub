@@ -25,6 +25,7 @@ export default async function BankPage({ searchParams }: BankPageProps) {
         topics={topics.map((t) => ({
           id: t.id,
           name: t.name,
+          subjectId: t.subjectId,
           colorFrom: t.colorFrom,
           colorTo: t.colorTo,
         }))}

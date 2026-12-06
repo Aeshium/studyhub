@@ -10,7 +10,7 @@ export type MockExamDefinition = {
   durationSec: number;
 };
 
-export const MOCK_EXAMS: MockExamDefinition[] = Array.from({ length: 15 }, (_, index) => {
+const TIN_MOCK_EXAMS: MockExamDefinition[] = Array.from({ length: 15 }, (_, index) => {
   const level = index < 7 ? "basic" : "advanced";
   const number = index + 1;
   return {
@@ -24,6 +24,32 @@ export const MOCK_EXAMS: MockExamDefinition[] = Array.from({ length: 15 }, (_, i
   };
 });
 
+const ENGLISH_MOCK_EXAMS: MockExamDefinition[] = Array.from({ length: 10 }, (_, index) => ({
+  id: index === 0 ? "english-basic" : `english-${String(index + 1).padStart(2, "0")}`,
+  name: `Đề ${String(index + 1).padStart(2, "0")}`,
+  subjectId: "tieng-anh",
+  level: "basic",
+  description: "60 câu trắc nghiệm",
+  questionCount: 60,
+  durationSec: 30 * 60,
+}));
+
+const POLITICAL_MOCK_EXAMS: MockExamDefinition[] = Array.from({ length: 10 }, (_, index) => ({
+  id: index === 0 ? "political-main" : `political-${String(index + 1).padStart(2, "0")}`,
+  name: `Đề ${String(index + 1).padStart(2, "0")}`,
+  subjectId: "ly-luan-chinh-tri",
+  level: "basic",
+  description: "50 câu trắc nghiệm",
+  questionCount: 50,
+  durationSec: 30 * 60,
+}));
+
+export const MOCK_EXAMS: MockExamDefinition[] = [
+  ...TIN_MOCK_EXAMS,
+  ...ENGLISH_MOCK_EXAMS,
+  ...POLITICAL_MOCK_EXAMS,
+];
+
 export const TIN_GENERAL_EXAM: MockExamDefinition = {
   id: "tin-general",
   name: "Đề thi thử tổng hợp",
@@ -35,25 +61,9 @@ export const TIN_GENERAL_EXAM: MockExamDefinition = {
 };
 
 export const SUBJECT_EXAMS: Record<SubjectId, MockExamDefinition[]> = {
-  "tin-hoc": [TIN_GENERAL_EXAM, ...MOCK_EXAMS],
-  "tieng-anh": [{
-    id: "english-basic",
-    name: "Đề Tiếng Anh cơ bản",
-    subjectId: "tieng-anh",
-    level: "basic",
-    description: "Ngữ pháp, từ vựng và phát âm",
-    questionCount: 40,
-    durationSec: 30 * 60,
-  }],
-  "ly-luan-chinh-tri": [{
-    id: "political-main",
-    name: "Đề Lý luận Chính trị",
-    subjectId: "ly-luan-chinh-tri",
-    level: "basic",
-    description: "30 câu trắc nghiệm",
-    questionCount: 30,
-    durationSec: 30 * 60,
-  }],
+  "tin-hoc": [TIN_GENERAL_EXAM, ...TIN_MOCK_EXAMS],
+  "tieng-anh": ENGLISH_MOCK_EXAMS,
+  "ly-luan-chinh-tri": POLITICAL_MOCK_EXAMS,
 };
 
 const ALL_MOCK_EXAMS = Object.values(SUBJECT_EXAMS).flat();

@@ -38,6 +38,7 @@ export function SubjectNavigationMenu({ isGuest = false }: { isGuest?: boolean }
                 key={subject.id}
                 className="relative"
                 onMouseEnter={() => setActiveSubject(subject.id)}
+                onMouseLeave={() => setActiveSubject(null)}
                 onFocus={() => setActiveSubject(subject.id)}
               >
                 <Link
@@ -52,7 +53,7 @@ export function SubjectNavigationMenu({ isGuest = false }: { isGuest?: boolean }
                   </span>
                   <ChevronRight className="h-4 w-4 shrink-0 text-slate-500" />
                 </Link>
-                <div className={`${activeSubject === subject.id ? "visible opacity-100" : "invisible pointer-events-none opacity-0"} absolute left-full top-0 z-[81] ml-1 w-[min(52vw,370px)] rounded-2xl border border-white/10 bg-ink-950/98 p-2 shadow-2xl shadow-black/40 transition duration-150`}>
+                <div className={`${activeSubject === subject.id ? "visible opacity-100" : "invisible pointer-events-none opacity-0"} absolute left-full top-0 z-[81] w-[min(52vw,370px)] rounded-2xl border border-white/10 bg-ink-950/98 p-2 shadow-2xl shadow-black/40 transition duration-150`}>
                   <p className="px-3 py-2 text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">
                     {subject.label}
                   </p>
@@ -69,6 +70,14 @@ export function SubjectNavigationMenu({ isGuest = false }: { isGuest?: boolean }
                 </div>
               </div>
             ))}
+            <Link
+              href="/bai-hoc"
+              onClick={closeMenu}
+              className="atelier-nav-menu-item flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-bold text-slate-200 transition-colors hover:bg-white/8 hover:text-white"
+            >
+              <span aria-hidden="true">⚖️</span>
+              Pháp Luật
+            </Link>
             <Link
               href={isGuest ? "/?guest=1#chuyen-de" : "/#chuyen-de"}
               onClick={closeMenu}
@@ -124,6 +133,13 @@ export function SubjectNavigationMobile({
             </div>
           </details>
         ))}
+        <Link
+          href="/bai-hoc"
+          onClick={onNavigate}
+          className="atelier-nav-menu-item block rounded-lg px-3 py-2 text-sm font-bold text-slate-200 hover:bg-white/5"
+        >
+          ⚖️ Pháp Luật
+        </Link>
         <Link
           href={isGuest ? "/?guest=1#chuyen-de" : "/#chuyen-de"}
           onClick={onNavigate}

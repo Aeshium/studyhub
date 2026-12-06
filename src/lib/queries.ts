@@ -361,7 +361,8 @@ export async function getRandomQuestions(
 /** Ôn tập có đáp án: chỉ dùng khi người học chủ động chọn chế độ ôn từng câu. */
 export async function getRandomStudyQuestions(
   topicId: string | null,
-  limit: number
+  limit: number,
+  subjectId?: string
 ) {
   const cols = {
     id: questions.id,
@@ -372,16 +373,16 @@ export async function getRandomStudyQuestions(
     explanation: questions.explanation,
   };
 
-  if (topicId) {
-    return db
-      .select(cols)
-      .from(questions)
-      .where(eq(questions.topicId, topicId))
-      .orderBy(sql`random()`)
-      .limit(limit);
-  }
-
-  return db.select(cols).from(questions).orderBy(sql`random()`).limit(limit);
+  const conditions = [];
+  if (topicId) conditions.push(eq(questions.topicId, topicId));
+  if (subjectId) conditions.push(eq(topics.subjectId, subjectId));
+  return db
+    .select(cols)
+    .from(questions)
+    .innerJoin(topics, eq(questions.topicId, topics.id))
+    .where(conditions.length ? and(...conditions) : undefined)
+    .orderBy(sql`random()`)
+    .limit(limit);
 }
 
 export function createExamSessionToken() {
@@ -979,7 +980,8 @@ export async function searchQuestionBank(
   q: string,
   topicId: string,
   offset = 0,
-  pageSize = 50
+  pageSize = 50,
+  subjectId = ""
 ) {
   const conds = [];
   const normalizedQuery = q
@@ -989,6 +991,7 @@ export async function searchQuestionBank(
     .toLocaleLowerCase("vi-VN")
     .replace(/[\\%_]/g, "\\$&");
   if (topicId) conds.push(eq(questions.topicId, topicId));
+  if (subjectId) conds.push(eq(topics.subjectId, subjectId));
   if (normalizedQuery) {
     conds.push(ilike(
       sql`translate(${questions.content}, ${VIETNAMESE_SEARCH_CHARACTERS}, ${VIETNAMESE_NORMALIZED_SEARCH_CHARACTERS})`,

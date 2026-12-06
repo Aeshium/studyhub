@@ -58,6 +58,7 @@ import {
 
 export type QuizConfig = {
   topicId: string | null; // null = đề thi thử tổng hợp
+  subjectId?: string;
   topicName: string;
   mode: "practice" | "study" | "exam";
   colorFrom: string;
@@ -154,6 +155,7 @@ export function QuizExperience({
   const elapsedRef = useRef(elapsed);
   const configKey = JSON.stringify([
     config.topicId,
+    config.subjectId ?? null,
     config.topicName,
     config.mode,
     config.examId ?? null,
@@ -381,6 +383,7 @@ export function QuizExperience({
       const limit = isExam ? examCount : selectedCount;
       const params = new URLSearchParams({ limit: String(limit), mode: activeMode });
       if (config.topicId) params.set("topic", config.topicId);
+      if (config.subjectId) params.set("subjectId", config.subjectId);
       if (config.examId) params.set("examId", config.examId);
       const url = `/api/questions?${params.toString()}`;
       const res = await fetch(url);
