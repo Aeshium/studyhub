@@ -1,12 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { LogOut } from "lucide-react";
 
 export function PortalLogoutButton({
   compact = false,
+  iconOnly = false,
   label = "Đăng xuất",
 }: {
   compact?: boolean;
+  iconOnly?: boolean;
   label?: string;
 }) {
   const [busy, setBusy] = useState(false);
@@ -28,16 +31,21 @@ export function PortalLogoutButton({
   }
 
   return (
-    <div>
+    <div className="portal-logout">
       <button
         type="button"
         onClick={() => void logout()}
         disabled={busy}
-        className={`${compact ? "rounded-lg border border-white/10 px-3 py-2 text-xs" : "text-xs"} font-bold text-slate-400 transition hover:text-white disabled:opacity-50`}
+        aria-label={iconOnly ? label : undefined}
+        title={iconOnly ? label : undefined}
+        className={`portal-logout-button ${compact ? "portal-logout-button--compact" : ""} ${iconOnly ? "portal-logout-button--icon" : ""}`}
       >
-        {busy ? "Đang đăng xuất..." : label}
+        {iconOnly && <LogOut size={18} aria-hidden="true" />}
+        <span className={iconOnly ? "portal-logout-label sr-only" : "portal-logout-label"}>
+          {busy ? "Đang đăng xuất..." : label}
+        </span>
       </button>
-      {error && <p role="alert" className="mt-2 max-w-52 text-xs text-rose-300">{error}</p>}
+      {error && <p role="alert" className="portal-logout-error">{error}</p>}
     </div>
   );
 }
