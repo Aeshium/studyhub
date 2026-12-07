@@ -50,6 +50,12 @@ export function TeacherAssignmentEditor({
   const [selectedIds, setSelectedIds] = useState(assignment?.questionIds ?? []);
   const [selectedQuestions, setSelectedQuestions] = useState<BankQuestion[]>(assignment?.bankQuestions ?? []);
   const [customQuestions, setCustomQuestions] = useState<TeacherCustomQuestion[]>(assignment?.customQuestions ?? []);
+  const [assessmentType, setAssessmentType] = useState<TeacherAssignment["assessmentType"]>(
+    assignment?.assessmentType ?? "practice"
+  );
+  const [solutionDisplay, setSolutionDisplay] = useState<TeacherAssignment["solutionDisplay"]>(
+    assignment?.solutionDisplay ?? "after_submit"
+  );
   const [questionMode, setQuestionMode] = useState<QuestionMode>(
     assignment?.customQuestions.length ? "custom" : "bank"
   );
@@ -88,15 +94,29 @@ export function TeacherAssignmentEditor({
     event.preventDefault();
     const form = event.currentTarget;
     const values = Object.fromEntries(new FormData(form));
-    const durationMinutes = Number(values.durationMinutes);
-    const dueAt = typeof values.dueAt === "string" && values.dueAt
-      ? new Date(values.dueAt).toISOString()
+    const durationMinutes = values.durationMinutes === undefined
+      ? (assignment?.durationSec ?? 1800) / 60
+      : Number(values.durationMinutes);
+    const dueAt = values.dueAt === undefined
+      ? assignment?.dueAt ?? null
+      : typeof values.dueAt === "string" && values.dueAt
+        ? new Date(values.dueAt).toISOString()
+        : null;
+    const opensAt = assessmentType === "exam"
+      ? values.opensAt === undefined
+        ? assignment?.opensAt ?? null
+        : typeof values.opensAt === "string" && values.opensAt
+          ? new Date(values.opensAt).toISOString()
+          : null
       : null;
     const body = {
       ...values,
       courseId,
       kind: "assignment",
       dueAt,
+      opensAt,
+      assessmentType,
+      solutionDisplay: assessmentType === "exam" ? "after_submit" : solutionDisplay,
       durationSec: durationMinutes * 60,
       isPublished: values.isPublished === "published",
       questionIds: questionsLocked ? undefined : assignment
@@ -128,10 +148,10 @@ export function TeacherAssignmentEditor({
             </span>
             <div className="min-w-0">
               <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-cyan-200">
-                {assignment ? "Chỉnh sửa bài tập" : "Tạo nội dung đánh giá"}
+                {assignment ? `Chỉnh sửa ${assignment.assessmentType === "exam" ? "kỳ thi" : "bài tập"}` : "Tạo nội dung đánh giá"}
               </p>
               <h2 id="teacher-assignment-editor-title" className="truncate text-lg font-bold text-white">
-                {assignment?.title ?? "Bài tập mới"}
+                {assignment?.title ?? (assessmentType === "exam" ? "Kỳ thi mới" : "Bài tập mới")}
               </h2>
             </div>
           </div>
@@ -144,7 +164,7 @@ export function TeacherAssignmentEditor({
           <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
             {error && <p role="alert" className="portal-message-error">{error}</p>}
             <section className="grid gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 sm:grid-cols-2">
-              <label className="text-xs font-bold text-slate-300 sm:col-span-2">Tên bài tập
+              <label className="text-xs font-bold text-slate-300 sm:col-span-2">{assessmentType === "exam" ? "Tên kỳ thi" : "Tên bài tập"}
                 <input ref={titleRef} name="title" required minLength={2} maxLength={160} defaultValue={assignment?.title ?? ""} placeholder="Ví dụ: Ôn tập chương 1" className="portal-control mt-1 h-10 w-full rounded-lg px-3 text-sm" />
               </label>
               <label className="text-xs font-bold text-slate-300 sm:col-span-2">Mô tả yêu cầu
@@ -167,11 +187,30 @@ export function TeacherAssignmentEditor({
                   <option value="comprehensive">Bài tập tổng hợp</option>
                 </select>
               </label>
-              <label className="text-xs font-bold text-slate-300">Hiển thị đáp án và lời giải
-                <select name="solutionDisplay" defaultValue={assignment?.solutionDisplay ?? "after_submit"} className="portal-control mt-1 h-10 w-full rounded-lg px-3 text-sm">
-                  <option value="after_submit">Sau khi nộp bài</option>
-                  <option value="immediate">Ngay sau khi trả lời (luyện tập)</option>
+              <label className="text-xs font-bold text-slate-300">Hình thức
+                <select
+                  name="assessmentType"
+                  value={assessmentType}
+                  disabled={Boolean(assignment?.hasAttempts)}
+                  onChange={(event) => setAssessmentType(event.target.value as TeacherAssignment["assessmentType"])}
+                  className="portal-control mt-1 h-10 w-full rounded-lg px-3 text-sm disabled:opacity-60"
+                >
+                  <option value="practice">Bài tập luyện tập</option>
+                  <option value="exam">Kỳ thi trực tuyến</option>
                 </select>
+                <span className="mt-1 block font-normal text-slate-500">Không thể đổi sau khi học sinh đã bắt đầu.</span>
+              </label>
+              <label className="text-xs font-bold text-slate-300">Hiển thị đáp án và lời giải
+                <select
+                  name="solutionDisplay"
+                  value={assessmentType === "exam" ? "after_submit" : solutionDisplay}
+                  onChange={(event) => setSolutionDisplay(event.target.value as TeacherAssignment["solutionDisplay"])}
+                  className="portal-control mt-1 h-10 w-full rounded-lg px-3 text-sm"
+                >
+                  <option value="after_submit">Sau khi nộp bài</option>
+                  {assessmentType === "practice" && <option value="immediate">Ngay sau khi trả lời (luyện tập)</option>}
+                </select>
+                {assessmentType === "exam" && <span className="mt-1 block font-normal text-slate-500">Kết quả kỳ thi chỉ hiển thị sau khi giáo viên công bố.</span>}
               </label>
               <label className="text-xs font-bold text-slate-300">Trạng thái
                 <select name="isPublished" defaultValue={assignment?.isPublished ? "published" : "draft"} className="portal-control mt-1 h-10 w-full rounded-lg px-3 text-sm">
@@ -179,13 +218,25 @@ export function TeacherAssignmentEditor({
                   <option value="published">Đã xuất bản</option>
                 </select>
               </label>
-              <label className="text-xs font-bold text-slate-300">Hạn nộp
-                <input name="dueAt" type="datetime-local" defaultValue={toLocalDateTime(assignment?.dueAt ?? null)} className="portal-control mt-1 h-10 w-full rounded-lg px-3 text-sm" />
-                <span className="mt-1 block font-normal text-slate-500">Không bắt buộc.</span>
+              <label className="text-xs font-bold text-slate-300">{assessmentType === "exam" ? "Thời điểm đóng kỳ thi" : "Hạn nộp"}
+                <input name="dueAt" type="datetime-local" disabled={Boolean(assignment?.hasAttempts)} defaultValue={toLocalDateTime(assignment?.dueAt ?? null)} className="portal-control mt-1 h-10 w-full rounded-lg px-3 text-sm disabled:opacity-60" />
+                <span className="mt-1 block font-normal text-slate-500">{assessmentType === "exam" ? "Không bắt buộc; nếu bỏ trống, kỳ thi tiếp tục mở sau giờ mở." : "Không bắt buộc."}</span>
               </label>
+              {assessmentType === "exam" && (
+                <label className="text-xs font-bold text-slate-300">Thời điểm mở kỳ thi
+                  <input
+                    name="opensAt"
+                    required
+                    type="datetime-local"
+                    disabled={Boolean(assignment?.hasAttempts)}
+                    defaultValue={toLocalDateTime(assignment?.opensAt ?? null)}
+                    className="portal-control mt-1 h-10 w-full rounded-lg px-3 text-sm disabled:opacity-60"
+                  />
+                </label>
+              )}
               <label className="text-xs font-bold text-slate-300">Thời gian làm bài (phút)
-                <input name="durationMinutes" required type="number" min={0} max={120} defaultValue={assignment ? Math.round(assignment.durationSec / 60) : 30} className="portal-control mt-1 h-10 w-full rounded-lg px-3 text-sm" />
-                <span className="mt-1 block font-normal text-slate-500">Nhập 0 cho bài tự luận không giới hạn thời gian.</span>
+                <input name="durationMinutes" required type="number" min={assessmentType === "exam" ? 1 : 0} max={120} disabled={Boolean(assignment?.hasAttempts)} defaultValue={assignment ? Math.round(assignment.durationSec / 60) : 30} className="portal-control mt-1 h-10 w-full rounded-lg px-3 text-sm disabled:opacity-60" />
+                <span className="mt-1 block font-normal text-slate-500">{assessmentType === "exam" ? "Kỳ thi cần giới hạn từ 1 đến 120 phút." : "Nhập 0 cho bài tự luận không giới hạn thời gian."}</span>
               </label>
             </section>
 
@@ -307,7 +358,7 @@ export function TeacherAssignmentEditor({
           <footer className="portal-editor-footer flex shrink-0 flex-col-reverse gap-2 border-t border-white/10 px-4 py-3 sm:flex-row sm:justify-end sm:px-6">
             <PortalButton disabled={busy} onClick={onClose} className="w-full sm:w-auto">Hủy</PortalButton>
             <PortalButton type="submit" variant="primary" loading={busy} className="w-full sm:w-auto">
-              {assignment ? "Lưu thay đổi" : "Tạo bài tập"}
+              {assignment ? "Lưu thay đổi" : assessmentType === "exam" ? "Tạo kỳ thi" : "Tạo bài tập"}
             </PortalButton>
           </footer>
         </form>

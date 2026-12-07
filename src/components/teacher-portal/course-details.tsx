@@ -19,7 +19,7 @@ import { TeacherLessonEditor, type TeacherLesson } from "@/components/teacher-le
 import { TeacherAssignmentEditor } from "./assignment-editor";
 import { formatAssignmentDuration, formatVietnameseDate, getAssignmentQuestionTypeSummary } from "./format";
 import type { TeacherCourse, TeacherCourseTab, TeacherMutationMethod, TeacherSubmission } from "./types";
-import type { TeacherDeleteRequest } from "./confirm-dialog";
+import type { TeacherConfirmation, TeacherDeleteRequest } from "./confirm-dialog";
 
 const COURSE_TABS: { id: TeacherCourseTab; label: string; icon: typeof BookOpen }[] = [
   { id: "overview", label: "Tổng quan", icon: BookOpen },
@@ -40,6 +40,8 @@ export function TeacherCourseDetails({
   onRefresh,
   onSetNotice,
   onRequestDelete,
+  onRequestConfirmation,
+  onCloseConfirmation,
 }: {
   course: TeacherCourse;
   submissions: TeacherSubmission[];
@@ -57,6 +59,8 @@ export function TeacherCourseDetails({
   onRefresh: () => Promise<boolean>;
   onSetNotice: (notice: string) => void;
   onRequestDelete: (request: TeacherDeleteRequest) => void;
+  onRequestConfirmation: (confirmation: TeacherConfirmation) => void;
+  onCloseConfirmation: () => void;
 }) {
   const [lessonEditor, setLessonEditor] = useState<{ lesson?: TeacherLesson } | null>(null);
   const [assignmentEditor, setAssignmentEditor] = useState<{
@@ -111,6 +115,24 @@ export function TeacherCourseDetails({
       confirmLabel: "Bỏ khỏi khóa học",
       url: `/api/teacher/courses?kind=enrollment&id=${student.id}`,
       successMessage: "Đã bỏ học sinh khỏi khóa học.",
+    });
+  }
+
+  function requestPublishResults(assignment: TeacherCourse["assignments"][number]) {
+    onRequestConfirmation({
+      title: "Công bố kết quả kỳ thi?",
+      description: `Điểm, đáp án và nhận xét của “${assignment.title}” sẽ hiển thị với học sinh đã nộp bài. Hãy hoàn tất chấm tự luận trước khi tiếp tục.`,
+      confirmLabel: "Công bố kết quả",
+      confirmVariant: "primary",
+      onConfirm: async () => {
+        const published = await onMutation(
+          `/api/teacher/assignments/${assignment.id}/publish-results`,
+          "POST",
+          undefined,
+          "Đã công bố kết quả kỳ thi."
+        );
+        if (published) onCloseConfirmation();
+      },
     });
   }
 
@@ -276,14 +298,20 @@ export function TeacherCourseDetails({
                             {assignment.description || "Chưa có mô tả"}
                           </p>
                         </div>
-                        <PortalBadge tone={assignment.isPublished ? "success" : "warning"}>
-                          {assignment.isPublished ? "Đã xuất bản" : "Bản nháp"}
-                        </PortalBadge>
+                        <div className="flex flex-wrap justify-end gap-1.5">
+                          <PortalBadge tone={assignment.assessmentType === "exam" ? "info" : "neutral"}>
+                            {assignment.assessmentType === "exam" ? "Kỳ thi" : "Luyện tập"}
+                          </PortalBadge>
+                          <PortalBadge tone={assignment.isPublished ? "success" : "warning"}>
+                            {assignment.isPublished ? "Đã xuất bản" : "Bản nháp"}
+                          </PortalBadge>
+                        </div>
                       </div>
                       <div className="mt-4 grid gap-2 sm:grid-cols-2">
                         <p className="inline-flex items-center gap-2 text-xs text-slate-400">
                           <CalendarClock className="h-4 w-4 shrink-0 text-cyan-200" aria-hidden="true" />
-                          Hạn: {formatVietnameseDate(assignment.dueAt, true)}
+                          {assignment.assessmentType === "exam" ? "Đóng: " : "Hạn: "}
+                          {formatVietnameseDate(assignment.dueAt, true)}
                         </p>
                         <p className="inline-flex items-center gap-2 text-xs text-slate-400">
                           <Clock3 className="h-4 w-4 shrink-0 text-cyan-200" aria-hidden="true" />
@@ -295,6 +323,32 @@ export function TeacherCourseDetails({
                           {assignment.hasAttempts && <span className="text-amber-200">· Đã có lượt làm</span>}
                         </p>
                       </div>
+                      {assignment.assessmentType === "exam" && (
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/[0.06] bg-black/10 p-3">
+                          <div className="min-w-0 text-xs text-slate-400">
+                            <p>Mở kỳ thi: {formatVietnameseDate(assignment.opensAt, true)}</p>
+                            <p className="mt-1">
+                              {assignment.resultsPublishedAt
+                                ? `Đã công bố ${formatVietnameseDate(assignment.resultsPublishedAt, true)}`
+                                : "Kết quả đang được giữ kín với học sinh"}
+                            </p>
+                          </div>
+                          {assignment.resultsPublishedAt ? (
+                            <PortalBadge tone="success">Đã công bố</PortalBadge>
+                          ) : assignment.isPublished ? (
+                            <PortalButton
+                              size="sm"
+                              variant="primary"
+                              disabled={busy}
+                              onClick={() => requestPublishResults(assignment)}
+                            >
+                              Công bố kết quả
+                            </PortalButton>
+                          ) : (
+                            <PortalBadge tone="warning">Xuất bản kỳ thi trước</PortalBadge>
+                          )}
+                        </div>
+                      )}
                       <div className="mt-3 flex flex-wrap gap-1.5">
                         {questionTypes.length > 0 ? questionTypes.map((questionType) => (
                           <PortalBadge key={questionType} tone="neutral">{questionType}</PortalBadge>
@@ -399,7 +453,9 @@ export function TeacherCourseDetails({
             "/api/teacher/courses",
             method,
             body,
-            assignmentEditor.assignment ? "Đã cập nhật bài tập." : "Đã tạo bài tập."
+            assignmentEditor.assignment
+              ? `Đã cập nhật ${assignmentEditor.assignment.assessmentType === "exam" ? "kỳ thi" : "bài tập"}.`
+              : "Đã tạo nội dung đánh giá."
           )}
         />
       )}

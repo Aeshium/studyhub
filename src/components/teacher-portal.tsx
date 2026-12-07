@@ -74,6 +74,12 @@ export function TeacherPortal() {
     });
   }
 
+  function requestConfirmation(nextConfirmation: TeacherConfirmation) {
+    setError("");
+    setNotice("");
+    setConfirmation(nextConfirmation);
+  }
+
   async function saveCourse(method: "POST" | "PATCH", body: Record<string, unknown>) {
     const message = method === "POST" ? "Đã tạo khóa học." : "Đã cập nhật khóa học.";
     return mutate("/api/teacher/courses", method, body, message);
@@ -151,6 +157,8 @@ export function TeacherPortal() {
             onRefresh={refresh}
             onSetNotice={setNotice}
             onRequestDelete={requestDelete}
+            onRequestConfirmation={requestConfirmation}
+            onCloseConfirmation={() => setConfirmation(null)}
           />
         )}
 

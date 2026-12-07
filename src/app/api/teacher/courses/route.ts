@@ -286,6 +286,8 @@ export async function POST(request: NextRequest) {
     customQuestions?: unknown;
     durationSec?: unknown;
     dueAt?: unknown;
+    opensAt?: unknown;
+    assessmentType?: unknown;
     subjectId?: unknown;
     skillId?: unknown;
     category?: unknown;
@@ -385,6 +387,14 @@ export async function POST(request: NextRequest) {
       }
       dueAt = new Date(body.dueAt);
     }
+    let opensAt: Date | null = null;
+    if (body.opensAt !== undefined && body.opensAt !== null && body.opensAt !== "") {
+      if (typeof body.opensAt !== "string" || Number.isNaN(Date.parse(body.opensAt))) {
+        return NextResponse.json({ error: "Thời điểm mở đề không hợp lệ." }, { status: 400 });
+      }
+      opensAt = new Date(body.opensAt);
+    }
+    const assessmentType = body.assessmentType === undefined ? "practice" : body.assessmentType;
     const questionIds = parseQuestionIds(body.questionIds);
     const customQuestions = parseCustomQuestions(body.customQuestions);
     const durationSec = body.durationSec === undefined ? 1800 : Number(body.durationSec);
@@ -408,7 +418,15 @@ export async function POST(request: NextRequest) {
       (skillId !== "" && (!skill || skill.subjectId !== subjectId)) ||
       typeof isPublished !== "boolean" ||
       !["chapter", "comprehensive"].includes(category as string) ||
-      !["after_submit", "immediate"].includes(solutionDisplay as string)
+      !["after_submit", "immediate"].includes(solutionDisplay as string) ||
+      !["practice", "exam"].includes(assessmentType as string) ||
+      assessmentType === "exam" && (
+        !opensAt ||
+        durationSec === 0 ||
+        solutionDisplay !== "after_submit" ||
+        dueAt !== null && dueAt <= opensAt
+      ) ||
+      assessmentType === "practice" && opensAt !== null
     ) {
       return NextResponse.json({ error: "Bài tập cần 1–100 câu hỏi và thời gian 1–120 phút hoặc không giới hạn." }, { status: 400 });
     }
@@ -424,6 +442,8 @@ export async function POST(request: NextRequest) {
           skillId,
           title,
           description,
+          assessmentType: assessmentType as "practice" | "exam",
+          opensAt,
           dueAt,
           durationSec,
           category: category as string,
@@ -480,6 +500,8 @@ export async function PATCH(request: NextRequest) {
     questionIds?: unknown;
     customQuestions?: unknown;
     durationSec?: unknown;
+    assessmentType?: unknown;
+    opensAt?: unknown;
     category?: unknown;
     solutionDisplay?: unknown;
   };
@@ -562,6 +584,22 @@ export async function PATCH(request: NextRequest) {
   if (dueAt === undefined) return NextResponse.json({ error: "Hạn nộp không hợp lệ." }, { status: 400 });
   const [currentAssignment] = await db.select().from(assignments).where(eq(assignments.id, id)).limit(1);
   if (!currentAssignment) return NextResponse.json({ error: "Không tìm thấy bài tập." }, { status: 404 });
+  let opensAt = currentAssignment.opensAt;
+  if (body.opensAt !== undefined) {
+    if (body.opensAt === null || body.opensAt === "") {
+      opensAt = null;
+    } else if (typeof body.opensAt === "string" && !Number.isNaN(Date.parse(body.opensAt))) {
+      opensAt = new Date(body.opensAt);
+    } else {
+      return NextResponse.json({ error: "Thời điểm mở đề không hợp lệ." }, { status: 400 });
+    }
+  }
+  const assessmentType = body.assessmentType === undefined
+    ? currentAssignment.assessmentType
+    : body.assessmentType;
+  if (!["practice", "exam"].includes(assessmentType as string)) {
+    return NextResponse.json({ error: "Loại nội dung không hợp lệ." }, { status: 400 });
+  }
   if (body.isPublished === false && currentAssignment.isPublished) {
     const [submitted] = await db.select({ id: assignmentSubmissions.id })
       .from(assignmentSubmissions)
@@ -582,8 +620,30 @@ export async function PATCH(request: NextRequest) {
     !subjectId || !getAssignmentSubject(subjectId) || skillId === null ||
     (skillId !== "" && (!skill || skill.subjectId !== subjectId)) ||
     !["chapter", "comprehensive"].includes(category as string) ||
-    !["after_submit", "immediate"].includes(solutionDisplay as string)
+    !["after_submit", "immediate"].includes(solutionDisplay as string) ||
+    assessmentType === "exam" && (
+      !opensAt ||
+      durationSec === 0 ||
+      solutionDisplay !== "after_submit" ||
+      dueAt !== null && dueAt <= opensAt
+    ) ||
+    assessmentType === "practice" && opensAt !== null
   ) return NextResponse.json({ error: "Cài đặt bài tập hoặc phân loại môn học không hợp lệ." }, { status: 400 });
+
+  const scheduleChanged =
+    assessmentType !== currentAssignment.assessmentType ||
+    opensAt?.getTime() !== currentAssignment.opensAt?.getTime() ||
+    dueAt?.getTime() !== currentAssignment.dueAt?.getTime() ||
+    durationSec !== currentAssignment.durationSec;
+  if (scheduleChanged) {
+    const [existingAttempt] = await db.select({ id: assignmentSubmissions.id })
+      .from(assignmentSubmissions)
+      .where(eq(assignmentSubmissions.assignmentId, id))
+      .limit(1);
+    if (existingAttempt) {
+      return NextResponse.json({ error: "Không thể đổi lịch hoặc loại bài sau khi đã có lượt làm." }, { status: 409 });
+    }
+  }
 
   const updatingQuestions = body.questionIds !== undefined || body.customQuestions !== undefined;
   if (updatingQuestions) {
@@ -608,10 +668,29 @@ export async function PATCH(request: NextRequest) {
   if (bankQuestions.length !== questionIds?.length) return NextResponse.json({ error: "Một số câu hỏi ngân hàng không tồn tại." }, { status: 400 });
 
   const updated = await db.transaction(async (tx) => {
+    if (scheduleChanged || updatingQuestions) {
+      await tx.select({ id: assignments.id })
+        .from(assignments)
+        .where(eq(assignments.id, id))
+        .for("update");
+      const [existingAttempt] = await tx.select({ id: assignmentSubmissions.id })
+        .from(assignmentSubmissions)
+        .where(eq(assignmentSubmissions.assignmentId, id))
+        .limit(1);
+      if (existingAttempt) {
+        return {
+          error: scheduleChanged
+            ? "Không thể đổi lịch hoặc loại bài sau khi đã có lượt làm."
+            : "Không thể thay đổi câu hỏi sau khi học sinh đã bắt đầu bài tập.",
+        } as const;
+      }
+    }
     const [assignment] = await tx.update(assignments)
       .set({
         title,
         description,
+        assessmentType: assessmentType as "practice" | "exam",
+        opensAt,
         dueAt,
         durationSec,
         subjectId,
@@ -651,9 +730,10 @@ export async function PATCH(request: NextRequest) {
       ];
       await tx.insert(assignmentQuestions).values(questionValues);
     }
-    return assignment;
+    return { assignment };
   });
-  return NextResponse.json(updated);
+  if ("error" in updated) return NextResponse.json({ error: updated.error }, { status: 409 });
+  return NextResponse.json(updated.assignment);
 }
 
 export async function DELETE(request: NextRequest) {

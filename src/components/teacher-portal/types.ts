@@ -17,6 +17,9 @@ export type TeacherAssignment = {
   skillId: string;
   title: string;
   description: string;
+  assessmentType: "practice" | "exam";
+  opensAt: string | null;
+  resultsPublishedAt: string | null;
   dueAt: string | null;
   durationSec: number;
   category: "chapter" | "comprehensive";
@@ -73,6 +76,7 @@ export type TeacherSubmission = {
   id: number;
   assignmentId: number;
   assignmentTitle: string;
+  assessmentType: "practice" | "exam";
   courseId: number;
   courseTitle: string;
   studentName: string;

@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { assignmentQuestions, assignmentSubmissions, assignments, courseEnrollments, courses, notifications } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { gradeAssignment, isValidAssignmentAnswer, type AssignmentAnswer } from "@/lib/assignment-questions";
+import { getAssignmentAttemptExpiresAt, getExamWindowStatus } from "@/lib/assignment-exams";
 
 export async function POST(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await getCurrentUser();
@@ -15,6 +16,9 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
     .select({
       id: assignments.id,
       title: assignments.title,
+      assessmentType: assignments.assessmentType,
+      opensAt: assignments.opensAt,
+      resultsPublishedAt: assignments.resultsPublishedAt,
       dueAt: assignments.dueAt,
       durationSec: assignments.durationSec,
       teacherId: courses.teacherId,
@@ -25,9 +29,127 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
     .where(and(eq(assignments.id, assignmentId), eq(assignments.isPublished, true)))
     .limit(1);
   if (!assignment) return NextResponse.json({ error: "Không tìm thấy bài thi hoặc bạn chưa tham gia khóa học." }, { status: 404 });
+  if (assignment.assessmentType === "exam" && assignment.resultsPublishedAt) {
+    return NextResponse.json({ error: "Kết quả kỳ thi đã được công bố." }, { status: 409 });
+  }
   const [question] = await db.select({ id: assignmentQuestions.id }).from(assignmentQuestions)
     .where(eq(assignmentQuestions.assignmentId, assignmentId)).limit(1);
   if (!question) return NextResponse.json({ error: "Bài thi chưa có câu hỏi." }, { status: 409 });
+
+  if (assignment.assessmentType === "exam") {
+    const result = await db.transaction(async (tx) => {
+      const [lockedAssignment] = await tx.select({
+        id: assignments.id,
+        assessmentType: assignments.assessmentType,
+        opensAt: assignments.opensAt,
+        resultsPublishedAt: assignments.resultsPublishedAt,
+        dueAt: assignments.dueAt,
+        durationSec: assignments.durationSec,
+      })
+        .from(assignments)
+        .where(eq(assignments.id, assignmentId))
+        .for("update");
+      if (!lockedAssignment || lockedAssignment.assessmentType !== "exam") {
+        return { error: "Cấu hình kỳ thi đã thay đổi. Hãy tải lại trang." as const };
+      }
+      if (lockedAssignment.resultsPublishedAt) {
+        return { error: "Kết quả kỳ thi đã được công bố." as const };
+      }
+      const [existing] = await tx.select({
+        id: assignmentSubmissions.id,
+        startedAt: assignmentSubmissions.startedAt,
+        submittedAt: assignmentSubmissions.submittedAt,
+        selectedAnswers: assignmentSubmissions.selectedAnswers,
+      })
+        .from(assignmentSubmissions)
+        .where(and(
+          eq(assignmentSubmissions.assignmentId, assignmentId),
+          eq(assignmentSubmissions.userId, user.id)
+        ))
+        .orderBy(desc(assignmentSubmissions.startedAt))
+        .limit(1);
+      if (existing?.submittedAt) return { error: "Kỳ thi này đã được nộp." as const };
+      if (existing?.startedAt) {
+        const now = new Date();
+        const expiresAt = getAssignmentAttemptExpiresAt(
+          existing.startedAt,
+          lockedAssignment.durationSec,
+          lockedAssignment.dueAt
+        );
+        if (expiresAt && now >= expiresAt) {
+          const questions = await tx.select({
+            questionType: assignmentQuestions.questionType,
+            options: assignmentQuestions.options,
+            correctIndex: assignmentQuestions.correctIndex,
+            correctAnswers: assignmentQuestions.correctAnswers,
+            acceptedAnswers: assignmentQuestions.acceptedAnswers,
+          })
+            .from(assignmentQuestions)
+            .where(eq(assignmentQuestions.assignmentId, assignmentId))
+            .orderBy(asc(assignmentQuestions.sortOrder));
+          const answers = existing.selectedAnswers ?? questions.map(() => null);
+          const grading = gradeAssignment(questions, answers);
+          await tx.update(assignmentSubmissions)
+            .set({
+              selectedAnswers: answers,
+              content: JSON.stringify(answers),
+              score: grading.score,
+              submittedAt: now,
+              gradedAt: grading.requiresManualGrading ? null : now,
+            })
+            .where(and(
+              eq(assignmentSubmissions.id, existing.id),
+              isNull(assignmentSubmissions.submittedAt)
+            ));
+          if (grading.requiresManualGrading) {
+            await tx.insert(notifications).values({
+              userId: assignment.teacherId,
+              title: "Bài tự luận mới cần chấm",
+              message: `${user.name} đã nộp bài “${assignment.title}”. Mở trang quản lý giáo viên để xem bài và chấm điểm.`,
+            });
+          }
+          return { ...existing, submittedAt: now, autoSubmitted: true, expiresAt };
+        }
+        return { ...existing, autoSubmitted: false, expiresAt };
+      }
+
+      const now = new Date();
+      if (!lockedAssignment.opensAt || getExamWindowStatus(now, lockedAssignment.opensAt, lockedAssignment.dueAt) !== "open") {
+        return { error: lockedAssignment.opensAt && now < lockedAssignment.opensAt
+          ? "Kỳ thi chưa đến thời gian mở."
+          : "Kỳ thi đã đóng." as const };
+      }
+      const [created] = await tx.insert(assignmentSubmissions).values({
+        assignmentId,
+        userId: user.id,
+        content: "",
+        startedAt: now,
+        selectedAnswers: null,
+        submittedAt: null,
+      }).returning({
+        id: assignmentSubmissions.id,
+        startedAt: assignmentSubmissions.startedAt,
+        submittedAt: assignmentSubmissions.submittedAt,
+      });
+      return {
+        ...created,
+        expiresAt: created.startedAt
+          ? getAssignmentAttemptExpiresAt(created.startedAt, lockedAssignment.durationSec, lockedAssignment.dueAt)
+          : null,
+        autoSubmitted: false,
+      };
+    });
+    if ("error" in result) return NextResponse.json({ error: result.error }, { status: 409 });
+    const serverNow = new Date();
+    return NextResponse.json({
+      id: result.id,
+      startedAt: result.startedAt?.toISOString() ?? null,
+      submittedAt: result.submittedAt?.toISOString() ?? null,
+      serverNow: serverNow.toISOString(),
+      expiresAt: result.expiresAt?.toISOString() ?? null,
+      autoSubmitted: "autoSubmitted" in result && result.autoSubmitted,
+    });
+  }
 
   const result = await db.transaction(async (tx) => {
     const [active] = await tx.select({
@@ -122,6 +244,9 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
   const [assignment] = await db.select({
     id: assignments.id,
+    title: assignments.title,
+    assessmentType: assignments.assessmentType,
+    teacherId: courses.teacherId,
     dueAt: assignments.dueAt,
     durationSec: assignments.durationSec,
   })
@@ -158,6 +283,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     const [session] = await tx.select({
       id: assignmentSubmissions.id,
       startedAt: assignmentSubmissions.startedAt,
+      selectedAnswers: assignmentSubmissions.selectedAnswers,
     })
       .from(assignmentSubmissions)
       .where(and(
@@ -168,11 +294,42 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       ))
       .for("update");
     if (!session?.startedAt) return { error: "Không tìm thấy phiên làm bài đang mở." as const };
-    const durationEnd = assignment.durationSec > 0
-      ? session.startedAt.getTime() + assignment.durationSec * 1000
-      : Number.POSITIVE_INFINITY;
-    const expiresAt = Math.min(durationEnd, assignment.dueAt?.getTime() ?? Number.POSITIVE_INFINITY);
-    if (Date.now() > expiresAt + 15_000) return { error: "Đã hết thời gian làm bài." as const };
+    const expiresAt = getAssignmentAttemptExpiresAt(
+      session.startedAt,
+      assignment.durationSec,
+      assignment.dueAt
+    );
+    const now = new Date();
+    const examExpired = assignment.assessmentType === "exam" &&
+      expiresAt !== null &&
+      now >= expiresAt;
+    if (examExpired) {
+      const savedAnswers = session.selectedAnswers ?? questions.map(() => null);
+      const grading = gradeAssignment(questions, savedAnswers);
+      await tx.update(assignmentSubmissions)
+        .set({
+          selectedAnswers: savedAnswers,
+          content: JSON.stringify(savedAnswers),
+          score: grading.score,
+          submittedAt: now,
+          gradedAt: grading.requiresManualGrading ? null : now,
+        })
+        .where(and(
+          eq(assignmentSubmissions.id, session.id),
+          isNull(assignmentSubmissions.submittedAt)
+        ));
+      if (grading.requiresManualGrading) {
+        await tx.insert(notifications).values({
+          userId: assignment.teacherId,
+          title: "Bài tự luận mới cần chấm",
+          message: `${user.name} đã nộp bài “${assignment.title}”. Mở trang quản lý giáo viên để xem bài và chấm điểm.`,
+        });
+      }
+      return { id: session.id, autoSubmitted: true };
+    }
+    if (expiresAt && assignment.assessmentType !== "exam" && now.getTime() > expiresAt.getTime() + 15_000) {
+      return { error: "Đã hết thời gian làm bài." as const };
+    }
     const [updated] = await tx.update(assignmentSubmissions)
       .set({ selectedAnswers: answers, currentIndex: body.currentIndex as number })
       .where(and(eq(assignmentSubmissions.id, session.id), isNull(assignmentSubmissions.submittedAt)))
@@ -180,5 +337,5 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     return { id: updated?.id };
   });
   if ("error" in saved) return NextResponse.json({ error: saved.error }, { status: 409 });
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, autoSubmitted: "autoSubmitted" in saved && saved.autoSubmitted });
 }

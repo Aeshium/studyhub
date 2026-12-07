@@ -20,6 +20,7 @@ export async function GET() {
       id: assignmentSubmissions.id,
       assignmentId: assignments.id,
       assignmentTitle: assignments.title,
+      assessmentType: assignments.assessmentType,
       courseId: courses.id,
       courseTitle: courses.title,
       studentName: users.name,
@@ -102,6 +103,8 @@ export async function PATCH(request: NextRequest) {
       id: assignmentSubmissions.id,
       userId: assignmentSubmissions.userId,
       assignmentTitle: assignments.title,
+      assessmentType: assignments.assessmentType,
+      resultsPublishedAt: assignments.resultsPublishedAt,
     })
     .from(assignmentSubmissions)
     .innerJoin(assignments, eq(assignmentSubmissions.assignmentId, assignments.id))
@@ -121,8 +124,12 @@ export async function PATCH(request: NextRequest) {
       .returning({ id: assignmentSubmissions.id, score: assignmentSubmissions.score, feedback: assignmentSubmissions.feedback });
     await tx.insert(notifications).values({
       userId: ownedSubmission.userId,
-      title: "Bài tập đã được chấm",
-      message: `Bài “${ownedSubmission.assignmentTitle}” đã được chấm ${body.score}/100. Mở Học Tập → Bài Tập để xem nhận xét.`,
+      title: ownedSubmission.assessmentType === "exam" && !ownedSubmission.resultsPublishedAt
+        ? "Kỳ thi đã được chấm"
+        : "Bài tập đã được chấm",
+      message: ownedSubmission.assessmentType === "exam" && !ownedSubmission.resultsPublishedAt
+        ? `Bài “${ownedSubmission.assignmentTitle}” đã được chấm xong. Giáo viên sẽ công bố kết quả sau.`
+        : `Bài “${ownedSubmission.assignmentTitle}” đã được chấm ${body.score}/100. Mở Học Tập → Bài Tập để xem nhận xét.`,
     });
     return submission;
   });

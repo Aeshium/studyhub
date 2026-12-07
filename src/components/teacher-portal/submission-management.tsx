@@ -1,13 +1,27 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
-import { ClipboardCheck, Search } from "lucide-react";
+import { Activity, ClipboardCheck, Search } from "lucide-react";
 import { PortalBadge, PortalButton } from "@/components/portal-primitives";
 import { formatVietnameseDate } from "./format";
 import type { TeacherMutationMethod, TeacherSubmission } from "./types";
 
 type SubmissionFilter = "all" | "ungraded" | "graded";
 type GradeDraft = { score: string; feedback: string };
+type ActivityEvent = {
+  id: number;
+  eventType: "visibility_hidden" | "visibility_visible" | "window_blur" | "window_focus" | "fullscreen_enter" | "fullscreen_exit";
+  recordedAt: string;
+};
+
+const ACTIVITY_LABELS: Record<ActivityEvent["eventType"], string> = {
+  visibility_hidden: "Trang thi chuyển sang nền",
+  visibility_visible: "Trang thi được mở lại",
+  window_blur: "Cửa sổ thi mất tiêu điểm",
+  window_focus: "Cửa sổ thi nhận lại tiêu điểm",
+  fullscreen_enter: "Bật chế độ toàn màn hình",
+  fullscreen_exit: "Thoát chế độ toàn màn hình",
+};
 
 function getAnswerText(answer: number | number[] | string | null, options: string[]) {
   if (Array.isArray(answer)) {
@@ -47,6 +61,10 @@ export function TeacherSubmissionManagement({
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<SubmissionFilter>("ungraded");
   const [gradeDrafts, setGradeDrafts] = useState<Record<number, GradeDraft>>({});
+  const [activityOpen, setActivityOpen] = useState<Record<number, boolean>>({});
+  const [activityEvents, setActivityEvents] = useState<Record<number, ActivityEvent[]>>({});
+  const [activityLoading, setActivityLoading] = useState<Record<number, boolean>>({});
+  const [activityErrors, setActivityErrors] = useState<Record<number, string>>({});
 
   const filteredSubmissions = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -79,6 +97,27 @@ export function TeacherSubmissionManagement({
       "Đã lưu điểm và nhận xét."
     );
     if (saved) setGradeDrafts((current) => ({ ...current, [submission.id]: grade }));
+  }
+
+  async function toggleActivity(submission: TeacherSubmission) {
+    const opening = !activityOpen[submission.id];
+    setActivityOpen((current) => ({ ...current, [submission.id]: opening }));
+    if (!opening || activityEvents[submission.id] || activityLoading[submission.id]) return;
+    setActivityLoading((current) => ({ ...current, [submission.id]: true }));
+    setActivityErrors((current) => ({ ...current, [submission.id]: "" }));
+    try {
+      const response = await fetch(`/api/teacher/submissions/${submission.id}/events`, { cache: "no-store" });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error ?? "Không tải được lịch sử hoạt động.");
+      setActivityEvents((current) => ({ ...current, [submission.id]: payload }));
+    } catch (caught) {
+      setActivityErrors((current) => ({
+        ...current,
+        [submission.id]: caught instanceof Error ? caught.message : "Không tải được lịch sử hoạt động.",
+      }));
+    } finally {
+      setActivityLoading((current) => ({ ...current, [submission.id]: false }));
+    }
   }
 
   return (
@@ -186,6 +225,45 @@ export function TeacherSubmissionManagement({
                   <p className="text-xs font-semibold text-slate-400">Nội dung bài nộp</p>
                   <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-slate-200">{submission.content || "Không có nội dung văn bản."}</p>
                 </div>
+              )}
+
+              {submission.assessmentType === "exam" && (
+                <section className="portal-subpanel mt-3 rounded-xl p-3 sm:p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h4 className="inline-flex items-center gap-2 text-sm font-bold text-white">
+                        <Activity className="h-4 w-4 text-cyan-200" aria-hidden="true" />
+                        Lịch sử hoạt động
+                      </h4>
+                      <p className="mt-1 text-xs text-slate-500">Các sự kiện chỉ để tham khảo, không tự kết luận gian lận.</p>
+                    </div>
+                    <PortalButton size="sm" variant="ghost" onClick={() => void toggleActivity(submission)}>
+                      {activityOpen[submission.id] ? "Ẩn lịch sử" : "Xem lịch sử"}
+                    </PortalButton>
+                  </div>
+                  {activityOpen[submission.id] && (
+                    <div className="mt-3 border-t border-white/[0.08] pt-3">
+                      {activityLoading[submission.id] ? (
+                        <p className="portal-loading-line">Đang tải sự kiện...</p>
+                      ) : activityErrors[submission.id] ? (
+                        <p role="alert" className="text-sm text-rose-200">{activityErrors[submission.id]}</p>
+                      ) : activityEvents[submission.id]?.length ? (
+                        <ol className="space-y-2">
+                          {activityEvents[submission.id].map((event) => (
+                            <li key={event.id} className="flex flex-wrap justify-between gap-2 text-xs">
+                              <span className="text-slate-300">{ACTIVITY_LABELS[event.eventType]}</span>
+                              <time className="text-slate-500" dateTime={event.recordedAt}>
+                                {formatVietnameseDate(event.recordedAt, true)}
+                              </time>
+                            </li>
+                          ))}
+                        </ol>
+                      ) : (
+                        <p className="text-xs text-slate-500">Không có sự kiện được ghi nhận.</p>
+                      )}
+                    </div>
+                  )}
+                </section>
               )}
 
               <form onSubmit={(event) => void saveGrade(event, submission)} className="mt-4 grid gap-3 border-t border-white/[0.08] pt-4 sm:grid-cols-[8rem_minmax(0,1fr)_auto]">

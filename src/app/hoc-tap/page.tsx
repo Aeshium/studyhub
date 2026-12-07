@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BookOpen, ClipboardCheck } from "lucide-react";
+import { ArrowRight, BookOpen, ClipboardCheck, FileCheck2 } from "lucide-react";
 import { AtelierPageFrame } from "@/components/atelier-page-frame";
 
 export const metadata: Metadata = { title: "Học Tập" };
@@ -22,6 +22,14 @@ const STUDY_OPTIONS = [
     accent: "from-violet-400/20 to-fuchsia-500/5",
     iconColor: "text-violet-200",
   },
+  {
+    href: "/thi",
+    title: "Kỳ thi trực tuyến",
+    description: "Vào phòng thi theo lịch, theo dõi thời gian và xem kết quả sau khi được công bố.",
+    icon: FileCheck2,
+    accent: "from-emerald-400/20 to-cyan-500/5",
+    iconColor: "text-emerald-200",
+  },
 ];
 
 export default function StudyPage() {
@@ -33,7 +41,7 @@ export default function StudyPage() {
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-400">
           Chọn học bài theo nội dung hoặc làm bài tập được giao trong khóa học.
         </p>
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
+        <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {STUDY_OPTIONS.map(({ href, title, description, icon: Icon }) => (
             <Link
               key={href}

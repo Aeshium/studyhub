@@ -34,6 +34,14 @@ import { sql } from "drizzle-orm";
 export type UserRole = "student" | "teacher" | "admin";
 export type FeedbackType = "bug" | "feature" | "other";
 export type FeedbackStatus = "pending" | "resolved";
+export type AssignmentAssessmentType = "practice" | "exam";
+export type AssignmentActivityEventType =
+  | "visibility_hidden"
+  | "visibility_visible"
+  | "window_blur"
+  | "window_focus"
+  | "fullscreen_enter"
+  | "fullscreen_exit";
 
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
@@ -183,6 +191,9 @@ export const assignments = pgTable("assignments", {
   skillId: text("skill_id").notNull().default(""),
   title: text("title").notNull(),
   description: text("description").notNull().default(""),
+  assessmentType: text("assessment_type").$type<AssignmentAssessmentType>().notNull().default("practice"),
+  opensAt: timestamp("opens_at", { withTimezone: true }),
+  resultsPublishedAt: timestamp("results_published_at", { withTimezone: true }),
   dueAt: timestamp("due_at", { withTimezone: true }),
   durationSec: integer("duration_sec").notNull().default(1800),
   category: text("category").notNull().default("chapter"),
@@ -191,7 +202,10 @@ export const assignments = pgTable("assignments", {
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
-});
+}, (table) => [
+  check("assignments_assessment_type_check", sql`${table.assessmentType} in ('practice', 'exam')`),
+  index("assignments_course_assessment_idx").on(table.courseId, table.assessmentType, table.isPublished),
+]);
 
 export const assignmentQuestions = pgTable(
   "assignment_questions",
@@ -241,6 +255,27 @@ export const assignmentSubmissions = pgTable(
     index("assignment_submissions_assignment_idx").on(table.assignmentId),
     index("assignment_submissions_user_idx").on(table.userId),
     index("assignment_submissions_assignment_user_idx").on(table.assignmentId, table.userId),
+  ]
+);
+
+export const assignmentSubmissionEvents = pgTable(
+  "assignment_submission_events",
+  {
+    id: serial("id").primaryKey(),
+    submissionId: integer("submission_id")
+      .notNull()
+      .references(() => assignmentSubmissions.id, { onDelete: "cascade" }),
+    eventType: text("event_type").$type<AssignmentActivityEventType>().notNull(),
+    recordedAt: timestamp("recorded_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("assignment_submission_events_submission_time_idx").on(table.submissionId, table.recordedAt),
+    check(
+      "assignment_submission_events_type_check",
+      sql`${table.eventType} in ('visibility_hidden', 'visibility_visible', 'window_blur', 'window_focus', 'fullscreen_enter', 'fullscreen_exit')`
+    ),
   ]
 );
 

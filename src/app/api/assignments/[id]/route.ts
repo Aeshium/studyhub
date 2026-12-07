@@ -24,6 +24,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       skillId: assignments.skillId,
       title: assignments.title,
       description: assignments.description,
+      assessmentType: assignments.assessmentType,
+      opensAt: assignments.opensAt,
+      resultsPublishedAt: assignments.resultsPublishedAt,
       dueAt: assignments.dueAt,
       durationSec: assignments.durationSec,
       category: assignments.category,
@@ -40,6 +43,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     .where(and(eq(assignments.id, assignmentId), eq(assignments.isPublished, true)))
     .limit(1);
   if (!assignment) return NextResponse.json({ error: "Không tìm thấy bài thi hoặc bạn chưa tham gia khóa học." }, { status: 404 });
+  if (
+    assignment.assessmentType === "exam" &&
+    request.nextUrl.searchParams.get("review") === "latest-submitted" &&
+    !assignment.resultsPublishedAt
+  ) {
+    return NextResponse.json({ error: "Giảng viên chưa công bố kết quả kỳ thi." }, { status: 409 });
+  }
   const [items, [latestSubmission]] = await Promise.all([
     db.select({
       id: assignmentQuestions.id,
@@ -76,13 +86,19 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       .orderBy(desc(assignmentSubmissions.startedAt))
       .limit(1),
   ]);
+  const resultsAvailable = assignment.assessmentType === "practice" || assignment.resultsPublishedAt !== null;
+  const mayViewExamQuestions = assignment.assessmentType !== "exam" || latestSubmission !== undefined;
   return NextResponse.json({
     ...assignment,
+    opensAt: assignment.opensAt?.toISOString() ?? null,
+    resultsPublishedAt: assignment.resultsPublishedAt?.toISOString() ?? null,
     dueAt: assignment.dueAt?.toISOString() ?? null,
-    questions: items.map((item, index) => {
+    questions: mayViewExamQuestions ? items.map((item, index) => {
       const answer = latestSubmission?.selectedAnswers?.[index] ?? null;
-      const mayReveal = Boolean(latestSubmission?.submittedAt) ||
-        (assignment.solutionDisplay === "immediate" && answer !== null);
+      const mayReveal = assignment.assessmentType === "exam"
+        ? Boolean(latestSubmission?.submittedAt && resultsAvailable)
+        : Boolean(latestSubmission?.submittedAt) ||
+          (assignment.solutionDisplay === "immediate" && answer !== null);
       if (mayReveal) return item;
       const {
         correctIndex: _correctIndex,
@@ -92,9 +108,11 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         ...safeItem
       } = item;
       return safeItem;
-    }),
+    }) : [],
     latestSubmission: latestSubmission ? {
       ...latestSubmission,
+      score: resultsAvailable ? latestSubmission.score : null,
+      feedback: resultsAvailable ? latestSubmission.feedback : null,
       startedAt: latestSubmission.startedAt?.toISOString() ?? null,
       submittedAt: latestSubmission.submittedAt?.toISOString() ?? null,
     } : null,

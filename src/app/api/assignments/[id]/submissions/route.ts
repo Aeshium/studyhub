@@ -10,7 +10,8 @@ import {
   notifications,
 } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
-import { gradeAssignment, isValidAssignmentAnswer } from "@/lib/assignment-questions";
+import { gradeAssignment, isValidAssignmentAnswer, type AssignmentAnswer } from "@/lib/assignment-questions";
+import { getAssignmentAttemptExpiresAt } from "@/lib/assignment-exams";
 
 export const dynamic = "force-dynamic";
 
@@ -29,19 +30,15 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   } catch {
     return NextResponse.json({ error: "Dữ liệu bài nộp không hợp lệ." }, { status: 400 });
   }
-  if (
-    !Number.isInteger(body?.sessionId) ||
-    (body.sessionId as number) <= 0 ||
-    !Array.isArray(body.questionIds) ||
-    !body.questionIds.every((id) => Number.isInteger(id) && (id as number) > 0) ||
-    !Array.isArray(body.answers)
-  ) {
+  if (!Number.isInteger(body?.sessionId) || (body.sessionId as number) <= 0) {
     return NextResponse.json({ error: "Danh sách câu trả lời không hợp lệ." }, { status: 400 });
   }
   const [assignment] = await db
     .select({
       id: assignments.id,
       title: assignments.title,
+      assessmentType: assignments.assessmentType,
+      resultsPublishedAt: assignments.resultsPublishedAt,
       dueAt: assignments.dueAt,
       durationSec: assignments.durationSec,
       solutionDisplay: assignments.solutionDisplay,
@@ -56,6 +53,16 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     .where(and(eq(assignments.id, assignmentId), eq(assignments.isPublished, true)))
     .limit(1);
   if (!assignment) return NextResponse.json({ error: "Không tìm thấy bài thi hoặc bạn chưa tham gia khóa học." }, { status: 404 });
+  if (
+    assignment.assessmentType === "practice" &&
+    (
+      !Array.isArray(body.questionIds) ||
+      !body.questionIds.every((id) => Number.isInteger(id) && (id as number) > 0) ||
+      !Array.isArray(body.answers)
+    )
+  ) {
+    return NextResponse.json({ error: "Danh sách câu trả lời không hợp lệ." }, { status: 400 });
+  }
   const questions = await db
     .select({
       id: assignmentQuestions.id,
@@ -69,30 +76,12 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     .from(assignmentQuestions)
     .where(eq(assignmentQuestions.assignmentId, assignmentId))
     .orderBy(asc(assignmentQuestions.sortOrder));
-  const suppliedIds = body.questionIds as number[];
-  const answers = body.answers as Parameters<typeof gradeAssignment>[1];
-  if (
-    questions.length === 0 ||
-    suppliedIds.length !== questions.length ||
-    answers.length !== questions.length ||
-    suppliedIds.some((id, index) => id !== questions[index].id) ||
-    questions.some((question, index) => !isValidAssignmentAnswer(question, answers[index]))
-  ) {
-    return NextResponse.json({ error: "Danh sách câu hỏi đã thay đổi. Tải lại bài thi rồi thử lại." }, { status: 409 });
-  }
-  if (questions.some((question, index) =>
-    question.questionType === "essay" &&
-    (typeof answers[index] !== "string" || !answers[index].trim())
-  )) {
-    return NextResponse.json({ error: "Hãy nhập câu trả lời cho tất cả câu tự luận trước khi nộp." }, { status: 400 });
-  }
-
-  const submittedAt = new Date();
   const result = await db.transaction(async (tx) => {
     const [session] = await tx
       .select({
         id: assignmentSubmissions.id,
         startedAt: assignmentSubmissions.startedAt,
+        selectedAnswers: assignmentSubmissions.selectedAnswers,
       })
       .from(assignmentSubmissions)
       .where(and(
@@ -104,21 +93,53 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       .for("update");
     if (!session?.startedAt) return { error: "Không tìm thấy phiên làm bài đang mở." as const };
 
-    const timeLimit = assignment.durationSec > 0
-      ? session.startedAt.getTime() + assignment.durationSec * 1000
-      : Number.POSITIVE_INFINITY;
-    const deadline = assignment.dueAt?.getTime() ?? Number.POSITIVE_INFINITY;
-    const expiresAt = Math.min(timeLimit, deadline);
-    if (submittedAt.getTime() > expiresAt + 15_000) {
+    const submittedAt = new Date();
+    const expiresAt = getAssignmentAttemptExpiresAt(
+      session.startedAt,
+      assignment.durationSec,
+      assignment.dueAt
+    );
+    const autoSubmitted = assignment.assessmentType === "exam" &&
+      expiresAt !== null &&
+      submittedAt.getTime() >= expiresAt.getTime();
+    if (
+      expiresAt &&
+      assignment.assessmentType !== "exam" &&
+      submittedAt.getTime() > expiresAt.getTime() + 15_000
+    ) {
       return { error: "Đã hết thời gian hoặc bài tập quá hạn." as const };
     }
-    const grading = gradeAssignment(questions, answers);
+    const suppliedIds = Array.isArray(body.questionIds) ? body.questionIds : null;
+    const suppliedAnswers = Array.isArray(body.answers) ? body.answers as AssignmentAnswer[] : null;
+    const answersToGrade = autoSubmitted
+      ? session.selectedAnswers ?? questions.map(() => null)
+      : suppliedAnswers;
+    if (
+      questions.length === 0 ||
+      !answersToGrade ||
+      answersToGrade.length !== questions.length ||
+      (!autoSubmitted && (
+        !suppliedIds ||
+        suppliedIds.length !== questions.length ||
+        suppliedIds.some((id, index) => id !== questions[index].id) ||
+        questions.some((question, index) => !isValidAssignmentAnswer(question, answersToGrade[index]))
+      ))
+    ) {
+      return { error: "Danh sách câu hỏi đã thay đổi. Tải lại bài thi rồi thử lại." as const };
+    }
+    if (!autoSubmitted && questions.some((question, index) =>
+      question.questionType === "essay" &&
+      (typeof answersToGrade[index] !== "string" || !answersToGrade[index].trim())
+    )) {
+      return { error: "Hãy nhập câu trả lời cho tất cả câu tự luận trước khi nộp." as const };
+    }
+    const grading = gradeAssignment(questions, answersToGrade);
     const correctCount = grading.correctCount;
     const [submission] = await tx
       .update(assignmentSubmissions)
       .set({
-        selectedAnswers: answers,
-        content: JSON.stringify(answers),
+        selectedAnswers: answersToGrade,
+        content: JSON.stringify(answersToGrade),
         score: grading.score,
         submittedAt,
         gradedAt: grading.requiresManualGrading ? null : submittedAt,
@@ -139,16 +160,29 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         message: `${user.name} đã nộp bài “${assignment.title}”. Mở trang quản lý giáo viên để xem bài và chấm điểm.`,
       });
     }
-    return { submission, correctCount, totalQuestions: questions.length };
+    return { submission, correctCount, totalQuestions: questions.length, autoSubmitted };
   });
   if ("error" in result) {
     return NextResponse.json({ error: result.error }, { status: 409 });
   }
+  const submittedAtIso = result.submission?.submittedAt?.toISOString() ?? null;
+  const awaitingGrade = result.submission?.score === null;
+  if (assignment.assessmentType === "exam" && !assignment.resultsPublishedAt) {
+    return NextResponse.json({
+      id: result.submission?.id,
+      score: null,
+      submittedAt: submittedAtIso,
+      totalQuestions: result.totalQuestions,
+      awaitingGrade,
+      autoSubmitted: result.autoSubmitted,
+    }, { status: 201 });
+  }
   return NextResponse.json({
     ...result.submission,
-    submittedAt: result.submission?.submittedAt?.toISOString() ?? null,
+    submittedAt: submittedAtIso,
     correctCount: result.correctCount,
     totalQuestions: result.totalQuestions,
-    awaitingGrade: result.submission?.score === null,
+    awaitingGrade,
+    autoSubmitted: result.autoSubmitted,
   }, { status: 201 });
 }

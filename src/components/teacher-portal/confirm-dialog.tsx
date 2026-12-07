@@ -8,6 +8,7 @@ export type TeacherConfirmation = {
   title: string;
   description: string;
   confirmLabel: string;
+  confirmVariant?: "danger" | "primary";
   onConfirm: () => void | Promise<void>;
 };
 
@@ -74,7 +75,7 @@ export function TeacherConfirmDialog({
         {error && <p role="alert" className="portal-message-error mt-4">{error}</p>}
         <div className="mt-6 flex flex-col-reverse justify-end gap-2 sm:flex-row">
           <PortalButton ref={cancelRef} disabled={busy} onClick={onClose}>Hủy</PortalButton>
-          <PortalButton variant="danger" loading={busy} onClick={() => void confirmation.onConfirm()}>
+          <PortalButton variant={confirmation.confirmVariant ?? "danger"} loading={busy} onClick={() => void confirmation.onConfirm()}>
             {confirmation.confirmLabel}
           </PortalButton>
         </div>
