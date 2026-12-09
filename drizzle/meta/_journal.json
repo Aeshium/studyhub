@@ -134,6 +134,13 @@
       "when": 1796577947272,
       "tag": "0018_shallow_wolverine",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796819527946,
+      "tag": "0019_secure_submission_events",
+      "breakpoints": true
     }
   ]
 }
