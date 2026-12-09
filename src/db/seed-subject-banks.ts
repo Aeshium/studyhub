@@ -1,4 +1,4 @@
-import "dotenv/config";
+import "./load-development-environment";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { inArray, sql } from "drizzle-orm";

@@ -35,7 +35,10 @@ export const ASSIGNMENT_SUBJECTS = [
   },
 ] as const;
 
+export const DASHBOARD_SUBJECTS = ASSIGNMENT_SUBJECTS;
+
 export type AssignmentSubjectId = (typeof ASSIGNMENT_SUBJECTS)[number]["id"];
+export type DashboardSubjectId = (typeof DASHBOARD_SUBJECTS)[number]["id"];
 
 export type SubjectTopicLink = {
   id: string;
@@ -43,24 +46,39 @@ export type SubjectTopicLink = {
   href: string;
 };
 
-export const SUBJECT_TOPIC_LINKS: Record<SubjectId, readonly SubjectTopicLink[]> = {
-  "tin-hoc": [
-    { id: "phan-cung", label: "Phần cứng máy tính", href: "/luyen-thi/phan-cung" },
-    { id: "he-dieu-hanh", label: "Hệ điều hành", href: "/luyen-thi/he-dieu-hanh" },
-    { id: "mang-internet", label: "Mạng & Internet", href: "/luyen-thi/mang-internet" },
-    { id: "word-soan-thao", label: "Microsoft Word", href: "/luyen-thi/word-soan-thao" },
-    { id: "excel-bang-tinh", label: "Microsoft Excel", href: "/luyen-thi/excel-bang-tinh" },
-    { id: "co-so-du-lieu", label: "Cơ sở dữ liệu", href: "/luyen-thi/co-so-du-lieu" },
-  ],
-  "ly-luan-chinh-tri": [
-    { id: "political-general", label: "Chuyên đề Chính Trị", href: "/luyen-thi/ly-luan-chinh-tri" },
-    { id: "political-essay", label: "Tự luận", href: "/bai-tap?subjectId=ly-luan-chinh-tri&questionType=essay" },
-  ],
-  "tieng-anh": [
-    { id: "english-general", label: "Chuyên đề Tiếng Anh", href: "/luyen-thi/tieng-anh" },
-    { id: "english-essay", label: "Tự luận", href: "/bai-tap?subjectId=tieng-anh&questionType=essay" },
-  ],
+export type SubjectTopicData = {
+  id: string;
+  subjectId: string;
+  name: string;
+  questionCount: number;
 };
+
+export function getSubjectTopicLinks(
+  subjectId: DashboardSubjectId,
+  topics: readonly SubjectTopicData[],
+): SubjectTopicLink[] {
+  const subject = DASHBOARD_SUBJECTS.find((item) => item.id === subjectId);
+  if (!subject) return [];
+
+  const availableTopics = topics.filter(
+    (topic) => topic.subjectId === subjectId && topic.questionCount > 0,
+  );
+  if (availableTopics.length === 0) return [];
+
+  if (subjectId === "ly-luan-chinh-tri" || subjectId === "tieng-anh") {
+    return [{
+      id: subjectId,
+      label: `Chuyên đề ${subject.shortLabel}`,
+      href: `/luyen-thi/${subjectId}`,
+    }];
+  }
+
+  return availableTopics.map((topic) => ({
+    id: topic.id,
+    label: topic.name,
+    href: `/luyen-thi/${encodeURIComponent(topic.id)}`,
+  }));
+}
 
 export const ASSIGNMENT_SKILLS = [
   { id: "political-essay", subjectId: "ly-luan-chinh-tri", label: "Tự luận Chính Trị" },

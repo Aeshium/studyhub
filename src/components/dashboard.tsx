@@ -19,7 +19,7 @@ import { TopicsLink } from "@/components/topics-link";
 import { DashboardRecentAttempts } from "@/components/dashboard-recent-attempts";
 import { AtelierDashboardFrame } from "@/components/atelier-dashboard-frame";
 import { GuestDashboardInsights } from "@/components/guest-dashboard-insights";
-import { SUBJECTS } from "@/lib/subjects";
+import { DASHBOARD_SUBJECTS } from "@/lib/subjects";
 
 function scoreColor(percent: number) {
   if (percent >= 80) return "text-emerald-300";
@@ -66,24 +66,29 @@ export function Dashboard({
     (a, b) => (a.averagePercent ?? 0) - (b.averagePercent ?? 0)
   )[0];
   const reviewTopic = topics.find((topic) => topic.status === "needs_review") ?? weakestTopic;
-  const groupedTopics = SUBJECTS.map((subject) => {
-    const subjectTopics = topics.filter((topic) => topic.subjectId === subject.id);
+  const groupedTopics = DASHBOARD_SUBJECTS.map((subject) => {
+    const subjectTopics = topics.filter(
+      (topic) => topic.subjectId === subject.id && topic.questionCount > 0,
+    );
     if (subject.id !== "ly-luan-chinh-tri" && subject.id !== "tieng-anh") {
       return { subject, topics: subjectTopics };
     }
 
+    const questionCount = subjectTopics.reduce((total, topic) => total + topic.questionCount, 0);
     return {
       subject,
-      topics: [{
-        id: subject.id,
-        subjectId: subject.id,
-        name: `Chuyên đề ${subject.shortLabel}`,
-        tagline: `Ôn tập tổng hợp · ${subjectTopics.reduce((total, topic) => total + topic.questionCount, 0)} câu hỏi`,
-        icon: "BookOpen",
-        colorFrom: subjectTopics[0]?.colorFrom ?? "#627dc2",
-        colorTo: subjectTopics[0]?.colorTo ?? "#454a91",
-        questionCount: subjectTopics.reduce((total, topic) => total + topic.questionCount, 0),
-      }],
+      topics: questionCount > 0
+        ? [{
+            id: subject.id,
+            subjectId: subject.id,
+            name: `Chuyên đề ${subject.shortLabel}`,
+            tagline: `Ôn tập tổng hợp · ${questionCount} câu hỏi`,
+            icon: "BookOpen",
+            colorFrom: subjectTopics[0]?.colorFrom ?? "#627dc2",
+            colorTo: subjectTopics[0]?.colorTo ?? "#454a91",
+            questionCount,
+          }]
+        : [],
     };
   });
 
@@ -448,61 +453,38 @@ export function Dashboard({
           </Link>
         </div>
 
-        {topics.length === 0 ? (
-          <p className="atelier-dashboard-empty">
-            Chưa có chuyên đề nào trong database.
-          </p>
-        ) : (
-          <div className="space-y-4">
-            {groupedTopics.map(({ subject, topics: subjectTopics }) => (
-              <details
-                key={subject.id}
-                id={`subject-${subject.id}`}
-                open={subject.id === "tin-hoc"}
-                className="scroll-mt-24 rounded-3xl border border-white/10 bg-white/[0.025] p-4 sm:p-5"
-              >
-                <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3">
-                  <span className="flex items-center gap-3">
-                    <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white/5 text-xl" aria-hidden="true">
-                      {subject.icon}
-                    </span>
-                    <span>
-                      <span className="block text-base font-black text-white">{subject.label}</span>
-                      <span className="mt-1 block text-xs text-slate-400">{subject.description}</span>
-                    </span>
-                  </span>
-                  <span className="rounded-full border border-white/10 px-3 py-1 text-xs font-bold text-slate-300">
-                    {subjectTopics.length} chuyên đề
-                  </span>
-                </summary>
-                {subjectTopics.length > 0 ? (
-                  <div className="atelier-dashboard-topic-grid mt-5 border-t border-white/8 pt-5">
-                    {subjectTopics.map((topic) => (
-                      <TopicCard key={topic.id} topic={topic} />
-                    ))}
-                  </div>
-                ) : (
-                  <p className="mt-4 text-sm text-slate-400">
-                    Chưa có chuyên đề trong môn học này.
-                  </p>
-                )}
-              </details>
-            ))}
-            <Link
-              href="/bai-hoc"
-              className="atelier-dashboard-panel flex items-center justify-between gap-4 rounded-2xl border p-5 transition hover:border-cyan-300/30"
+        <div className="space-y-4">
+          {groupedTopics.map(({ subject, topics: subjectTopics }) => (
+            <details
+              key={subject.id}
+              id={`subject-${subject.id}`}
+              open={subject.id === "tin-hoc"}
+              className="scroll-mt-24 rounded-3xl border border-white/10 bg-white/[0.025] p-4 sm:p-5"
             >
-              <span className="flex items-center gap-3">
-                <span className="text-2xl" aria-hidden="true">⚖️</span>
-                <span>
-                  <span className="block font-black text-white">Pháp Luật</span>
-                  <span className="mt-1 block text-sm text-slate-400">Đề cương ở Bài học · 10 câu tự luận ở Bài tập</span>
+              <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3">
+                <span className="flex items-center gap-3">
+                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white/5 text-xl" aria-hidden="true">
+                    {subject.icon}
+                  </span>
+                  <span>
+                    <span className="block text-base font-black text-white">{subject.label}</span>
+                    <span className="mt-1 block text-xs text-slate-400">{subject.description}</span>
+                  </span>
                 </span>
-              </span>
-              <ArrowRight className="h-4 w-4 shrink-0 text-cyan-200" />
-            </Link>
-          </div>
-        )}
+                <span className="rounded-full border border-white/10 px-3 py-1 text-xs font-bold text-slate-300">
+                  {subjectTopics.length} chuyên đề
+                </span>
+              </summary>
+              {subjectTopics.length > 0 && (
+                <div className="atelier-dashboard-topic-grid mt-5 border-t border-white/8 pt-5">
+                  {subjectTopics.map((topic) => (
+                    <TopicCard key={topic.id} topic={topic} />
+                  ))}
+                </div>
+              )}
+            </details>
+          ))}
+        </div>
       </section>
     </AtelierDashboardFrame>
   );

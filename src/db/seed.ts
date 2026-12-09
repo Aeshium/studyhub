@@ -3,7 +3,7 @@
 // Chạy bằng lệnh:  npx tsx src/db/seed.ts
 // Tương đương việc bạn mở MySQL và chạy một loạt lệnh INSERT INTO ...
 // ============================================================================
-import "dotenv/config";
+import "./load-development-environment";
 import { db } from "./index";
 import { eq } from "drizzle-orm";
 import { topics, questions, attemptAnswers, attempts } from "./schema";

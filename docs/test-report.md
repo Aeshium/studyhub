@@ -1,59 +1,88 @@
-# Báo cáo kiểm thử StudyHub
+# StudyHub regression test report
 
-## Công nghệ và cấu hình
+**Run date:** 2026-12-07 (Asia/Ho_Chi_Minh)
+**Scope:** Admin Portal, Teacher Portal, assignments, online exams, grading and monitoring
+**Disposition:** Automated checks completed. Authenticated workflows and PostgreSQL-backed end-to-end flows were not run.
 
-- Vitest 3.2.4, chạy trong môi trường Node.js; `@vitest/coverage-v8` 3.2.4 tạo coverage report.
-- Cấu hình trong `vitest.config.ts`; test đặt tại `tests/unit/` và `tests/api/`.
-- Không cài jsdom, Testing Library hoặc Playwright vì bộ test hiện tại kiểm tra helper và route phía server, chưa kiểm thử component/UI hay E2E.
-- Các test API mock database, auth và request Firebase. Không dùng `DATABASE_URL`, không kết nối database thật, không gửi email/webhook và không gọi Firebase thật.
+## Test environment
 
-## Scripts
+- Windows; Node.js v24.12.0; npm 11.6.2.
+- Next.js 16.5.0, React 19.2.6, Vitest 3.2.4.
+- Automated API tests use mocks. No real user credentials were available.
+- The configured `DATABASE_URL` in `.env` targets a remote host. To avoid accessing or modifying a potentially shared/production database, no application feature test was run against that database and no migration was applied.
+- A local production server was started on port 3031 with a deliberately unreachable loopback database URL. The public sign-in page rendered and was captured. The health endpoint could not connect to that isolated database; this is expected and does not establish a product health failure.
+- A pre-existing Next.js development server was detected on port 3000. The attempted second dev server exited due to that conflict; the existing server was not accessed or stopped.
+- No dependencies were installed and no seed data was written.
 
-| Lệnh | Mục đích | Đã chạy |
-| --- | --- | --- |
-| `npm run test` | Chạy toàn bộ test một lần | Có |
-| `npm run test:watch` | Theo dõi thay đổi và chạy lại test | Chưa |
-| `npm run test:coverage` | Chạy test và báo cáo coverage bằng V8 | Có |
-| `npm run lint` | ESLint toàn repository | Có |
-| `npm run typecheck` | TypeScript kiểm tra kiểu | Có |
-| `npm run build` | Next.js production build | Có |
+## Command results
 
-## Test đã viết
-
-| File | Nội dung |
+| Command | Actual result |
 | --- | --- |
-| `tests/unit/password-policy.test.ts` | Giới hạn độ dài, chữ hoa, chữ số và ký tự đặc biệt. |
-| `tests/unit/role-access.test.ts` | Trang đích theo role, chặn đường dẫn staff và redirect không an toàn. |
-| `tests/unit/assignment-questions.test.ts` | Kiểm tra câu trả lời; chấm một lựa chọn, nhiều lựa chọn, câu trả lời ngắn và bài luận cần chấm thủ công. |
-| `tests/unit/grade-answers.test.ts` | Chấm câu đúng/sai/chưa trả lời; từ chối bài rỗng và câu hỏi không tồn tại. Database được mock. |
-| `tests/unit/lesson-content.test.ts` | Nội dung bài học dạng văn bản cũ, lọc link không an toàn và tạo ID heading. |
-| `tests/unit/auth-session.test.ts` | Lưu hash thay vì session token thô và các thuộc tính cookie production. Database được mock. |
-| `tests/unit/subject-exams.test.ts` | Kiểm tra đủ 100 câu Chính Trị/120 câu tiếng Anh, đáp án hợp lệ, số đề và ánh xạ các nhóm tự luận tiếng Anh cũ. |
-| `tests/api/mock-exam-questions.test.ts` | Kiểm tra đề tiếng Anh trả 60 câu, đề Chính Trị trả 50 câu không trùng ID và luyện tập gộp lọc đúng theo môn. Database/auth được mock. |
-| `tests/api/auth-and-admin-routes.test.ts` | API quản trị từ chối người chưa đăng nhập/student; Firebase route xử lý body lỗi, token thiếu/quá dài và phản hồi token bị từ chối. Database và `fetch` được mock. |
-| `tests/unit/law-course-content.test.ts` | Kiểm tra nguồn câu hỏi tự luận và nội dung đề cương Pháp Luật. |
-| `tests/unit/question-bank-filters.test.ts` | Kiểm tra nhóm lọc Chính Trị/Tiếng Anh và lựa chọn Pháp Luật không có trắc nghiệm. |
+| `npm run test` | Pass: 43 tests, 14/14 files, 0 failed (rerun after Teacher Portal error-response fix). |
+| `npm run lint` | Exit 0: 0 errors, 3 existing `@next/next/no-location-assign-relative-destination` warnings in `portal-logout-button.tsx`, `site-access-gate.tsx`, and `site-navbar.tsx`. |
+| `npm run typecheck` | Pass: `tsc --noEmit`, exit 0. |
+| `npm run build` | Pass: Next.js production build completed, exit 0. |
+| `git diff --check` | Pass: no whitespace errors. |
 
-## Kết quả thực thi
+## Test cases and observed outcomes
 
-Kết quả cuối cùng quan sát được:
+“Not run” means no result was established. Passing unit/helper checks must not be interpreted as a passing end-to-end workflow.
 
-- `npm run test`: **34 thành công / 0 thất bại / 0 bỏ qua**, 11/11 test files đạt.
-- `npm run test:coverage`: **34 thành công / 0 thất bại / 0 bỏ qua**. Trong 8 source files được cấu hình để đo coverage: statements **26.65%**, branches **72.82%**, functions **44.44%**, lines **26.65%**. Đây không phải coverage toàn repository; `src/lib/queries.ts` có nhiều logic chưa được test nên kéo thấp coverage tổng.
-- `npm run lint`: exit code 0, **0 lỗi và 3 cảnh báo** `@next/next/no-location-assign-relative-destination` trong `src/components/portal-logout-button.tsx`, `src/components/site-access-gate.tsx` và `src/components/site-navbar.tsx`.
-- `npm run typecheck`: exit code 0.
-- `npm run build`: exit code 0 với Next.js 16.5.0.
+| # | Test case | Actual result |
+| --- | --- | --- |
+| 1 | Login and role authorization | **Partial automated coverage:** session/role helper tests pass; API tests verify forbidden calls for unauthenticated/student users. Successful login and role redirects with real accounts were not run. Sign-in page rendered in the browser. |
+| 2 | Admin account management | **Partial automated coverage:** unauthorized access to the admin users API is tested. Successful list/create/update/password actions were not run. |
+| 3 | Admin feedback management | **Not run:** no authenticated route or UI regression test. |
+| 4 | Teacher creates/manages courses | **Not run:** no authenticated PostgreSQL-backed CRUD test. |
+| 5 | Teacher creates/edits lessons | **Partial helper coverage:** lesson-content unit tests pass; teacher lesson editor/API workflow was not run. |
+| 6 | Teacher creates practice assignments | **Partial helper coverage:** answer validation/grading tests pass; assignment creation and editing were not run against a database. |
+| 7 | Teacher creates online exams | **Partial helper coverage:** exam timing helper tests pass; editor/API persistence workflow was not run. |
+| 8 | Student enrollment | **Not run:** requires authenticated users and database state. |
+| 9 | Student completes practice assignment | **Partial helper coverage:** objective/essay grading helpers pass; full assignment workflow was not run. |
+| 10 | Student takes timed exam | **Partial helper coverage:** opening/deadline boundary tests pass; actual exam session was not run. |
+| 11 | Autosave and resume after refresh | **Not run end-to-end:** no database-backed session test or authenticated browser test. |
+| 12 | Manual submission | **Not run end-to-end.** |
+| 13 | Automatic submit at expiry | **Not run end-to-end:** no worker/database session available; server deadline helper is covered, not request-driven finalization itself. |
+| 14 | Objective grading | **Pass at helper level:** `assignment-questions.test.ts` covers objective grading, including multiple-choice behavior. |
+| 15 | Essay grading | **Pass at helper level:** helper confirms essay requires manual grading and does not produce a final score. Teacher grading workflow was not run. |
+| 16 | Teacher feedback on submission | **Not run end-to-end.** |
+| 17 | Student views published result | **Not run end-to-end:** no database-backed publication or student session. |
+| 18 | Monitor events are stored and visible to teacher | **Partial automated coverage:** route tests verify unauthenticated denial, invalid event rejection and student denial of publication; timing tests pass. Event persistence and teacher history UI were not run against a database. |
+| E1 | Network loss during exam | **Not run.** |
+| E2 | Refresh while taking exam | **Not run.** |
+| E3 | Submit twice | **Not run end-to-end.** |
+| E4 | Time expires while editing an answer | **Not run end-to-end.** |
+| E5 | Student accesses an unassigned exam | **Not run end-to-end.** |
+| E6 | Student changes answers after submission | **Not run end-to-end.** |
+| E7 | Teacher edits an exam after an attempt exists | **Not run end-to-end.** |
 
-## Chưa được kiểm thử
+## Browser evidence
 
-- Các API route còn lại và các luồng thành công đầy đủ của đăng nhập/đăng ký, Firebase, bài học, bài tập, teacher/admin.
-- Hành vi tích hợp thật với PostgreSQL, transaction, constraints, migration hoặc seed. Không có `TEST_DATABASE_URL` được cung cấp; không kết luận database integration đã đạt.
-- Firebase success path, Resend, Discord webhook và các external service thật.
-- Automated component React/E2E và luồng học/thi đầy đủ chưa được kiểm thử. Đã smoke-check trên trình duyệt production build trang Pháp luật, chuyên đề Chính Trị và các thay đổi landing page.
-- Session hết hạn được xác minh bằng database thật; hiện chỉ có test helper tạo session/cookie và test route với dependency mock.
+Only the unauthenticated sign-in UI was safe to inspect without using the remote database. Admin/Teacher pages and exam workflows require authenticated database-backed access, so no screenshots are claimed for them.
 
-## Hạn chế và lưu ý
+![StudyHub sign-in page rendered from the isolated local production server](test-evidence/login-page.png)
 
-- Bộ test hiện là nền tảng ban đầu, không thay thế kiểm thử hồi quy toàn bộ 34 API route handler hoặc kiểm thử trên môi trường staging.
-- Coverage chỉ gồm các source files liệt kê trong `vitest.config.ts`; không được hiểu là tỷ lệ bao phủ toàn ứng dụng.
-- Lệnh cài test dependency báo cáo 19 advisory trong dependency tree (14 moderate, 1 high, 4 critical). Không chạy `npm audit fix` và không nâng cấp dependency hàng loạt trong phạm vi này; cần đánh giá riêng trước khi thay đổi dependency.
+## Issues and limitations
+
+- Three lint warnings remain in files outside the exam/Admin/Teacher changes; there were no lint errors.
+- Teacher Portal API handling now reports an HTTP status for empty/non-JSON error responses instead of exposing the raw JSON parse exception. This does not resolve a database/schema error; it makes the underlying HTTP failure diagnosable.
+- The dev-server attempt collided with an already-running server on port 3000. The secondary process exited; no code change was made for this environment issue.
+- The isolated health probe failed because its loopback database endpoint was intentionally unreachable. It was not a test of a configured application database.
+- PostgreSQL integration, migrations, constraints, transactions, enrollment, portal CRUD and end-to-end exam workflows remain unverified. In particular, migration `0018_shallow_wolverine.sql` has not been applied.
+- No authenticated screenshot evidence exists for Admin, Teacher or student exam screens because no test accounts/local database were provided and remote database access was intentionally avoided.
+- Firebase success, email/webhook integrations and other external services were not tested.
+
+## Existing automated test inventory
+
+- `tests/unit/auth-session.test.ts`, `role-access.test.ts`, `password-policy.test.ts`: session primitives, role routing and password policy.
+- `tests/api/auth-and-admin-routes.test.ts`: Firebase invalid-input/rejection behavior and denial of unauthorized Admin users API access.
+- `tests/unit/assignment-questions.test.ts`, `grade-answers.test.ts`, `assignment-exams.test.ts`: answer validation/grading and exam timing.
+- `tests/api/exam-monitoring.test.ts`: exam event input/authorization and result-publication authorization.
+- `tests/unit/teacher-portal-api.test.ts`: empty server error response, JSON API error message and empty successful response handling.
+- `tests/unit/lesson-content.test.ts`: lesson content parsing/safety helpers.
+- `tests/api/mock-exam-questions.test.ts`, `subject-exams.test.ts`: unrelated mock-exam question generation and subject configuration.
+- `tests/unit/law-course-content.test.ts`, `question-bank-filters.test.ts`: law-course content and question-bank filters.
+
+## Recommended next step
+
+Run the end-to-end matrix in a dedicated local/staging environment with a local PostgreSQL database, apply the exam migration there, and provision separate Admin, Teacher and enrolled Student test accounts. Do not point regression runs at production.
