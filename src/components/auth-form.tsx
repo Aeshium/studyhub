@@ -256,7 +256,15 @@ export function AuthForm({
         )}
         <form className={usesLoginShell ? "auth-login-form" : "mt-7 space-y-4"} onSubmit={submit}>
           {mode === "register" && (
-            <Field label="Tên hiển thị" name="name" autoComplete="name" required minLength={2} maxLength={80} />
+            <Field
+              label="Tên hiển thị"
+              name="name"
+              autoComplete="name"
+              required
+              minLength={2}
+              maxLength={80}
+              loginStyle={usesLoginShell}
+            />
           )}
           {mode !== "reset" && (
             <Field label="Email" name="email" type="email" autoComplete="email" required loginStyle={usesLoginShell} />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { LessonRichTextEditor } from "@/components/lesson-rich-text";
 import { QuestionBankPicker, type BankQuestion } from "@/components/question-bank-picker";
@@ -34,6 +35,7 @@ export function TeacherLessonEditor({
   const [selectedQuestions, setSelectedQuestions] = useState<BankQuestion[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const portalRoot = typeof document === "undefined" ? null : document.body;
 
   useEffect(() => {
     if (!lesson?.questionIds.length) return;
@@ -89,8 +91,11 @@ export function TeacherLessonEditor({
     }
   }
 
-  return (
+  if (!portalRoot) return null;
+
+  return createPortal(
     <div className="portal-dialog-backdrop fixed inset-0 z-[90] flex items-center justify-center bg-black/75 p-2 sm:p-6" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) onClose(); }}>
+      <div className="portal-root contents">
       <section role="dialog" aria-modal="true" aria-labelledby="lesson-editor-title" className="portal-editor-dialog flex max-h-[96svh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-slate-900 shadow-2xl sm:max-h-[94svh]">
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-4 py-3 sm:gap-4 sm:px-7 sm:py-4">
           <div className="min-w-0">
@@ -100,7 +105,11 @@ export function TeacherLessonEditor({
           <button type="button" disabled={busy} onClick={onClose} aria-label="Đóng trình soạn bài học" className="portal-icon-button shrink-0"><X className="h-5 w-5" /></button>
         </header>
         <form onSubmit={(event) => void save(event)} className="flex min-h-0 flex-1 flex-col">
-          <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-7">
+          <div
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-7"
+            data-lenis-prevent
+            tabIndex={0}
+          >
           {error && <p role="alert" className="portal-message-error mb-4">{error}</p>}
           <section className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-4 sm:p-5">
           <h3 className="mb-4 text-sm font-black text-white">Thông tin bài học</h3>
@@ -155,6 +164,8 @@ export function TeacherLessonEditor({
           </footer>
         </form>
       </section>
-    </div>
+      </div>
+    </div>,
+    portalRoot,
   );
 }
