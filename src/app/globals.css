@@ -3424,14 +3424,36 @@ html[data-ontin-theme="dark"] .auth-login-notice {
   max-width: 31.25rem;
   height: auto;
   aspect-ratio: 1 / 1.25;
+  min-height: 23.5rem;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: clamp(1.5rem, 3vw, 2.5rem);
-  padding: 2rem 1.5rem;
+  padding: 0;
   background: #0048ae;
   color: #fff3d8;
   pointer-events: auto;
+}
+.landing-team-card[open] {
+  z-index: 5;
+  aspect-ratio: auto;
+}
+.landing-team-card-summary {
+  display: flex;
+  width: 100%;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  color: inherit;
+  cursor: pointer;
+  list-style: none;
+  text-align: center;
+}
+.landing-team-card-summary::-webkit-details-marker {
+  display: none;
+}
+.landing-team-card-summary::marker {
+  content: "";
 }
 .landing-team-card-index {
   flex: 0 0 auto;
@@ -3454,6 +3476,15 @@ html[data-ontin-theme="dark"] .auth-login-notice {
   line-height: 1.45;
   text-align: center;
 }
+.landing-team-card-image {
+  display: block;
+  width: min(64%, 11rem);
+  height: auto;
+  aspect-ratio: 4 / 5;
+  border: 1px solid rgba(255, 243, 216, 0.7);
+  object-fit: cover;
+  object-position: center 38%;
+}
 .landing-team-card-info {
   width: 100%;
   text-align: center;
@@ -3462,7 +3493,22 @@ html[data-ontin-theme="dark"] .auth-login-notice {
   margin: 0 0 0.25rem;
   font-size: 0.88rem;
 }
-.landing-team-card-info h3 {
+.landing-team-card-extra {
+  max-height: 0;
+  overflow: hidden;
+  padding-inline: 1.5rem;
+  opacity: 0;
+  transition:
+    max-height 350ms ease,
+    opacity 200ms ease,
+    padding-bottom 350ms ease;
+}
+.landing-team-card[open] .landing-team-card-extra {
+  max-height: 18rem;
+  padding-bottom: 1.5rem;
+  opacity: 1;
+}
+.landing-team-card-summary h3 {
   margin: 0;
   color: var(--landing-paper);
   font-family: var(--font-barlow-condensed), Impact, sans-serif;
@@ -3474,7 +3520,7 @@ html[data-ontin-theme="dark"] .auth-login-notice {
 .landing-team-card-details {
   display: grid;
   gap: 0.5rem;
-  margin-top: 1rem;
+  margin-top: 0;
   padding-block: 0.9rem;
   border-top: 1px solid rgba(255, 243, 216, 0.25);
   border-bottom: 1px solid rgba(255, 243, 216, 0.25);
@@ -3644,6 +3690,7 @@ html[data-ontin-theme="dark"] .auth-login-notice {
     left: auto !important;
     width: min(100%, 27rem);
     max-width: none;
+    min-height: 0;
     flex: 0 0 auto;
     align-self: flex-start;
     transform: none !important;
@@ -3805,7 +3852,16 @@ html[data-ontin-theme="dark"] .auth-login-notice {
   .landing-team-card {
     width: min(70%, 20rem);
     aspect-ratio: 1 / 1.25;
+  }
+  .landing-team-card-summary {
+    gap: 0.65rem;
     padding: 1rem;
+  }
+  .landing-team-card-extra {
+    padding-inline: 1rem;
+  }
+  .landing-team-card[open] .landing-team-card-extra {
+    padding-bottom: 1rem;
   }
   .landing-team-footer {
     position: absolute;
@@ -3820,7 +3876,7 @@ html[data-ontin-theme="dark"] .auth-login-notice {
   .landing-team-card-role {
     font-size: 0.76rem;
   }
-  .landing-team-card-info h3 {
+  .landing-team-card-summary h3 {
     font-size: clamp(1.3rem, 6vw, 1.8rem);
   }
   .landing-team-card-details p {

@@ -1,0 +1,18 @@
+## Chương 1:
+
+- Tên đề tài chính thức được duyệt:
+- Tên trường, khoa, ngành và lớp: Trường Cao Đẳng VMU, Khoa CNTT, lớp CNT65CĐ.
+- Tên giảng viên hướng dẫn: Đoàn Thị Hồi (Phó Khoa CNTT).
+- Lý do ban đầu khiến nhóm chọn đề tài: Cơ bản có 2 đề tài, 1 nhóm chọn đề tài khác rồi thì còn lại 1 đề tài thế thôi.
+- Đề tài ban đầu có khác với sản phẩm hiện tại không: Cơ bản là không, là dựa vào đề tài làm ra sản phẩm hiện tại.
+
+## Chương 2:
+
+1. Tài liệu hoặc đường dẫn chính thức về các công nghệ đã sử dụng: Trong file tskt.md ở folder docs.
+2. Một vài sản phẩm tương tự để phân tích: Nhóm lựa chọn Moodle làm sản phẩm tham khảo vì đây là một hệ thống quản lý học tập trực tuyến (LMS), có các chức năng tổ chức khóa học, cung cấp tài liệu, giao bài tập và bài kiểm tra, đồng thời hỗ trợ theo dõi kết quả học tập. Moodle có điểm tương đồng với StudyHub ở mục tiêu hỗ trợ việc dạy và học trên môi trường trực tuyến. Tuy nhiên, StudyHub được xây dựng theo nhu cầu cụ thể của sinh viên VMU, tập trung vào nội dung ôn tập theo môn, ngân hàng câu hỏi, luyện tập và thi thử; vì vậy phạm vi và cách tổ chức chức năng được điều chỉnh cho phù hợp với đề tài, thay vì triển khai một LMS tổng quát như Moodle.
+3. Lý do nhóm lựa chọn từng công nghệ thay vì công nghệ khác: Nhóm lựa chọn các công nghệ dựa trên yêu cầu xây dựng một ứng dụng học tập trực tuyến có giao diện tương tác, dữ liệu có quan hệ rõ ràng, hỗ trợ đăng nhập và thuận tiện phát triển trong phạm vi đề tài:
+   - **Next.js và React:** React hỗ trợ xây dựng giao diện theo các thành phần có thể tái sử dụng; Next.js cung cấp cấu trúc ứng dụng web, định tuyến và xử lý phía máy chủ/API trong cùng dự án. Cách kết hợp này phù hợp với StudyHub, nơi có cả trang học tập tương tác và các chức năng cần đọc dữ liệu, xử lý yêu cầu ở phía máy chủ. So với việc chỉ làm ứng dụng một trang bằng thư viện như Vite, Next.js giúp nhóm tổ chức cả giao diện và phần xử lý phía máy chủ thống nhất hơn.
+   - **TypeScript:** TypeScript bổ sung kiểm tra kiểu dữ liệu cho JavaScript, giúp phát hiện sớm một số lỗi và làm rõ cấu trúc dữ liệu giữa giao diện, API và cơ sở dữ liệu. Điều này hữu ích khi ứng dụng có nhiều loại dữ liệu như người dùng, khóa học, câu hỏi, bài làm và kết quả. Nhóm ưu tiên TypeScript hơn JavaScript thuần để mã nguồn dễ kiểm soát và bảo trì hơn khi chức năng tăng lên.
+   - **PostgreSQL và Drizzle ORM:** Dữ liệu của StudyHub có nhiều quan hệ, chẳng hạn người dùng, khóa học, câu hỏi, bài làm và tiến độ, nên PostgreSQL phù hợp để lưu trữ theo mô hình quan hệ và hỗ trợ truy vấn có cấu trúc. Drizzle ORM cho phép khai báo schema, truy vấn và quản lý migration bằng TypeScript, đồng thời giữ cách làm gần với SQL. So với cơ sở dữ liệu NoSQL như MongoDB, PostgreSQL phù hợp hơn với các quan hệ và ràng buộc dữ liệu của hệ thống; Drizzle được chọn thay vì tự ghép câu lệnh SQL ở nhiều nơi để schema và truy vấn được quản lý thống nhất trong mã nguồn.
+   - **Firebase Authentication:** StudyHub sử dụng Firebase cho luồng đăng nhập bằng Google, giúp tích hợp nhà cung cấp xác thực phổ biến mà không phải tự xây dựng toàn bộ quy trình OAuth. Ứng dụng vẫn lưu tài khoản và session của mình trong PostgreSQL; Firebase không được dùng để thay thế cơ sở dữ liệu hay toàn bộ cơ chế xác thực của StudyHub. Cách dùng này phù hợp hơn với nhu cầu đăng nhập Google của đề tài so với việc tự triển khai và bảo trì riêng quy trình OAuth.
+   - **Tailwind CSS:** Tailwind CSS cung cấp các lớp tiện ích để xây dựng và điều chỉnh giao diện trực tiếp trong các thành phần, giúp nhóm triển khai bố cục nhất quán và giao diện thích ứng với nhiều kích thước màn hình. Với quy mô và thời gian của đề tài, cách này giúp giảm việc phải tự viết, quản lý nhiều quy tắc CSS lặp lại; nhóm vẫn có thể bổ sung CSS tùy chỉnh khi cần.

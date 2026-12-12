@@ -10,6 +10,11 @@ import { ArrowDown, ArrowRight, GraduationCap, Menu, X } from "lucide-react";
 import { PixelRevealImage, PixelTransition } from "@/components/landing-visuals";
 import { setLenisStopped } from "@/lib/lenis";
 import instructorImage from "../../image/gvcn.jpg";
+import ngoHaiAnhImage from "../../image/NgoHaiAnh.jpg";
+import ngoQuangThanhImage from "../../image/NgoQuangThanh.jpg";
+import nguyenTuanKietImage from "../../image/NguyenTuanKiet.png";
+import phamVanHaiImage from "../../image/PhamVanHai.jpg";
+import phanAnhNgocImage from "../../image/PhanAnhNgoc.jpg";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -89,6 +94,7 @@ const teamMembers = [
   {
     number: "01",
     name: "Phạm Văn Hải",
+    image: phamVanHaiImage,
     studentId: "65490",
     role: "TRƯỞNG NHÓM · PHỤ TRÁCH KỸ THUẬT CHÍNH",
     responsibility: "Kiến trúc hệ thống, chức năng cốt lõi, tích hợp và hoàn thiện sản phẩm.",
@@ -96,6 +102,7 @@ const teamMembers = [
   {
     number: "02",
     name: "Ngô Hải Anh",
+    image: ngoHaiAnhImage,
     studentId: "65082",
     role: "PHÂN TÍCH YÊU CẦU & TÀI LIỆU",
     responsibility: "Tổng hợp yêu cầu và rà soát nội dung hướng dẫn sử dụng.",
@@ -103,6 +110,7 @@ const teamMembers = [
   {
     number: "03",
     name: "Ngô Quang Thành",
+    image: ngoQuangThanhImage,
     studentId: "65093",
     role: "NỘI DUNG HỌC TẬP & NGÂN HÀNG CÂU HỎI",
     responsibility: "Sắp xếp nội dung theo chuyên đề và rà soát câu hỏi.",
@@ -110,6 +118,7 @@ const teamMembers = [
   {
     number: "04",
     name: "Phan Anh Ngọc",
+    image: phanAnhNgocImage,
     studentId: "65090",
     role: "GIAO DIỆN & TRẢI NGHIỆM NGƯỜI DÙNG",
     responsibility: "Hỗ trợ thiết kế giao diện và kiểm tra hiển thị trên thiết bị.",
@@ -117,6 +126,8 @@ const teamMembers = [
   {
     number: "05",
     name: "Nguyễn Tuấn Kiệt",
+    image: nguyenTuanKietImage,
+    imagePosition: "center 58%",
     studentId: "65087",
     role: "KIỂM THỬ & HƯỚNG DẪN SỬ DỤNG",
     responsibility: "Kiểm tra các luồng sử dụng và hỗ trợ chuẩn bị tài liệu demo.",
@@ -129,6 +140,9 @@ export function LandingPage() {
   const menuPanel = useRef<HTMLDivElement>(null);
   const [activeSection, setActiveSection] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [hoveredTeamMember, setHoveredTeamMember] = useState<string | null>(null);
+  const [focusedTeamMember, setFocusedTeamMember] = useState<string | null>(null);
+  const [pinnedTeamMember, setPinnedTeamMember] = useState<string | null>(null);
 
   useGSAP(
     () => {
@@ -584,23 +598,76 @@ export function LandingPage() {
             </div>
           </div>
           <div className="landing-team-card-stack">
-            {teamMembers.map((member) => (
-              <article className="landing-team-card" key={member.number}>
-                <div className="landing-team-card-top">
-                  <span className="landing-team-card-role">{member.role}</span>
-                  <span className="landing-team-card-index">/{member.number}</span>
-                </div>
-                <div className="landing-team-card-info">
-                  <h3>{member.name}</h3>
-                  <div className="landing-team-card-details">
-                    <p><span>NGÀNH</span><strong>CÔNG NGHỆ THÔNG TIN</strong></p>
-                    <p><span>KHÓA / HỆ</span><strong>65CĐ · CAO ĐẲNG</strong></p>
-                    <p><span>MÃ SINH VIÊN</span><strong>{member.studentId}</strong></p>
+            {teamMembers.map((member) => {
+              const isExpanded =
+                hoveredTeamMember === member.number ||
+                focusedTeamMember === member.number ||
+                pinnedTeamMember === member.number;
+
+              return (
+                <details
+                  className="landing-team-card"
+                  key={member.number}
+                  open={isExpanded}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType !== "touch") setHoveredTeamMember(member.number);
+                  }}
+                  onPointerLeave={(event) => {
+                    if (event.pointerType !== "touch") {
+                      setHoveredTeamMember((active) => active === member.number ? null : active);
+                    }
+                  }}
+                  onFocusCapture={(event) => {
+                    if (
+                      event.target instanceof HTMLElement &&
+                      event.target.matches(":focus-visible")
+                    ) {
+                      setFocusedTeamMember(member.number);
+                    }
+                  }}
+                  onBlurCapture={() => setFocusedTeamMember(null)}
+                >
+                  <summary
+                    className="landing-team-card-summary"
+                    aria-controls={`team-member-details-${member.number}`}
+                    aria-expanded={isExpanded}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      setPinnedTeamMember((active) =>
+                        active === member.number ? null : member.number
+                      );
+                      setFocusedTeamMember(null);
+                    }}
+                  >
+                    <span className="landing-team-card-top">
+                      <span className="landing-team-card-role">{member.role}</span>
+                      <span className="landing-team-card-index">/{member.number}</span>
+                    </span>
+                    <Image
+                      src={member.image}
+                      alt={`Ảnh chân dung ${member.name}`}
+                      sizes="(max-width: 760px) 45vw, 176px"
+                      className="landing-team-card-image"
+                      style={{ objectPosition: member.imagePosition }}
+                    />
+                    <h3>{member.name}</h3>
+                  </summary>
+                  <div
+                    className="landing-team-card-extra"
+                    id={`team-member-details-${member.number}`}
+                  >
+                    <div className="landing-team-card-info">
+                      <div className="landing-team-card-details">
+                        <p><span>NGÀNH</span><strong>CÔNG NGHỆ THÔNG TIN</strong></p>
+                        <p><span>KHÓA / HỆ</span><strong>65CĐ · CAO ĐẲNG</strong></p>
+                        <p><span>MÃ SINH VIÊN</span><strong>{member.studentId}</strong></p>
+                      </div>
+                      <p className="landing-team-card-responsibility">{member.responsibility}</p>
+                    </div>
                   </div>
-                  <p className="landing-team-card-responsibility">{member.responsibility}</p>
-                </div>
-              </article>
-            ))}
+                </details>
+              );
+            })}
           </div>
         </section>
 
