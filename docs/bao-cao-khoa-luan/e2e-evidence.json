@@ -1,0 +1,92 @@
+{
+  "environment": "isolated local PostgreSQL studyhub_test:55432",
+  "startedAt": "2026-12-14T14:19:09.003Z",
+  "tests": [
+    {
+      "name": "Teacher login",
+      "status": "PASS",
+      "statusCode": 200,
+      "details": {}
+    },
+    {
+      "name": "Student login",
+      "status": "PASS",
+      "statusCode": 200,
+      "details": {}
+    },
+    {
+      "name": "Teacher creates course",
+      "status": "PASS",
+      "statusCode": 201,
+      "details": {
+        "courseId": 1
+      }
+    },
+    {
+      "name": "Student enrollment",
+      "status": "PASS",
+      "statusCode": 201,
+      "details": {
+        "courseId": 1
+      }
+    },
+    {
+      "name": "Teacher creates essay assignment",
+      "status": "PASS",
+      "statusCode": 201,
+      "details": {
+        "assignmentId": 1
+      }
+    },
+    {
+      "name": "Student views enrolled assignment",
+      "status": "PASS",
+      "statusCode": 200,
+      "details": {
+        "questionCount": 1
+      }
+    },
+    {
+      "name": "Student starts assignment",
+      "status": "PASS",
+      "statusCode": 200,
+      "details": {
+        "sessionId": 1
+      }
+    },
+    {
+      "name": "Student submits essay",
+      "status": "PASS",
+      "statusCode": 201,
+      "details": {
+        "submissionId": 1,
+        "awaitingGrade": true
+      }
+    },
+    {
+      "name": "Teacher grades essay",
+      "status": "PASS",
+      "statusCode": 200,
+      "details": {
+        "submissionId": 1,
+        "score": 85
+      }
+    },
+    {
+      "name": "Student views graded result",
+      "status": "PASS",
+      "statusCode": 200,
+      "details": {
+        "score": 85,
+        "hasFeedback": true
+      }
+    },
+    {
+      "name": "Unauthorized student cannot create course",
+      "status": "PASS",
+      "statusCode": 403,
+      "details": {}
+    }
+  ],
+  "finishedAt": "2026-12-14T14:19:17.193Z"
+}

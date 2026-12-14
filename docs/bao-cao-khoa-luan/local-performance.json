@@ -1,0 +1,42 @@
+{
+  "environment": "isolated local Next.js + PostgreSQL, 10 sequential samples",
+  "note": "Local response-time sample only; not a Production capacity or load test",
+  "courseRead": {
+    "count": 10,
+    "minMs": 32.34,
+    "medianMs": 55.5,
+    "averageMs": 65,
+    "maxMs": 124.06
+  },
+  "assignmentReadWithStudentCookie": {
+    "count": 10,
+    "minMs": 21.85,
+    "medianMs": 50.52,
+    "averageMs": 51.59,
+    "maxMs": 94.28
+  },
+  "courseSamplesMs": [
+    107.8,
+    32.34,
+    51.42,
+    95.48,
+    55.5,
+    37.22,
+    53.02,
+    35.29,
+    57.92,
+    124.06
+  ],
+  "assignmentSamplesMs": [
+    64.67,
+    35.38,
+    50.52,
+    64.3,
+    44.24,
+    21.85,
+    42.69,
+    26.71,
+    94.28,
+    71.23
+  ]
+}

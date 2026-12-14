@@ -31,6 +31,7 @@ const cliPath = join(
   "src",
   "cli.js",
 );
+const mermaidConfigPath = join(diagramsRoot, "mermaid.config.json");
 
 function isWithinDirectory(directory, candidate) {
   const pathFromDirectory = relative(directory, candidate);
@@ -62,11 +63,23 @@ async function findDiagramFiles(directory) {
   return matches;
 }
 
-function runMmdc(inputPath, outputPath) {
+function runMmdc(inputPath, outputPath, extraArgs = []) {
   return new Promise((resolveResult) => {
     const child = spawn(
       process.execPath,
-      [cliPath, "--input", inputPath, "--output", outputPath],
+      [
+        cliPath,
+        "--input",
+        inputPath,
+        "--output",
+        outputPath,
+        "--configFile",
+        mermaidConfigPath,
+        "--backgroundColor",
+        "white",
+        "--no-font-embed",
+        ...extraArgs,
+      ],
       { cwd: projectRoot, windowsHide: true },
     );
     let stdout = "";
@@ -119,6 +132,32 @@ async function renderDiagram(inputPath, outputPath) {
     }
 
     await copyFile(temporaryPath, outputPath);
+
+    if (basename(inputPath).startsWith("erd-")) {
+      const pngPath = join(
+        outputDirectory,
+        `${basename(outputPath, ".svg")}.png`,
+      );
+      await rm(pngPath, { force: true });
+      const pngResult = await runMmdc(inputPath, pngPath, [
+        "--scale",
+        "3",
+      ]);
+      if (pngResult.error) {
+        throw pngResult.error;
+      }
+      if (pngResult.code !== 0) {
+        const details =
+          pngResult.stderr.trim() ||
+          pngResult.stdout.trim() ||
+          `exit code ${pngResult.code}`;
+        throw new Error(
+          pngResult.signal
+            ? `${details} (signal ${pngResult.signal})`
+            : details,
+        );
+      }
+    }
   } finally {
     await unlink(temporaryPath).catch((error) => {
       if (error.code !== "ENOENT") {
