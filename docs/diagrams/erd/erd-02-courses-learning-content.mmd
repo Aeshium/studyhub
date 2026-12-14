@@ -1,0 +1,60 @@
+%% ERD khóa học và nội dung học tập
+%% Mục Chương 3: 3.4.2
+erDiagram
+  USERS {
+    int id PK
+    text role
+  }
+  COURSES {
+    int id PK
+    int teacher_id FK
+    text title
+    timestamptz created_at
+  }
+  COURSE_ENROLLMENTS {
+    int id PK
+    int course_id FK
+    int user_id FK
+    timestamptz enrolled_at
+  }
+  LESSONS {
+    int id PK
+    int course_id FK
+    text title
+    boolean is_published
+    int sort_order
+  }
+  LESSON_PROGRESS {
+    int id PK
+    int user_id FK
+    int lesson_id FK
+    text status
+    timestamptz completed_at
+  }
+  TOPICS {
+    text id PK
+    text subject_id
+    text name
+  }
+  QUESTIONS {
+    int id PK
+    text topic_id FK
+    text content
+    json options
+  }
+  LESSON_QUESTIONS {
+    int id PK
+    int lesson_id FK
+    int question_id FK
+    int sort_order
+  }
+
+  USERS ||--o{ COURSES : teaches
+  USERS ||--o{ COURSE_ENROLLMENTS : enrolls
+  COURSES ||--o{ COURSE_ENROLLMENTS : has
+  COURSES ||--o{ LESSONS : contains
+  USERS ||--o{ LESSON_PROGRESS : tracks
+  LESSONS ||--o{ LESSON_PROGRESS : has
+  LESSONS ||--o{ LESSON_QUESTIONS : includes
+  QUESTIONS ||--o{ LESSON_QUESTIONS : attached
+  TOPICS ||--o{ QUESTIONS : groups

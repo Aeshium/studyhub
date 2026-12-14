@@ -1,0 +1,9 @@
+%% Activity 09: Teacher công bố kết quả sau khi kiểm tra điều kiện
+%% Mục Chương 3: 3.5.4
+%% Đây là phần tiếp theo của cùng request và transaction ở Activity 07.
+flowchart TD
+  Start((Tiếp tục Activity 07)) --> Ungraded{"Còn câu tự luận chưa chấm?"}
+  Ungraded -- "Có" --> Conflict["409 — chưa thể công bố"]
+  Ungraded -- "Không" --> Release["Cập nhật resultsPublishedAt<br/>và tạo notification"]
+  Release --> End((Kết thúc))
+  Conflict --> End

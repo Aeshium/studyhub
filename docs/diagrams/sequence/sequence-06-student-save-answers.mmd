@@ -1,0 +1,18 @@
+%% Sequence 06: Student làm bài và lưu đáp án
+%% Mục Chương 3: 3.5.3
+sequenceDiagram
+  actor S as Student
+  participant UI as Giao diện Student
+  participant API as PATCH /api/assignments/[id]/start
+  participant DB as PostgreSQL
+
+  loop Trong lúc làm bài
+    S->>UI: Trả lời hoặc chuyển câu
+    UI->>API: Gửi sessionId, answers, currentIndex
+    API->>DB: Kiểm tra quyền, session và câu hỏi
+    DB-->>API: Session hợp lệ
+    API->>DB: UPDATE assignment_submissions
+    DB-->>API: Đáp án và tiến độ đã lưu
+    API-->>UI: Xác nhận lưu
+  end
+  UI-->>S: Tiến độ làm bài được lưu

@@ -1,0 +1,22 @@
+%% Sequence 07: Student nộp bài và được chấm tự động
+%% Mục Chương 3: 3.5.3
+sequenceDiagram
+  actor S as Student
+  participant UI as Giao diện Student
+  participant API as POST /api/assignments/[id]/submissions
+  participant DB as PostgreSQL
+
+  S->>UI: Nộp bài
+  UI->>API: Gửi sessionId, câu hỏi và đáp án
+  API->>DB: Kiểm tra enrollment, assignment và session
+  DB-->>API: Session và đáp án chuẩn
+  API->>API: Chấm tự động phần có đáp án
+  API->>DB: Transaction lưu bài nộp và điểm
+  alt Có câu tự luận
+    API->>DB: Tạo notification cho Teacher
+    DB-->>API: Bài chờ chấm thủ công
+  else Không có câu tự luận
+    DB-->>API: Bài đã chấm tự động
+  end
+  API-->>UI: Trả trạng thái bài nộp
+  UI-->>S: Nộp bài thành công

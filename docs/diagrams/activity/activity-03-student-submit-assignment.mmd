@@ -1,0 +1,10 @@
+%% Activity 03: Student chọn bài và bắt đầu lượt làm
+%% Mục Chương 3: 3.5.3 (quy trình làm bài/nộp bài)
+flowchart TD
+  Start((Bắt đầu)) --> Assignment["Student chọn bài đã xuất bản"]
+  Assignment --> StartAttempt["POST /api/assignments/[id]/start<br/>kiểm tra role, enrollment, lịch và lượt"]
+  StartAttempt --> Open{"Bắt đầu/khôi phục được?"}
+  Open -- "Không" --> Conflict["Từ chối: 403 / 404 / 409"]
+  Open -- "Có" --> Load["GET /api/assignments/[id]<br/>tải câu hỏi"]
+  Load --> End((Bắt đầu Activity 06))
+  Conflict --> End

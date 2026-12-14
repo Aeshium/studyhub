@@ -1,0 +1,26 @@
+%% ERD chức năng phụ trợ: thông báo và phản hồi
+%% Mục Chương 3: 3.4.5
+erDiagram
+  USERS {
+    int id PK
+    text email
+  }
+  NOTIFICATIONS {
+    int id PK
+    int user_id FK
+    text title
+    text message
+    timestamptz read_at
+    timestamptz created_at
+  }
+  FEEDBACKS {
+    uuid id PK
+    int user_id FK
+    text type
+    text content
+    text status
+    timestamptz created_at
+  }
+
+  USERS ||--o{ NOTIFICATIONS : receives
+  USERS o|--o{ FEEDBACKS : submits

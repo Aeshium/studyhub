@@ -1,0 +1,35 @@
+%% ERD tài khoản và xác thực
+%% Mục Chương 3: 3.4.1
+erDiagram
+  USERS {
+    int id PK
+    text name
+    text email UK
+    text password_hash
+    text role
+    boolean is_active
+  }
+  SESSIONS {
+    int id PK
+    int user_id FK
+    text token_hash UK
+    timestamptz expires_at
+    timestamptz created_at
+  }
+  PASSWORD_RESET_TOKENS {
+    int id PK
+    int user_id FK
+    text token_hash UK
+    timestamptz expires_at
+    timestamptz used_at
+  }
+  USER_ACHIEVEMENTS {
+    int id PK
+    int user_id FK
+    text achievement_key
+    timestamptz earned_at
+  }
+
+  USERS ||--o{ SESSIONS : has
+  USERS ||--o{ PASSWORD_RESET_TOKENS : requests
+  USERS ||--o{ USER_ACHIEVEMENTS : earns

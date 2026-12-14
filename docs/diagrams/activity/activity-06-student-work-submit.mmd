@@ -1,0 +1,8 @@
+%% Activity 06: Student làm bài và tự lưu đáp án
+%% Mục Chương 3: 3.5.3 (quy trình làm bài/nộp bài)
+flowchart TD
+  Start((Lượt làm đã mở)) --> Answer["Làm bài và chọn đáp án"]
+  Answer --> Save["PATCH /api/assignments/[id]/start<br/>lưu answers/currentIndex"]
+  Save --> Continue{"Tiếp tục làm?"}
+  Continue -- "Có" --> Answer
+  Continue -- "Không" --> End((Tiếp tục Activity 08<br/>để nộp bài))

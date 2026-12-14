@@ -1,0 +1,37 @@
+%% Use Case bài tập được giao và thi thử
+%% Mục Chương 3: 3.2.4
+%% Khách chưa đăng nhập cũng có thể nộp thi thử; không phải role trong users.role.
+flowchart LR
+  Admin[Admin]
+  Teacher[Teacher]
+  Student[Student]
+  Guest[Khách chưa đăng nhập]
+
+  subgraph StudyHub["Bài tập và thi thử"]
+    CreateAssignment((Tạo bài tập hoặc kỳ thi))
+    ChooseBank((Chọn câu hỏi ngân hàng))
+    CreateQuestions((Tạo câu hỏi riêng))
+    PublishAssignment((Xuất bản bài được giao))
+    BrowseAssigned((Xem bài được giao))
+    StartAssigned((Bắt đầu bài được giao))
+    SaveAssigned((Lưu tiến trình bài được giao))
+    SubmitAssigned((Nộp bài được giao))
+    SelectMockExam((Chọn đề thi thử))
+    TakeMockExam((Làm và nộp thi thử))
+  end
+
+  Teacher --> CreateAssignment
+  Teacher --> PublishAssignment
+  Admin --> CreateAssignment
+  Admin --> PublishAssignment
+  Student --> BrowseAssigned
+  Student --> StartAssigned
+  Student --> SaveAssigned
+  Student --> SubmitAssigned
+  Student --> SelectMockExam
+  Student --> TakeMockExam
+  Guest --> SelectMockExam
+  Guest --> TakeMockExam
+
+  CreateAssignment -.->|tùy chọn| ChooseBank
+  CreateAssignment -.->|tùy chọn| CreateQuestions

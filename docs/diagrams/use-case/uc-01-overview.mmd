@@ -1,0 +1,45 @@
+%% Use Case tổng quan StudyHub
+%% Mục Chương 3: 3.2.1
+%% Admin được phép dùng một số API quản lý nội dung/bài nộp dành cho Teacher theo role checks trong source.
+flowchart LR
+  Admin[Admin]
+  Teacher[Teacher]
+  Student[Student]
+
+  subgraph StudyHub["StudyHub"]
+    UC_Auth((Đăng nhập và đăng xuất))
+    UC_Accounts((Quản lý tài khoản))
+    UC_SendFeedback((Gửi phản hồi))
+    UC_Feedback((Xử lý phản hồi))
+    UC_Content((Quản lý khóa học và bài học))
+    UC_Assignments((Tạo và giao bài tập hoặc kỳ thi))
+    UC_Review((Xem và chấm bài nộp))
+    UC_Publish((Công bố kết quả kỳ thi))
+    UC_Learn((Học bài đã xuất bản))
+    UC_DoAssignment((Làm bài được giao))
+    UC_MockExam((Làm thi thử))
+    UC_History((Xem kết quả và lịch sử))
+  end
+
+  Admin --> UC_Auth
+  Admin --> UC_Accounts
+  Admin --> UC_Feedback
+  Admin --> UC_SendFeedback
+  Admin --> UC_Content
+  Admin --> UC_Assignments
+  Admin --> UC_Review
+  Admin --> UC_Publish
+
+  Teacher --> UC_Auth
+  Teacher --> UC_Content
+  Teacher --> UC_Assignments
+  Teacher --> UC_Review
+  Teacher --> UC_Publish
+  Teacher --> UC_SendFeedback
+
+  Student --> UC_Auth
+  Student --> UC_Learn
+  Student --> UC_DoAssignment
+  Student --> UC_MockExam
+  Student --> UC_History
+  Student --> UC_SendFeedback

@@ -1,0 +1,11 @@
+%% Activity 07: Teacher kiểm tra điều kiện công bố kỳ thi
+%% Mục Chương 3: 3.5.4
+flowchart TD
+  Start((Bài thi đã chấm)) --> Request["Teacher/Admin gửi POST publish-results"]
+  Request --> Eligible{"Đúng quyền, kỳ thi hợp lệ<br/>và chưa công bố?"}
+  Eligible -- "Không" --> Reject["Từ chối yêu cầu"]
+  Eligible -- "Có" --> Active{"Còn session đang làm?"}
+  Active -- "Có" --> Reject
+  Active -- "Không" --> Expired["Tự nộp session đã hết giờ"]
+  Expired --> Continue((Tiếp tục Activity 09<br/>trong cùng request))
+  Reject --> Failed((Kết thúc — bị từ chối))

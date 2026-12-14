@@ -1,0 +1,10 @@
+%% Activity 08: Student nộp bài và nhận trạng thái kết quả
+%% Mục Chương 3: 3.5.3 (quy trình làm bài/nộp bài)
+flowchart TD
+  Start((Đáp án đã lưu)) --> Submit["POST /api/assignments/[id]/submissions<br/>kiểm tra session, câu hỏi và hạn"]
+  Submit --> Grade["Chấm tự động và lưu bài nộp"]
+  Grade --> Essay{"Có tự luận cần chấm?"}
+  Essay -- "Có" --> Pending["Lưu bài chờ Teacher chấm"]
+  Essay -- "Không" --> Graded["Lưu điểm tự động"]
+  Pending --> End((Kết thúc))
+  Graded --> End

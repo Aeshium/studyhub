@@ -1,0 +1,32 @@
+%% Use Case quản lý bài nộp và kết quả
+%% Mục Chương 3: 3.2.5
+flowchart LR
+  Admin[Admin]
+  Teacher[Teacher]
+  Student[Student]
+
+  subgraph StudyHub["Bài nộp và kết quả"]
+    ViewSubmissions((Xem bài đã nộp))
+    ReviewAnswers((Xem đáp án và nội dung bài))
+    ManualGrade((Chấm câu tự luận))
+    AddFeedback((Ghi nhận xét))
+    PublishResults((Công bố kết quả kỳ thi))
+    ViewPracticeResult((Xem kết quả bài luyện tập))
+    ViewExamResult((Xem kết quả kỳ thi đã công bố))
+    ReviewOwnAttempt((Xem lại bài làm))
+  end
+
+  Teacher --> ViewSubmissions
+  Teacher --> ReviewAnswers
+  Teacher --> ManualGrade
+  Teacher --> AddFeedback
+  Teacher --> PublishResults
+  Admin --> ViewSubmissions
+  Admin --> ReviewAnswers
+  Admin --> ManualGrade
+  Admin --> AddFeedback
+  Admin --> PublishResults
+  Student --> ViewPracticeResult
+  Student --> ViewExamResult
+  Student --> ReviewOwnAttempt
+

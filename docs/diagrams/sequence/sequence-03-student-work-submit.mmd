@@ -1,0 +1,23 @@
+%% Sequence 03: Student xem bài, bắt đầu lượt làm và tải câu hỏi
+%% Mục Chương 3: 3.5.3
+sequenceDiagram
+  actor S as Student
+  participant UI as Giao diện Student
+  participant API as API bài tập
+  participant DB as PostgreSQL
+
+  S->>UI: Mở danh sách bài
+  UI->>API: GET /api/assignments?type=practice or exam
+  API->>DB: Drizzle kiểm tra Student, enrollment và bài đã xuất bản
+  DB-->>API: Bài và trạng thái bài nộp
+  API-->>UI: Danh sách kết quả được phép xem
+
+  S->>UI: Chọn bài
+  UI->>API: POST /api/assignments/[id]/start
+  API->>DB: Kiểm tra enrollment, lịch, câu hỏi và lượt hiện có
+  DB-->>API: Tạo hoặc khôi phục assignment_submission
+  API-->>UI: sessionId và thời hạn
+  UI->>API: GET /api/assignments/[id]
+  API->>DB: Lấy nội dung và câu hỏi được phép xem
+  DB-->>API: Câu hỏi và đáp án đã lưu nếu khôi phục
+  API-->>UI: Hiển thị bài làm

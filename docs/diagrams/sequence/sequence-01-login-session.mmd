@@ -1,0 +1,25 @@
+%% Sequence 01: Đăng nhập và tạo session
+%% Mục Chương 3: 3.5.1
+sequenceDiagram
+  actor U as Người dùng (Student / Teacher / Admin)
+  participant B as Trình duyệt
+  participant Login as POST /api/auth/login
+  participant DB as PostgreSQL
+
+  U->>B: Nhập email và mật khẩu
+  B->>Login: Gửi credentials
+  Login->>DB: Drizzle tìm users theo email
+  DB-->>Login: User, password_hash, is_active
+  Login->>Login: verifyPassword bằng scrypt
+  alt Mật khẩu sai hoặc không có user
+    Login-->>B: 401 thông tin không hợp lệ
+  else Tài khoản không hoạt động
+    Login-->>B: 403 tài khoản bị khóa
+  else Hợp lệ
+    Login->>Login: createSession tạo token và hash
+    Login->>DB: INSERT sessions với tokenHash/expiresAt
+    DB-->>Login: Session đã lưu
+    Login-->>B: 200 + cookie HttpOnly ontin_session
+    B-->>U: Đăng nhập thành công
+  end
+

@@ -81,7 +81,7 @@ flowchart LR
 | [`src/components`](../src/components) | Giao diện dùng chung, trải nghiệm học/thi, landing page, teacher/admin. |
 | [`src/db`](../src/db) | Pool PostgreSQL, Drizzle schema và scripts seed. |
 | [`src/lib`](../src/lib) | Auth/session, phân quyền, truy vấn, chấm điểm, nội dung bài học và subject catalog. |
-| [`drizzle`](../drizzle) | 18 SQL migration và snapshot/journal Drizzle. |
+| [`drizzle`](../drizzle) | 20 SQL migration và snapshot/journal Drizzle. |
 | [`public`](../public) | Tài nguyên tĩnh, gồm hình ảnh landing page. |
 | [`docs`](.) | Hướng dẫn vận hành và tài liệu kỹ thuật của dự án. |
 | [`package.json`](../package.json), [`next.config.ts`](../next.config.ts), [`drizzle.config.ts`](../drizzle.config.ts), [`tsconfig.json`](../tsconfig.json), [`eslint.config.mjs`](../eslint.config.mjs) | Dependencies, build, database, TypeScript và lint. |
@@ -143,7 +143,7 @@ Authentication xác định danh tính/session; authorization kiểm tra `role` 
 
 ## 7. Thiết kế cơ sở dữ liệu
 
-Schema được khai báo trong [`src/db/schema.ts`](../src/db/schema.ts). Có 19 bảng. So sánh tên bảng và tên cột giữa schema hiện tại với snapshot `drizzle/meta/0017_snapshot.json` cho kết quả 19/19 bảng, không có chênh lệch tên cột. Đây chỉ là đối chiếu file trong repository, không xác minh database production.
+Schema được khai báo trong [`src/db/schema.ts`](../src/db/schema.ts). Hiện có 20 bảng; migration `0018_shallow_wolverine.sql` bổ sung `assignment_submission_events`, còn `0019_secure_submission_events.sql` cấu hình RLS/policy cho bảng này. Snapshot `0017` có 19 bảng; snapshot `0018` đã phản ánh đủ 20 bảng. Đây là đối chiếu source/migration trong repository, không xác minh database production.
 
 | Bảng | Mục đích; PK và trường chính | FK / xóa liên quan | Unique, index, check |
 | --- | --- | --- | --- |
@@ -161,6 +161,7 @@ Schema được khai báo trong [`src/db/schema.ts`](../src/db/schema.ts). Có 1
 | `assignments` | Bài tập theo course; PK `id`; subject/skill/title/due/duration/category/publish. | `course_id → courses`, cascade. | Không khai báo index phụ. |
 | `assignment_questions` | Nội dung câu hỏi của bài tập; PK `id`; JSON options/đáp án, loại, explanation/order. | Assignment cascade; source question nullable, `SET NULL`. | Index `(assignment_id, sort_order)`. |
 | `assignment_submissions` | Bài làm; PK `id`; assignment/user/content/answers/score/timestamps. | Assignment và user, cascade. | Index `assignment_id`, `user_id`, `(assignment_id, user_id)`. |
+| `assignment_submission_events` | Sự kiện trong bài làm; PK `id`; submission/type/time. | `submission_id → assignment_submissions`, cascade. | Index `(submission_id, recorded_at)`; check loại sự kiện. |
 | `topics` | Chủ đề; PK text `id` (slug); subject/name/icon/colors/order. | Không có FK subject. | Không khai báo index phụ. |
 | `questions` | Ngân hàng câu hỏi; PK `id`; topic/content/options/correct/explanation/difficulty/source key. | `topic_id → topics`, cascade. | Unique `source_key`; index `(topic_id, difficulty)`. |
 | `attempts` | Lượt làm bài; PK `id`; user/topic/mode/exam/count/time. | User và topic nullable, `SET NULL`. | Index `(user_id, mode, created_at)` và `(mode, exam_id)`. |
@@ -193,13 +194,14 @@ erDiagram
   ASSIGNMENTS ||--o{ ASSIGNMENT_QUESTIONS : contains
   QUESTIONS o|--o{ ASSIGNMENT_QUESTIONS : source
   ASSIGNMENTS ||--o{ ASSIGNMENT_SUBMISSIONS : receives
+  ASSIGNMENT_SUBMISSIONS ||--o{ ASSIGNMENT_SUBMISSION_EVENTS : records
   ATTEMPTS ||--o{ ATTEMPT_ANSWERS : contains
   QUESTIONS ||--o{ ATTEMPT_ANSWERS : answers
 ```
 
 ### RLS
 
-Các migration bật RLS và tạo policy `FOR ALL TO service_role USING (true) WITH CHECK (true)` cho `feedbacks`, `courses`, `lessons`, `assignments`, `assignment_submissions`, `course_enrollments`, `lesson_questions`, `assignment_questions`. Ứng dụng dùng tài khoản trong `public.users` và kiểm tra quyền ở server; không dùng Supabase Auth `auth.users`. Quyền thực tế của `DATABASE_URL` trên môi trường triển khai chưa được kiểm tra.
+Các migration bật RLS và tạo policy `FOR ALL TO service_role USING (true) WITH CHECK (true)` cho `feedbacks`, `courses`, `lessons`, `assignments`, `assignment_submissions`, `assignment_submission_events`, `course_enrollments`, `lesson_questions`, `assignment_questions`. Ứng dụng dùng tài khoản trong `public.users` và kiểm tra quyền ở server; không dùng Supabase Auth `auth.users`. Quyền thực tế của `DATABASE_URL` trên môi trường triển khai chưa được kiểm tra.
 
 ## 8. Danh mục API
 
@@ -316,8 +318,8 @@ Không ghi giá trị bí mật vào tài liệu. Các biến `NEXT_PUBLIC_*` đ
 ## 11. Migration và seed
 
 - Drizzle đọc schema [`src/db/schema.ts`](../src/db/schema.ts), ghi migration trong [`drizzle`](../drizzle), cấu hình ở [`drizzle.config.ts`](../drizzle.config.ts).
-- Journal có 18 migration từ `0000_furry_naoko` đến `0017_orange_lockheed`; snapshot hiện tại là version 7/PostgreSQL.
-- Nhóm thay đổi tiêu biểu: bảng học/thi gốc (`0000`), user/session/reset token (`0001`), phiên thi thử (`0002`), vai trò và course/lesson/assignment/feedback (`0008`), enrollment (`0010`), câu hỏi bài tập và liên kết bài học (`0011`), tiến độ bài học (`0015`), subject/source key (`0017`).
+- Journal hiện có 20 migration từ `0000_furry_naoko` đến `0019_secure_submission_events`; snapshot mới nhất được commit là `0018` và chưa chứa thay đổi policy chỉ có trong migration `0019`.
+- Nhóm thay đổi tiêu biểu: bảng học/thi gốc (`0000`), user/session/reset token (`0001`), phiên thi thử (`0002`), vai trò và course/lesson/assignment/feedback (`0008`), enrollment (`0010`), câu hỏi bài tập và liên kết bài học (`0011`), tiến độ bài học (`0015`), subject/source key (`0017`), sự kiện bài nộp (`0018`) và RLS/policy tương ứng (`0019`).
 - Migration `0009` tạo unique index `(assignment_id, user_id)`; `0011` drop và tạo lại index thường theo schema hiện tại. Đây là diễn tiến migration, không đổi lịch sử.
 - `npm run db:generate` sinh migration; `npm run db:migrate` áp dụng các SQL migration theo `DATABASE_URL`.
 - `npm run db:seed` nạp dữ liệu mẫu trong `src/db/seed.ts`; `npm run db:seed:subjects` nhập 190 câu từ `subject-question-bank-data.json` cùng 30 câu tiếng Anh chuyển thể trong `src/lib/english-written-question-bank.ts`, script kiểm tra tổng 220 câu trước khi ghi.

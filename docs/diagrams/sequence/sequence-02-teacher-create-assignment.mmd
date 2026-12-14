@@ -1,0 +1,21 @@
+%% Sequence 02: Teacher tạo bài tập và lưu nội dung
+%% Mục Chương 3: 3.5.2
+sequenceDiagram
+  actor T as Teacher
+  participant UI as Giao diện Teacher
+  participant API as POST /api/teacher/courses
+  participant DB as PostgreSQL
+
+  T->>UI: Nhập cấu hình và câu hỏi
+  UI->>API: POST kind=assignment, courseId, questions
+  API->>DB: Drizzle xác minh session/role và quyền với course
+  DB-->>API: User, role và course được phép
+  API->>API: Kiểm tra cấu hình và 1–100 câu hỏi
+  opt Có câu hỏi từ ngân hàng
+    API->>DB: Kiểm tra các question ID
+    DB-->>API: Câu hỏi tồn tại
+  end
+  API->>DB: Transaction lưu assignments và assignment_questions
+  DB-->>API: Assignment đã tạo
+  API-->>UI: 201 (hoặc 400/403/404 nếu dữ liệu/quyền không hợp lệ)
+  UI-->>T: Hiển thị trạng thái lưu

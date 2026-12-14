@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "diagrams:render": "node scripts/render-diagrams.mjs",
     "db:generate": "drizzle-kit generate --config=drizzle.config.ts",
     "db:migrate": "npm run db:migrate:development",
     "db:migrate:development": "drizzle-kit migrate --config=drizzle.config.ts",
@@ -47,6 +48,7 @@
     "tsx": "^4.23.15"
   },
   "devDependencies": {
+    "@mermaid-js/mermaid-cli": "^12.2.0",
     "@tailwindcss/postcss": "4.1.17",
     "@types/node": "22.19.15",
     "@types/pg": "8.18.0",

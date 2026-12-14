@@ -1,0 +1,46 @@
+%% Use Case quản lý tài khoản
+%% Mục Chương 3: 3.2.2
+flowchart LR
+  Visitor[Khách truy cập]
+  Student[Student]
+  Teacher[Teacher]
+  Admin[Admin]
+  Google[Google / Firebase]
+
+  subgraph StudyHub["Quản lý tài khoản StudyHub"]
+    Register((Đăng ký Student))
+    Login((Đăng nhập))
+    GoogleLogin((Đăng nhập bằng Google))
+    Reset((Đặt lại mật khẩu))
+    ChangePassword((Đổi mật khẩu))
+    Logout((Đăng xuất))
+    ListUsers((Xem danh sách tài khoản))
+    CreateTeacher((Tạo tài khoản Teacher))
+    UpdateUser((Cập nhật role hoặc trạng thái))
+    ResetUserPassword((Đặt lại mật khẩu tài khoản))
+  end
+
+  Visitor --> Register
+  Visitor --> Login
+  Visitor --> GoogleLogin
+  Visitor --> Reset
+  Student --> Login
+  Student --> GoogleLogin
+  Student --> Reset
+  Student --> ChangePassword
+  Student --> Logout
+  Teacher --> Login
+  Teacher --> GoogleLogin
+  Teacher --> Reset
+  Teacher --> ChangePassword
+  Teacher --> Logout
+  Admin --> Login
+  Admin --> GoogleLogin
+  Admin --> Reset
+  Admin --> ChangePassword
+  Admin --> Logout
+  Google --> GoogleLogin
+  Admin --> ListUsers
+  Admin --> CreateTeacher
+  Admin --> UpdateUser
+  Admin --> ResetUserPassword

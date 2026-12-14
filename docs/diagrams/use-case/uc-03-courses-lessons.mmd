@@ -1,0 +1,33 @@
+%% Use Case quản lý khóa học và bài học
+%% Mục Chương 3: 3.2.3
+flowchart LR
+  Admin[Admin]
+  Teacher[Teacher]
+  Student[Student]
+
+  subgraph StudyHub["Khóa học và bài học"]
+    ManageCourse((Tạo, sửa hoặc xóa khóa học))
+    Enrollment((Ghi danh hoặc gỡ Student))
+    ManageLesson((Tạo, sửa hoặc xóa bài học))
+    PublishLesson((Xuất bản bài học))
+    AttachQuestion((Gắn câu hỏi vào bài học))
+    BrowseCourse((Xem khóa học đã ghi danh))
+    ReadLesson((Xem bài học đã xuất bản))
+    AnswerQuestion((Trả lời câu hỏi trong bài học))
+    SaveProgress((Lưu trạng thái tiến độ))
+  end
+
+  Teacher --> ManageCourse
+  Teacher --> Enrollment
+  Teacher --> ManageLesson
+  Teacher --> PublishLesson
+  Teacher --> AttachQuestion
+  Admin --> ManageCourse
+  Admin --> Enrollment
+  Admin --> ManageLesson
+  Admin --> PublishLesson
+  Admin --> AttachQuestion
+  Student --> BrowseCourse
+  Student --> ReadLesson
+  Student --> AnswerQuestion
+  Student --> SaveProgress

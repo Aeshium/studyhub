@@ -1,0 +1,144 @@
+%% ERD tổng quan — toàn bộ bảng và quan hệ FK trong schema hiện tại
+%% Mục Chương 3: 3.4 (bản tổng quan; dùng các ERD nhóm để in A4 dễ đọc)
+erDiagram
+  USERS {
+    int id PK
+    text email UK
+    text role
+    boolean is_active
+  }
+  SESSIONS {
+    int id PK
+    int user_id FK
+    text token_hash UK
+    timestamptz expires_at
+  }
+  PASSWORD_RESET_TOKENS {
+    int id PK
+    int user_id FK
+    text token_hash UK
+    timestamptz expires_at
+  }
+  NOTIFICATIONS {
+    int id PK
+    int user_id FK
+    text title
+    timestamptz read_at
+  }
+  USER_ACHIEVEMENTS {
+    int id PK
+    int user_id FK
+    text achievement_key
+  }
+  FEEDBACKS {
+    uuid id PK
+    int user_id FK
+    text type
+    text status
+  }
+  COURSES {
+    int id PK
+    int teacher_id FK
+    text title
+  }
+  COURSE_ENROLLMENTS {
+    int id PK
+    int course_id FK
+    int user_id FK
+  }
+  LESSONS {
+    int id PK
+    int course_id FK
+    text title
+    boolean is_published
+  }
+  LESSON_PROGRESS {
+    int id PK
+    int user_id FK
+    int lesson_id FK
+    text status
+  }
+  LESSON_QUESTIONS {
+    int id PK
+    int lesson_id FK
+    int question_id FK
+  }
+  ASSIGNMENTS {
+    int id PK
+    int course_id FK
+    text assessment_type
+    timestamptz results_published_at
+  }
+  ASSIGNMENT_QUESTIONS {
+    int id PK
+    int assignment_id FK
+    int source_question_id FK
+    text question_type
+  }
+  ASSIGNMENT_SUBMISSIONS {
+    int id PK
+    int assignment_id FK
+    int user_id FK
+    timestamptz submitted_at
+    timestamptz graded_at
+  }
+  ASSIGNMENT_SUBMISSION_EVENTS {
+    int id PK
+    int submission_id FK
+    text event_type
+  }
+  TOPICS {
+    text id PK
+    text subject_id
+    text name
+  }
+  QUESTIONS {
+    int id PK
+    text topic_id FK
+    text content
+  }
+  MOCK_EXAM_SESSIONS {
+    int id PK
+    int user_id FK
+    text token_hash UK
+    text exam_id
+    json question_ids
+  }
+  ATTEMPTS {
+    int id PK
+    int user_id FK
+    text topic_id FK
+    text exam_id
+  }
+  ATTEMPT_ANSWERS {
+    int id PK
+    int attempt_id FK
+    int question_id FK
+    int selected_index
+  }
+
+  USERS ||--o{ SESSIONS : has
+  USERS ||--o{ PASSWORD_RESET_TOKENS : requests
+  USERS ||--o{ NOTIFICATIONS : receives
+  USERS ||--o{ USER_ACHIEVEMENTS : earns
+  USERS o|--o{ FEEDBACKS : sends
+  USERS ||--o{ COURSES : teaches
+  USERS ||--o{ COURSE_ENROLLMENTS : enrolls
+  COURSES ||--o{ COURSE_ENROLLMENTS : has
+  COURSES ||--o{ LESSONS : contains
+  USERS ||--o{ LESSON_PROGRESS : tracks
+  LESSONS ||--o{ LESSON_PROGRESS : has
+  LESSONS ||--o{ LESSON_QUESTIONS : includes
+  QUESTIONS ||--o{ LESSON_QUESTIONS : attached
+  COURSES ||--o{ ASSIGNMENTS : assigns
+  ASSIGNMENTS ||--o{ ASSIGNMENT_QUESTIONS : contains
+  QUESTIONS o|--o{ ASSIGNMENT_QUESTIONS : source
+  ASSIGNMENTS ||--o{ ASSIGNMENT_SUBMISSIONS : receives
+  USERS ||--o{ ASSIGNMENT_SUBMISSIONS : submits
+  ASSIGNMENT_SUBMISSIONS ||--o{ ASSIGNMENT_SUBMISSION_EVENTS : records
+  TOPICS ||--o{ QUESTIONS : groups
+  USERS o|--o{ MOCK_EXAM_SESSIONS : owns
+  USERS o|--o{ ATTEMPTS : owns
+  TOPICS o|--o{ ATTEMPTS : categorizes
+  ATTEMPTS ||--o{ ATTEMPT_ANSWERS : contains
+  QUESTIONS ||--o{ ATTEMPT_ANSWERS : answered

@@ -1,0 +1,12 @@
+%% Activity 02: Student truy cập và mở bài học
+%% Mục Chương 3: 3.5.3 (quy trình học bài)
+%% Trả lời câu hỏi và lưu lesson_progress là hai API riêng; answer không tự ghi tiến độ.
+flowchart TD
+  Start((Bắt đầu)) --> List["Student mở GET /api/lessons<br/>và chọn khóa học"]
+  List --> Load["GET /api/lessons?courseId=..."]
+  Load --> Enrolled{"Đã ghi danh?"}
+  Enrolled -- "Không" --> NotEnrolled["Trả 403"]
+  Enrolled -- "Có" --> Published["Trả bài học đã xuất bản"]
+  Published --> Read["Mở và đọc bài học"]
+  Read --> End((Bắt đầu Activity 05<br/>nếu tiếp tục học))
+  NotEnrolled --> End

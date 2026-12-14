@@ -1,0 +1,10 @@
+%% Activity 05: Student trả lời câu hỏi và lưu tiến độ bài học
+%% Mục Chương 3: 3.5.3 (quy trình học bài)
+%% Hai API trả lời và lưu tiến độ là hai thao tác riêng.
+flowchart TD
+  Start((Bài học đã mở)) --> Answer["Tùy chọn POST /api/lessons/answer<br/>trả đúng/sai và giải thích"]
+  Answer --> ProgressChoice{"Cập nhật tiến độ riêng?"}
+  ProgressChoice -- "Không" --> End((Kết thúc))
+  ProgressChoice -- "Có" --> Save["POST /api/lessons/progress<br/>in_progress hoặc completed"]
+  Save --> Persisted["Upsert lesson_progress"]
+  Persisted --> End

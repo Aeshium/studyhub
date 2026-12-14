@@ -1,0 +1,46 @@
+%% Kiến trúc StudyHub theo code hiện tại
+%% Mục Chương 3: 3.3
+%% Migration có RLS/service_role theo mô hình Supabase; runtime DATABASE_URL production không có trong repository để xác minh host.
+%% Ứng dụng kết nối PostgreSQL trực tiếp qua pg Pool, không dùng Supabase Data API/SDK.
+flowchart LR
+  User["Người dùng"]
+  subgraph Frontend["Frontend"]
+    Browser["Trình duyệt"]
+    ReactUI["React UI<br/>src/app và src/components"]
+  end
+  subgraph Backend["Backend — Next.js App Router"]
+    NextRouter["Next.js App Router"]
+    ApiRoutes["API Route Handlers<br/>src/app/api"]
+    AuthHelpers["Auth/session helpers<br/>src/lib/auth.ts"]
+    SharedLogic["Helpers nghiệp vụ dùng chung<br/>src/lib"]
+  end
+  subgraph DataLayer["Data layer"]
+    Drizzle["Drizzle ORM"]
+    PgPool["pg Pool"]
+    PostgreSQL[("PostgreSQL<br/>Supabase-compatible; host runtime chưa xác minh")]
+  end
+  subgraph External["Dịch vụ bên ngoài"]
+    FirebaseWeb["Firebase Web Auth"]
+    IdentityToolkit["Firebase Identity Toolkit"]
+    Resend["Resend REST API"]
+    Discord["Discord webhook"]
+  end
+
+  User --> Browser
+  Browser -->|"HTTPS pages và API"| NextRouter
+  NextRouter --> ReactUI
+  NextRouter --> ApiRoutes
+  ApiRoutes --> AuthHelpers
+  ApiRoutes --> SharedLogic
+  ApiRoutes -->|"một số handler truy vấn trực tiếp"| Drizzle
+  AuthHelpers --> Drizzle
+  SharedLogic --> Drizzle
+  Drizzle --> PgPool
+  PgPool --> PostgreSQL
+
+  ReactUI -->|"Google signInWithPopup"| FirebaseWeb
+  FirebaseWeb -->|"ID token"| Browser
+  Browser -->|"POST /api/auth/firebase"| NextRouter
+  ApiRoutes -->|"POST accounts:lookup xác minh ID token"| IdentityToolkit
+  ApiRoutes -->|"Gửi email reset"| Resend
+  ApiRoutes -->|"Gửi feedback nếu cấu hình webhook"| Discord

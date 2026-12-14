@@ -1,0 +1,65 @@
+%% ERD bài tập, câu hỏi và bài nộp
+%% Mục Chương 3: 3.4.3
+erDiagram
+  USERS {
+    int id PK
+    text role
+  }
+  COURSES {
+    int id PK
+    int teacher_id FK
+    text title
+  }
+  ASSIGNMENTS {
+    int id PK
+    int course_id FK
+    text assessment_type
+    text title
+    boolean is_published
+    timestamptz opens_at
+    timestamptz due_at
+    timestamptz results_published_at
+  }
+  QUESTIONS {
+    int id PK
+    text topic_id FK
+    text content
+    text difficulty
+  }
+  TOPICS {
+    text id PK
+    text name
+  }
+  ASSIGNMENT_QUESTIONS {
+    int id PK
+    int assignment_id FK
+    int source_question_id FK
+    text content
+    text question_type
+    json options
+    json correct_answers
+  }
+  ASSIGNMENT_SUBMISSIONS {
+    int id PK
+    int assignment_id FK
+    int user_id FK
+    json selected_answers
+    int score
+    timestamptz submitted_at
+    timestamptz graded_at
+  }
+  ASSIGNMENT_SUBMISSION_EVENTS {
+    int id PK
+    int submission_id FK
+    text event_type
+    timestamptz recorded_at
+  }
+
+  USERS ||--o{ COURSES : teaches
+  COURSES ||--o{ ASSIGNMENTS : assigns
+  ASSIGNMENTS ||--o{ ASSIGNMENT_QUESTIONS : contains
+  QUESTIONS o|--o{ ASSIGNMENT_QUESTIONS : optional_source
+  ASSIGNMENTS ||--o{ ASSIGNMENT_SUBMISSIONS : receives
+  USERS ||--o{ ASSIGNMENT_SUBMISSIONS : submits
+  ASSIGNMENT_SUBMISSIONS ||--o{ ASSIGNMENT_SUBMISSION_EVENTS : records
+  TOPICS ||--o{ QUESTIONS : groups

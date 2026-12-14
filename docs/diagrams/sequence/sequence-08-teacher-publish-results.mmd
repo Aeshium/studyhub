@@ -1,0 +1,23 @@
+%% Sequence 08: Teacher công bố kết quả kỳ thi
+%% Mục Chương 3: 3.5.4
+sequenceDiagram
+  actor T as Teacher
+  participant UI as Giao diện Teacher
+  participant API as POST /api/teacher/assignments/[id]/publish-results
+  participant DB as PostgreSQL
+
+  T->>UI: Yêu cầu công bố kết quả
+  UI->>API: POST /api/teacher/assignments/[id]/publish-results
+  API->>DB: Transaction xác minh quyền, khóa kỳ thi và kiểm tra điều kiện
+  DB-->>API: Trạng thái kỳ thi và session
+  alt Còn session đang làm
+    API-->>UI: 409 — chưa thể công bố
+  else Không còn session đang làm
+    opt Có session đã hết giờ
+      API->>DB: Tự nộp đáp án đã lưu, chấm phần tự động
+      DB-->>API: Session hết giờ đã nộp
+    end
+    API->>DB: Kiểm tra tự luận chưa chấm, cập nhật công bố nếu đủ điều kiện
+    DB-->>API: 200 đã công bố hoặc 409 còn bài chưa chấm
+    API-->>UI: Trả kết quả công bố
+  end

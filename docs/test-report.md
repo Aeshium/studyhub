@@ -1,6 +1,6 @@
 # StudyHub regression test report
 
-**Run date:** 2026-12-07 (Asia/Ho_Chi_Minh)
+**Run date:** 2026-12-14 (Asia/Ho_Chi_Minh)
 **Scope:** Admin Portal, Teacher Portal, assignments, online exams, grading and monitoring
 **Disposition:** Automated checks completed. Authenticated workflows and PostgreSQL-backed end-to-end flows were not run.
 
@@ -10,16 +10,15 @@
 - Next.js 16.5.0, React 19.2.6, Vitest 3.2.4.
 - Automated API tests use mocks. No real user credentials were available.
 - The configured `DATABASE_URL` in `.env` targets a remote host. To avoid accessing or modifying a potentially shared/production database, no application feature test was run against that database and no migration was applied.
-- A local production server was started on port 3031 with a deliberately unreachable loopback database URL. The public sign-in page rendered and was captured. The health endpoint could not connect to that isolated database; this is expected and does not establish a product health failure.
-- A pre-existing Next.js development server was detected on port 3000. The attempted second dev server exited due to that conflict; the existing server was not accessed or stopped.
+- The sign-in screenshot below is from an earlier isolated browser check; no authenticated browser workflow was run during this test run.
 - No dependencies were installed and no seed data was written.
 
 ## Command results
 
 | Command | Actual result |
 | --- | --- |
-| `npm run test` | Pass: 43 tests, 14/14 files, 0 failed (rerun after Teacher Portal error-response fix). |
-| `npm run lint` | Exit 0: 0 errors, 3 existing `@next/next/no-location-assign-relative-destination` warnings in `portal-logout-button.tsx`, `site-access-gate.tsx`, and `site-navbar.tsx`. |
+| `npm run test` | Pass: 89 tests, 17/17 files, 0 failed. |
+| `npm run lint` | Exit 0: 0 errors, 3 `@next/next/no-location-assign-relative-destination` warnings in `portal-logout-button.tsx`, `site-access-gate.tsx`, and `site-navbar.tsx`. |
 | `npm run typecheck` | Pass: `tsc --noEmit`, exit 0. |
 | `npm run build` | Pass: Next.js production build completed, exit 0. |
 | `git diff --check` | Pass: no whitespace errors. |
@@ -30,7 +29,7 @@
 
 | # | Test case | Actual result |
 | --- | --- | --- |
-| 1 | Login and role authorization | **Partial automated coverage:** session/role helper tests pass; API tests verify forbidden calls for unauthenticated/student users. Successful login and role redirects with real accounts were not run. Sign-in page rendered in the browser. |
+| 1 | Login and role authorization | **Partial automated coverage:** session/role helper tests pass; API tests verify forbidden calls for unauthenticated/student users. Successful login and role redirects with real accounts were not run. The sign-in screenshot is from an earlier isolated browser check. |
 | 2 | Admin account management | **Partial automated coverage:** unauthorized access to the admin users API is tested. Successful list/create/update/password actions were not run. |
 | 3 | Admin feedback management | **Not run:** no authenticated route or UI regression test. |
 | 4 | Teacher creates/manages courses | **Not run:** no authenticated PostgreSQL-backed CRUD test. |
@@ -56,20 +55,44 @@
 | E6 | Student changes answers after submission | **Not run end-to-end.** |
 | E7 | Teacher edits an exam after an attempt exists | **Not run end-to-end.** |
 
-## Browser evidence
+## Chức Năng — ảnh giao diện tham khảo
 
-Only the unauthenticated sign-in UI was safe to inspect without using the remote database. Admin/Teacher pages and exam workflows require authenticated database-backed access, so no screenshots are claimed for them.
+Các ảnh dưới đây do người dùng cung cấp từ giao diện thực tế; chúng minh họa màn hình chức năng, **không phải kết quả kiểm thử E2E được thực hiện trong lần chạy này**. Các kiểm thử tự động không đăng nhập, không thao tác trên cơ sở dữ liệu từ xa và không xác nhận dữ liệu hiển thị đã được lưu thành công.
 
-![StudyHub sign-in page rendered from the isolated local production server](test-evidence/login-page.png)
+### Học sinh
+
+![Trang tổng quan học sinh](test-evidence/A%CC%89nh%20chu%CC%A3p%20ma%CC%80n%20hi%CC%80nh%20%28382%29.png)
+
+![Giao diện làm bài thi thử](test-evidence/A%CC%89nh%20chu%CC%A3p%20ma%CC%80n%20hi%CC%80nh%20%28389%29.png)
+
+![Màn hình kết quả thi](test-evidence/A%CC%89nh%20chu%CC%A3p%20ma%CC%80n%20hi%CC%80nh%20%28390%29.png)
+
+![Danh sách bài tập được giao](test-evidence/A%CC%89nh%20chu%CC%A3p%20ma%CC%80n%20hi%CC%80nh%20%28399%29.png)
+
+![Màn hình trả lời bài tập tự luận](test-evidence/A%CC%89nh%20chu%CC%A3p%20ma%CC%80n%20hi%CC%80nh%20%28401%29.png)
+
+### Giáo viên
+
+![Màn hình tạo bài tập](test-evidence/A%CC%89nh%20chu%CC%A3p%20ma%CC%80n%20hi%CC%80nh%20%28397%29.png)
+
+![Màn hình quản lý và chấm bài nộp; thông tin nhận dạng học sinh đã được làm mờ trong bản dùng cho báo cáo](test-evidence/teacher-grading-redacted.png)
+
+### Quản trị viên
+
+![Trang tổng quan quản trị](test-evidence/A%CC%89nh%20chu%CC%A3p%20ma%CC%80n%20hi%CC%80nh%20%28404%29.png)
+
+![Trang quản lý phản hồi](test-evidence/A%CC%89nh%20chu%CC%A3p%20ma%CC%80n%20hi%CC%80nh%20%28406%29.png)
+
+### Đăng nhập
+
+![Trang đăng nhập StudyHub từ lần kiểm tra trình duyệt trước](test-evidence/login-page.png)
 
 ## Issues and limitations
 
 - Three lint warnings remain in files outside the exam/Admin/Teacher changes; there were no lint errors.
 - Teacher Portal API handling now reports an HTTP status for empty/non-JSON error responses instead of exposing the raw JSON parse exception. This does not resolve a database/schema error; it makes the underlying HTTP failure diagnosable.
-- The dev-server attempt collided with an already-running server on port 3000. The secondary process exited; no code change was made for this environment issue.
-- The isolated health probe failed because its loopback database endpoint was intentionally unreachable. It was not a test of a configured application database.
 - PostgreSQL integration, migrations, constraints, transactions, enrollment, portal CRUD and end-to-end exam workflows remain unverified. In particular, migration `0018_shallow_wolverine.sql` has not been applied.
-- No authenticated screenshot evidence exists for Admin, Teacher or student exam screens because no test accounts/local database were provided and remote database access was intentionally avoided.
+- Screenshots of authenticated-looking Admin, Teacher and student screens were supplied for documentation, but were not captured or behaviorally verified by the automated tests in this report.
 - Firebase success, email/webhook integrations and other external services were not tested.
 
 ## Existing automated test inventory

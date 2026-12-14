@@ -1,0 +1,9 @@
+%% Activity 01: Teacher tạo bài tập — kiểm tra và lưu
+%% Mục Chương 3: 3.5.2
+flowchart TD
+  Start((Bắt đầu)) --> Request["POST /api/teacher/courses<br/>kind = assignment"]
+  Request --> Check{"Đúng role/course,<br/>cấu hình và câu hỏi hợp lệ?"}
+  Check -- "Không" --> Rejected["Từ chối: 400 / 403 / 404"]
+  Check -- "Có" --> Save["Transaction lưu assignment<br/>và assignment_questions"]
+  Save["Transaction lưu assignment/question;<br/>trả 201 theo isPublished"] --> End((Kết thúc))
+  Rejected --> End

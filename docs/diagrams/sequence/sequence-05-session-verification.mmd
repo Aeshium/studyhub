@@ -1,0 +1,15 @@
+%% Sequence 05: Trình duyệt xác minh session hiện tại
+%% Mục Chương 3: 3.5.1
+sequenceDiagram
+  participant B as Trình duyệt
+  participant Session as GET /api/auth/session
+  participant Auth as getCurrentUser
+  participant DB as PostgreSQL
+
+  B->>Session: GET gửi cookie ontin_session
+  Session->>Auth: getCurrentUser()
+  Auth->>Auth: Đọc token và tính SHA-256 hash
+  Auth->>DB: Drizzle tìm session còn hạn và user active
+  DB-->>Auth: User và session hoặc không tìm thấy
+  Auth-->>Session: PublicUser hoặc null
+  Session-->>B: { user: PublicUser | null }

@@ -1,0 +1,19 @@
+%% Sequence 09: Student xem review hoặc trạng thái kết quả
+%% Mục Chương 3: 3.5.3
+sequenceDiagram
+  actor S as Student
+  participant UI as Giao diện Student
+  participant Detail as GET /api/assignments/[id]
+  participant DB as PostgreSQL
+
+  S->>UI: Mở lại bài đã nộp
+  UI->>Detail: GET /api/assignments/[id]
+  Detail->>DB: Kiểm tra quyền và đọc submission/review
+  DB-->>Detail: Trạng thái bài, đáp án và kết quả được phép xem
+  alt Kỳ thi chưa công bố
+    Detail-->>UI: Trạng thái nộp, không trả điểm
+    UI-->>S: Hiển thị trạng thái, ẩn điểm
+  else Kết quả được phép xem
+    Detail-->>UI: Trả review/kết quả
+    UI-->>S: Hiển thị kết quả
+  end

@@ -1,0 +1,20 @@
+%% Sequence 04: Teacher xem bài nộp và chấm tự luận
+%% Mục Chương 3: 3.5.4
+sequenceDiagram
+  actor T as Teacher
+  participant UI as Giao diện Teacher
+  participant API as /api/teacher/submissions
+  participant DB as PostgreSQL
+
+  T->>UI: Mở danh sách bài nộp
+  UI->>API: GET /api/teacher/submissions
+  API->>DB: Xác minh role, lấy bài nộp theo quyền
+  DB-->>API: Teacher nhận course của mình, Admin nhận toàn bộ
+  API-->>UI: Bài nộp và câu hỏi review
+
+  T->>UI: Chấm tự luận, nhập score và feedback
+  UI->>API: PATCH id, score 0–100, feedback
+  API->>DB: Kiểm tra owner và lưu điểm/gradedAt
+  DB-->>API: Cập nhật bài nộp, tạo notification Student
+  API-->>UI: Bài đã chấm
+  UI-->>T: Hiển thị điểm và nhận xét

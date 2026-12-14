@@ -1,0 +1,11 @@
+%% Activity 04: Teacher xem bài nộp và chấm tự luận
+%% Mục Chương 3: 3.5.4
+flowchart TD
+  Start((Bắt đầu)) --> List["GET /api/teacher/submissions<br/>chỉ dữ liệu theo quyền Teacher/Admin"]
+  List --> Select["Chọn bài đã nộp"]
+  Select --> Manual{"Cần chấm tự luận?"}
+  Manual -- "Không" --> Reviewed["Xem kết quả đã chấm tự động"]
+  Manual -- "Có" --> Grade["PATCH /api/teacher/submissions<br/>score và feedback"]
+  Grade --> Saved["Lưu điểm/gradedAt<br/>và thông báo Student"]
+  Reviewed --> End((Kết thúc))
+  Saved --> End

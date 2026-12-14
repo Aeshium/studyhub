@@ -1,0 +1,51 @@
+%% ERD thi thử và lượt làm
+%% Mục Chương 3: 3.4.4
+erDiagram
+  USERS {
+    int id PK
+  }
+  TOPICS {
+    text id PK
+    text name
+  }
+  QUESTIONS {
+    int id PK
+    text topic_id FK
+    text content
+    int correct_index
+  }
+  MOCK_EXAM_SESSIONS {
+    int id PK
+    int user_id FK
+    text token_hash UK
+    text exam_id
+    json question_ids
+    json answers
+    boolean is_paused
+    timestamptz expires_at
+    timestamptz submitted_at
+  }
+  ATTEMPTS {
+    int id PK
+    int user_id FK
+    text topic_id FK
+    text mode
+    text exam_id
+    int total_questions
+    int correct_count
+  }
+  ATTEMPT_ANSWERS {
+    int id PK
+    int attempt_id FK
+    int question_id FK
+    int selected_index
+    boolean is_correct
+    boolean marked_for_review
+  }
+
+  USERS o|--o{ MOCK_EXAM_SESSIONS : owns
+  USERS o|--o{ ATTEMPTS : owns
+  TOPICS o|--o{ ATTEMPTS : categorizes
+  TOPICS ||--o{ QUESTIONS : groups
+  ATTEMPTS ||--o{ ATTEMPT_ANSWERS : contains
+  QUESTIONS ||--o{ ATTEMPT_ANSWERS : answered
